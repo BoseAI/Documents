@@ -1,0 +1,2685 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="36.00" TargetName="SES_Case_M1P" TargetType="Program" TargetClass="Standard" ContainsContext="true" ExportDate="Thu Nov 26 12:00:00 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="M1P_CASE">
+<DataTypes Use="Context">
+<DataType Name="UDT_SES_Case_PhysIN" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Ingressi fisici dal SES Sentri 2 e dalla stampante (da mappare sugli ingressi di campo)]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPacking" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Packing (CIVS)]]>
+</Description>
+</Member>
+<Member Name="xLayerPassed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Layer Passed (CIVS)]]>
+</Description>
+</Member>
+<Member Name="xLayerDataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Layer Data Valid (CIVS)]]>
+</Description>
+</Member>
+<Member Name="xCasePassed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Case Passed (CIVS)]]>
+</Description>
+</Member>
+<Member Name="xCLVS_PassFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Pass/Fail Result (CLVS)]]>
+</Description>
+</Member>
+<Member Name="xCLVS_DataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Data Valid (CLVS)]]>
+</Description>
+</Member>
+<Member Name="xCLVS_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Serialization Data Failure (CLVS)]]>
+</Description>
+</Member>
+<Member Name="xCLVS_StationReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Station Ready (CLVS)]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPrinter_LabelOnTamp" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stampante -> PAC: Label on Tamp]]>
+</Description>
+</Member>
+<Member Name="xPrinter_CLMReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stampante -> PAC: CLM Ready]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_PhysOUT" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Uscite fisiche verso SES Sentri 2, telecamere e stampante (da mappare sulle uscite di campo)]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xReadyToPack" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Ready to Pack]]>
+</Description>
+</Member>
+<Member Name="xLayerConfirmed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Layer Confirmed]]>
+</Description>
+</Member>
+<Member Name="xPrintDataTransferTrigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Print Data Transfer Trigger]]>
+</Description>
+</Member>
+<Member Name="xClearPendingCase" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Clear Pending Case]]>
+</Description>
+</Member>
+<Member Name="xClearFormedCase" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Clear Formed Case]]>
+</Description>
+</Member>
+<Member Name="xClearCasepacker" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Clear Casepacker]]>
+</Description>
+</Member>
+<Member Name="xCIVS_Trigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> CIVS: Case Infeed Vision System Trigger]]>
+</Description>
+</Member>
+<Member Name="xCLVS_Trigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> CLVS: Case Label Vision System Trigger]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPrinter_CasePrint" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> stampante: Case Print]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_Par" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Parametri interfaccia SES (HMI, protetti da password)]]>
+</Description>
+<Members>
+<Member Name="diWorkingMode" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Modo: 1 = CIVS+stampa+CLVS (serializzato), 2 = CIVS+stampa (non serializzato), 3 = SES disabilitato]]>
+</Description>
+</Member>
+<Member Name="diLayersPerCase" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Strati per cassa]]>
+</Description>
+</Member>
+<Member Name="diMaxRetries" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Retry Input]]>
+</Description>
+</Member>
+<Member Name="diDelayTriggerCIVS" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Trigger Delay Preset CIVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diDelayTriggerCLVS" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Trigger Delay Preset CLVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeoutPacking" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout Packing [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeoutLayerDataValid" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid Timer Preset CIVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeoutCasePassed" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout caduta Packing [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeoutDataValidCLVS" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid Timer Preset CLVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeStuckHigh" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_Machine" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Interfaccia tra la logica macchina e i blocchi SES]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xRqReadyToPack" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa in posizione e cartoni davanti allo spintore]]>
+</Description>
+</Member>
+<Member Name="xRqLayerTrigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: strato inserito, spintore arretrato]]>
+</Description>
+</Member>
+<Member Name="xCaseOutOfPackPosition" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa uscita dalla posizione di riempimento]]>
+</Description>
+</Member>
+<Member Name="xRqPrintDataTransfer" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa prima della chiudicartoni]]>
+</Description>
+</Member>
+<Member Name="xRqCasePrint" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa in stazione etichettatura]]>
+</Description>
+</Member>
+<Member Name="xRqCLVSTrigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa davanti alla CLVS]]>
+</Description>
+</Member>
+<Member Name="xCaseAtLabelStation" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa presente in stazione etichettatura]]>
+</Description>
+</Member>
+<Member Name="xCasesInMachine" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: casse in lavorazione tra riempimento e CLVS]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xClearPermission" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: prodotto rimosso e allarme resettato]]>
+</Description>
+</Member>
+<Member Name="xEStopActive" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: emergenza attiva]]>
+</Description>
+</Member>
+<Member Name="xAlarmReset" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: reset allarmi]]>
+</Description>
+</Member>
+<Member Name="xRqClearPendingCase" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN/OUT: richiesta Clear Pending Case]]>
+</Description>
+</Member>
+<Member Name="xRqClearFormedCase" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN/OUT: richiesta Clear Formed Case]]>
+</Description>
+</Member>
+<Member Name="xRqClearCasepacker" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN/OUT: richiesta Clear Casepacker]]>
+</Description>
+</Member>
+<Member Name="xPrintDataTransferEnable" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Interno: abilitazione Print Data Transfer]]>
+</Description>
+</Member>
+<Member Name="xRqPhaseStop" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: richiesta arresto (latch, da resettare in macchina)]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xMode1Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: Modo 1]]>
+</Description>
+</Member>
+<Member Name="xMode2Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: Modo 2]]>
+</Description>
+</Member>
+<Member Name="xMode3Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: Modo 3 (SES disabilitato)]]>
+</Description>
+</Member>
+<Member Name="xSESEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: SES abilitato (Modo 1 o 2)]]>
+</Description>
+</Member>
+<Member Name="xCIVSEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: CIVS abilitata]]>
+</Description>
+</Member>
+<Member Name="xPrinterEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: stampante abilitata]]>
+</Description>
+</Member>
+<Member Name="xCLVSEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: CLVS abilitata]]>
+</Description>
+</Member>
+<Member Name="xReadyForLayerTrigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: si puo' spingere lo strato successivo]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca3" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCaseInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: cassa in riempimento]]>
+</Description>
+</Member>
+<Member Name="xCaseAborted" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: strato KO, chiudere la cassa senza altri strati]]>
+</Description>
+</Member>
+<Member Name="xLastLayerDone" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: tutti gli strati confermati]]>
+</Description>
+</Member>
+<Member Name="xCaseGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: Case Passed]]>
+</Description>
+</Member>
+<Member Name="xCaseBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: cassa KO (proseguira' con etichetta VOID)]]>
+</Description>
+</Member>
+<Member Name="xLabelGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: etichetta cassa buona]]>
+</Description>
+</Member>
+<Member Name="xRqEject" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: scartare la cassa alla CLVS]]>
+</Description>
+</Member>
+<Member Name="xStartInhibit" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca3" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: avvio inibito]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca4" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPrintDataPending" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca4" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: dati etichetta non ancora richiesti]]>
+</Description>
+</Member>
+<Member Name="xInspectionInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca4" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: ispezione CLVS in corso]]>
+</Description>
+</Member>
+<Member Name="xClearRequestActive" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca4" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: clear in attesa di svuotamento]]>
+</Description>
+</Member>
+<Member Name="diLayerCount" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: strati confermati]]>
+</Description>
+</Member>
+<Member Name="diRetryCount" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: retry sullo strato corrente]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_Alarms" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Allarmi/warning interfaccia SES (par. 9.1.1) - da collegare all'array allarmi macchina]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCIVS_StationNotReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Vision System Station Not Ready]]>
+</Description>
+</Member>
+<Member Name="xCIVS_TimingFault" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Vision System Timing Fault]]>
+</Description>
+</Member>
+<Member Name="xCIVS_PackingDropUnexpected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Casepacker - caduta Packing inattesa]]>
+</Description>
+</Member>
+<Member Name="xCIVS_CasePassedTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Packing non ricaduto dopo l'ultimo strato]]>
+</Description>
+</Member>
+<Member Name="xCIVS_LayerPassedStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Vision System Layer Passed Result Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCIVS_LayerDataValidStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Vision System Layer Data Valid Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCIVS_CasePassedStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Vision System Case Passed Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCIVS_DataValidUnexpected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Layer Data Valid inatteso]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCLVS_StationNotReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Label Vision System Not Ready]]>
+</Description>
+</Member>
+<Member Name="xCLVS_StationReadyDropped" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Casepacker - caduta Station Ready]]>
+</Description>
+</Member>
+<Member Name="xCLVS_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Label Serialization Data Failure]]>
+</Description>
+</Member>
+<Member Name="xCLVS_TimingFault" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG Case Label Vision System Timing Fault]]>
+</Description>
+</Member>
+<Member Name="xCLVS_PassFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Label Vision System Pass/Fail Result Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCLVS_DataValidStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Label Vision System Data Valid Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCLVS_SerDataFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Label Vision System Serialization Data Failure Signal Error]]>
+</Description>
+</Member>
+<Member Name="xCLVS_DataValidUnexpected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid CLVS inatteso]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xRemoveLabelFromTamp" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Remove Case Label From Tamp]]>
+</Description>
+</Member>
+<Member Name="xLabelerNotReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca2" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Labeler not Ready]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_Counters" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Contatori prestazioni (par. 9.1.3) - lettura OPC UA]]>
+</Description>
+<Members>
+<Member Name="diCIVS_Total" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS Total = Pass + Fail]]>
+</Description>
+</Member>
+<Member Name="diCIVS_Pass" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS strati buoni]]>
+</Description>
+</Member>
+<Member Name="diCIVS_Fail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS strati KO (dopo i retry)]]>
+</Description>
+</Member>
+<Member Name="diCIVS_Retry" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS retry (escluso il primo trigger)]]>
+</Description>
+</Member>
+<Member Name="diCIVS_DVTimeout" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS Layer Data Valid timeout]]>
+</Description>
+</Member>
+<Member Name="diCLVS_Total" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS ispezioni triggerate]]>
+</Description>
+</Member>
+<Member Name="diCLVS_Pass" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS buone]]>
+</Description>
+</Member>
+<Member Name="diCLVS_Fail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS KO]]>
+</Description>
+</Member>
+<Member Name="diCLVS_SerDataFailure" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS Serialization Data Failure]]>
+</Description>
+</Member>
+<Member Name="diCLVS_DVTimeout" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS Data Valid timeout]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xReset" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset contatori (password)]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Case_Events" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Impulsi di un ciclo generati dai blocchi SES (contatori, tracciabilita')]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCIVS_LayerGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Strato buono]]>
+</Description>
+</Member>
+<Member Name="xCIVS_LayerBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Strato KO dopo i retry]]>
+</Description>
+</Member>
+<Member Name="xCIVS_LayerRetry" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Retry trigger]]>
+</Description>
+</Member>
+<Member Name="xCIVS_LayerDVTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Layer Data Valid timeout]]>
+</Description>
+</Member>
+<Member Name="xCLVS_Triggered" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Trigger CLVS]]>
+</Description>
+</Member>
+<Member Name="xCLVS_LabelBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Etichetta KO]]>
+</Description>
+</Member>
+<Member Name="xCLVS_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Serialization Data Failure]]>
+</Description>
+</Member>
+<Member Name="xCLVS_DVTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid CLVS timeout]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Ca1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xClearFormedSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Formed Case inviato]]>
+</Description>
+</Member>
+<Member Name="xClearCasepackerSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Ca1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Casepacker inviato]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+</DataTypes>
+<AddOnInstructionDefinitions Use="Context">
+<AddOnInstructionDefinition Name="SES_CaseInfeed_PBL" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Case Infeed Vision System (CIVS) - Pack By Layer. Handshake Ready to Pack/Packing, trigger strato con retry, Layer Passed/Layer Data Valid, Layer Confirmed, Case Passed, Clear Pending Case. Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0 par. 6.2, 6.5.1, 8.1, 8.3]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="PI_HW_xPacking" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - PACKING (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xLayerPassed" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - LAYER PASSED (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xLayerDataValid" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - LAYER DATA VALID (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xCasePassed" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - CASE PASSED (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CIVS abilitata (Modo 1 / Modo 2)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqReadyToPack" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa vuota in posizione di riempimento e cartoni davanti allo spintore]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqLayerTrigger" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: strato inserito in cassa e spintore arretrato -> richiesta foto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCaseOutOfPackPosition" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa uscita dalla posizione di riempimento]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xClearCasepackerIssued" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Segnale Clear Casepacker inviato al SES (reset sequenza)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diLayersPerCase" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Numero strati per cassa (ricetta)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diMaxRetries" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Infeed Retry Input (0 = nessun retry) - par. 9.1.2]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Ritardo trigger CIVS [ms] - Trigger Delay Preset]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso trigger CIVS [ms] (20-100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationLayerConfirmed" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Layer Confirmed [ms] (>=100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationClearPendingCase" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Clear Pending Case [ms] (100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutPacking" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout Packing dopo Ready to Pack [ms] - par. 8.1.7]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutLayerDataValid" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout Layer Data Valid [ms] - Data Valid Timer Preset]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutCasePassed" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout caduta Packing dopo ultimo Layer Confirmed [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diWindowCasePassed" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Finestra lettura Case Passed dopo caduta Packing [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayPrintEnable" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Ritardo minimo Print Data Transfer dopo caduta Ready to Pack [ms] (>=1000)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeStuckHigh" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms] - par. 8.3.3]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xRqClearPendingCase" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Pending Case (settata dalla macchina, resettata dall'AOI)]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPrintDataTransferEnable" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Abilitazione Print Data Transfer (settata dall'AOI, resettata da SES_CaseLabel)]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xRqClearCasepacker" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Casepacker]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xReadyToPack" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - READY TO PACK]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCIVSTrigger" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE INFEED VISION SYSTEM TRIGGER]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xLayerConfirmed" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - LAYER CONFIRMED]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xClearPendingCase" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CLEAR PENDING CASE]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xReadyForLayerTrigger" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Pronto a ricevere lo strato successivo]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseInProgress" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Cassa in riempimento (sequenza attiva)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseAborted" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Strato KO definitivo: cassa da chiudere senza altri strati (forward process)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLastLayerDone" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Tutti gli strati della cassa sono stati confermati]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_diLayerCount" TagType="Base" DataType="DINT" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Strati confermati nella cassa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_diRetryCount" TagType="Base" DataType="DINT" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Retry eseguiti sullo strato corrente]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLayerGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: strato buono (contatore Pass)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLayerBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: strato KO dopo i retry (contatore Fail)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLayerRetry" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: retry trigger (contatore Retry)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLayerDVTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Layer Data Valid non ricevuto (contatore DV Timeout)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Case Passed letto alla caduta di Packing]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: cassa KO (Case Passed assente)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_StationNotReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Infeed Vision System Station Not Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_TimingFault" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Infeed Vision System Timing Fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PackingDropUnexpected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: caduta Packing inattesa -> Clear Casepacker (par. 8.3.1.1)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_CasePassedTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Packing non ricaduto dopo l'ultimo Layer Confirmed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_LayerPassedStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Infeed Vision System Layer Passed Result Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_LayerDataValidStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Infeed Vision System Layer Data Valid Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_CasePassedStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Infeed Vision System Case Passed Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidUnexpected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Layer Data Valid inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="iStep" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Passo sequenza: 0 riposo, 10 attesa Packing, 20 attesa strato, 25 trigger, 30 attesa DV, 35 valutazione, 40 Layer Confirmed, 50 attesa caduta Packing, 55 lettura Case Passed, 60 uscita cassa, 99 Clear Pending]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo trigger]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso trigger]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Layer Confirmed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout Packing]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout Layer DV]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T6" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout caduta Packing]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T7" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Finestra Case Passed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T8" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Clear Pending Case]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T9" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo abilitazione Print Data Transfer]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T10" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Layer Passed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T11" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Layer DV]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T12" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Case Passed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xDVRise" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Fronte salita Layer Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xLayerPassedSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Layer Passed visto nella finestra di attesa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xLayerGood" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Esito strato memorizzato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xTrigReqMem" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Richiesta trigger gia' servita]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xLastOrAborted" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Ultimo strato oppure cassa abortita]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xCasePassedSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Case Passed visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xCaseCompleted" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Cassa uscita: avvia ritardo abilitazione stampa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmDVUnexp" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme DV inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmPackDrop" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme caduta Packing]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diDelayTrigger,T1.PRE) MOVE(I_diDurationTrigger,T2.PRE) ,MOVE(I_diDurationLayerConfirmed,T3.PRE) MOVE(I_diTimeoutPacking,T4.PRE) ,MOVE(I_diTimeoutLayerDataValid,T5.PRE) MOVE(I_diTimeoutCasePassed,T6.PRE) ,MOVE(I_diWindowCasePassed,T7.PRE) MOVE(I_diDurationClearPendingCase,T8.PRE) ,MOVE(I_diDelayPrintEnable,T9.PRE) MOVE(I_diTimeStuckHigh,T10.PRE) ,MOVE(I_diTimeStuckHigh,T11.PRE) MOVE(I_diTimeStuckHigh,T12.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive (valide un solo ciclo)]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xLayerGood) ,OTU(Q_xLayerBad) ,OTU(Q_xLayerRetry) ,OTU(Q_xLayerDVTimeout) ,OTU(Q_xCaseGood) ,OTU(Q_xCaseBad) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Fronte salita Layer Data Valid]]>
+</Comment>
+<Text>
+<![CDATA[XIC(PI_HW_xLayerDataValid)ONS(Imp[0])OTE(xDVRise);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Layer Data Valid ricevuto senza trigger in corso]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(xDVRise)NE(iStep,30)OTL(xAlmDVUnexp);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Reset sequenza: CIVS disabilitata, first scan, Clear Casepacker inviato]]>
+</Comment>
+<Text>
+<![CDATA[[XIO(I_xEnable) ,XIC(I_xFirstScan) ,XIC(I_xClearCasepackerIssued) ][MOVE(0,iStep) ,MOVE(0,Q_diLayerCount) ,MOVE(0,Q_diRetryCount) ,OTU(PQ_HW_xReadyToPack) ,OTU(Q_xCaseAborted) ,OTU(xTrigReqMem) ,OTU(xCaseCompleted) ,OTU(iq_xRqClearPendingCase) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment>
+<![CDATA[Clear Pending Case: cassa rimossa dalla posizione di riempimento (par. 6.2.1.4, 8.3.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(iq_xRqClearPendingCase)[EQ(iStep,0) OTU(iq_xRqClearPendingCase) ,NE(iStep,0) NE(iStep,99) MOVE(99,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text>
+<![CDATA[EQ(iStep,99)ONS(Imp[1])TOF(T8,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment>
+<![CDATA[Physical Output - CLEAR PENDING CASE (100 ms)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T8.DN)OTE(PQ_HW_xClearPendingCase);]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment>
+<![CDATA[Ready to Pack si abbassa solo dopo il Clear Pending Case]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,99)XIO(T8.DN)[OTU(PQ_HW_xReadyToPack) ,OTU(iq_xRqClearPendingCase) ,OTU(Q_xCaseAborted) ,OTU(xTrigReqMem) ,MOVE(0,Q_diLayerCount) ,MOVE(0,Q_diRetryCount) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[Passo 0: Ready to Pack prima di rilasciare il primo strato (par. 6.2.1.1)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,0)XIC(I_xEnable)XIC(I_xRqReadyToPack)XIO(iq_xRqClearPendingCase)XIO(I_xFirstScan)[OTL(PQ_HW_xReadyToPack) ,OTU(Q_xCaseAborted) ,OTU(xCasePassedSeen) ,MOVE(0,Q_diLayerCount) ,MOVE(0,Q_diRetryCount) ,MOVE(10,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment>
+<![CDATA[Passo 10: attesa Packing dal SES]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,10)[XIC(PI_HW_xPacking) MOVE(20,iStep) ,XIO(PI_HW_xPacking) TON(T4,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[ALRM: Case Infeed Vision System Station Not Ready (par. 8.1.7)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T4.DN)[OTE(Q_xALRM_StationNotReady) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment>
+<![CDATA[Passo 20: attesa strato inserito e spintore arretrato]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(I_xRqLayerTrigger)XIO(xTrigReqMem)MOVE(25,iStep);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[XIO(I_xRqLayerTrigger)OTU(xTrigReqMem);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Comment>
+<![CDATA[Passo 25: ritardo trigger]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,25)[OTL(xTrigReqMem) ,OTU(xLayerPassedSeen) ,TON(T1,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[EQ(iStep,25)XIC(T1.DN)[TOF(T2,?,?) ,MOVE(30,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Comment>
+<![CDATA[Physical Output - CASE INFEED VISION SYSTEM TRIGGER (par. 6.5.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T2.DN)OTE(PQ_HW_xCIVSTrigger);]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[EQ(iStep,30)XIC(PI_HW_xLayerPassed)OTL(xLayerPassedSeen);]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[Passo 30: Layer Passed letto sul fronte di salita di Layer Data Valid (par. 6.2.2.2)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,30)XIO(T5.DN)XIC(xDVRise)[[XIC(xLayerPassedSeen) ,XIC(PI_HW_xLayerPassed) ] OTL(xLayerGood) ,XIO(xLayerPassedSeen) XIO(PI_HW_xLayerPassed) OTU(xLayerGood) ,MOVE(35,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[EQ(iStep,30)TON(T5,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Comment>
+<![CDATA[ALRM: Case Infeed Vision System Timing Fault - l'operatore deve liberare la stazione (par. 8.1.5)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T5.DN)[OTE(Q_xALRM_TimingFault) ,OTL(iq_xPhaseStopRequest) ,ONS(Imp[2]) [OTL(Q_xLayerDVTimeout) ,OTL(Q_xCaseAborted) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Comment>
+<![CDATA[Passo 35: strato buono]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,35)XIC(xLayerGood)[OTL(Q_xLayerGood) ,ADD(Q_diLayerCount,1,Q_diLayerCount) ,MOVE(0,Q_diRetryCount) ,MOVE(40,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Comment>
+<![CDATA[Passo 35: strato KO, retry esauriti (par. 8.1.2, 8.1.4)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,35)XIO(xLayerGood)GE(Q_diRetryCount,I_diMaxRetries)[OTL(Q_xLayerBad) ,OTL(Q_xCaseAborted) ,MOVE(0,Q_diRetryCount) ,MOVE(40,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="24" Type="N">
+<Comment>
+<![CDATA[Passo 35: retry, nuovo trigger senza Layer Confirmed (par. 8.1.3)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,35)XIO(xLayerGood)LT(Q_diRetryCount,I_diMaxRetries)[ADD(Q_diRetryCount,1,Q_diRetryCount) ,OTL(Q_xLayerRetry) ,MOVE(25,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Text>
+<![CDATA[[XIC(Q_xCaseAborted) ,GE(Q_diLayerCount,I_diLayersPerCase) ]OTE(xLastOrAborted);]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Comment>
+<![CDATA[Passo 40: Layer Confirmed]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,40)ONS(Imp[3])TOF(T3,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="27" Type="N">
+<Comment>
+<![CDATA[Physical Output - LAYER CONFIRMED (par. 6.2.1.2)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T3.DN)OTE(PQ_HW_xLayerConfirmed);]]>
+</Text>
+</Rung>
+<Rung Number="28" Type="N">
+<Text>
+<![CDATA[EQ(iStep,40)XIO(T3.DN)XIO(PI_HW_xLayerDataValid)[XIC(xLastOrAborted) MOVE(50,iStep) ,XIO(xLastOrAborted) MOVE(20,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="29" Type="N">
+<Comment>
+<![CDATA[Passo 50: attesa caduta Packing]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,50)[TON(T6,?,?) ,XIC(PI_HW_xCasePassed) OTL(xCasePassedSeen) ,XIO(PI_HW_xPacking) MOVE(55,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="30" Type="N">
+<Text>
+<![CDATA[XIC(T6.DN)[OTE(Q_xALRM_CasePassedTimeout) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="31" Type="N">
+<Comment>
+<![CDATA[Passo 55: Case Passed letto sul fronte di discesa di Packing (par. 6.2.2.4)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,55)[TON(T7,?,?) ,XIC(PI_HW_xCasePassed) OTL(xCasePassedSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="32" Type="N">
+<Text>
+<![CDATA[EQ(iStep,55)XIC(T7.DN)[XIC(xCasePassedSeen) XIO(Q_xCaseAborted) OTL(Q_xCaseGood) ,[XIO(xCasePassedSeen) ,XIC(Q_xCaseAborted) ] OTL(Q_xCaseBad) ,MOVE(60,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="33" Type="N">
+<Comment>
+<![CDATA[Passo 60: Ready to Pack basso quando la cassa lascia la posizione]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,60)XIC(I_xCaseOutOfPackPosition)[OTU(PQ_HW_xReadyToPack) ,OTL(xCaseCompleted) ,OTU(xCasePassedSeen) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="34" Type="N">
+<Comment>
+<![CDATA[Print Data Transfer Trigger ammesso almeno 1 s dopo la caduta di Ready to Pack (par. 6.2.1.3)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xCaseCompleted)TON(T9,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="35" Type="N">
+<Text>
+<![CDATA[XIC(T9.DN)[OTL(iq_xPrintDataTransferEnable) ,OTU(xCaseCompleted) ];]]>
+</Text>
+</Rung>
+<Rung Number="36" Type="N">
+<Comment>
+<![CDATA[Caduta inattesa di Packing a meta' cassa -> stop e Clear Casepacker (par. 8.3.1.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)[GE(iStep,20) LE(iStep,35) ,EQ(iStep,40) XIO(xLastOrAborted) ]XIO(PI_HW_xPacking)[OTL(xAlmPackDrop) ,OTL(iq_xPhaseStopRequest) ,ONS(Imp[4]) OTL(iq_xRqClearCasepacker) ];]]>
+</Text>
+</Rung>
+<Rung Number="37" Type="N">
+<Comment>
+<![CDATA[Fail safe: segnali bloccati alti (par. 8.3.3)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PI_HW_xLayerPassed) TON(T10,?,?) ,XIC(PI_HW_xLayerDataValid) TON(T11,?,?) ,XIC(PI_HW_xCasePassed) TON(T12,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="38" Type="N">
+<Text>
+<![CDATA[[XIC(T10.DN) OTE(Q_xALRM_LayerPassedStuckHigh) ,XIC(T11.DN) OTE(Q_xALRM_LayerDataValidStuckHigh) ,XIC(T12.DN) OTE(Q_xALRM_CasePassedStuckHigh) ];]]>
+</Text>
+</Rung>
+<Rung Number="39" Type="N">
+<Text>
+<![CDATA[[XIC(T10.DN) ,XIC(T11.DN) ,XIC(T12.DN) ,XIC(xAlmDVUnexp) ]OTL(iq_xPhaseStopRequest);]]>
+</Text>
+</Rung>
+<Rung Number="40" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xAlmDVUnexp) ,OTU(xAlmPackDrop) ];]]>
+</Text>
+</Rung>
+<Rung Number="41" Type="N">
+<Text>
+<![CDATA[[XIC(xAlmDVUnexp) OTE(Q_xALRM_DataValidUnexpected) ,XIC(xAlmPackDrop) OTE(Q_xALRM_PackingDropUnexpected) ];]]>
+</Text>
+</Rung>
+<Rung Number="42" Type="N">
+<Comment>
+<![CDATA[Stati]]>
+</Comment>
+<Text>
+<![CDATA[[EQ(iStep,20) XIO(xTrigReqMem) OTE(Q_xReadyForLayerTrigger) ,NE(iStep,0) OTE(Q_xCaseInProgress) ,GE(Q_diLayerCount,I_diLayersPerCase) OTE(Q_xLastLayerDone) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_CaseLabel" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Case Label Printer + Case Label Vision System (CLVS): Print Data Transfer Trigger, Case Print, trigger CLVS, Pass/Fail Result, Serialization Data Failure, Data Valid, Station Ready, Label on Tamp, CLM Ready. Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0 par. 6.2.1.3, 6.2.2.5-8, 6.4, 6.5.2, 8.2]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="PI_HW_xPassFail" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - PASS/FAIL RESULT CLVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xDataValid" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - DATA VALID CLVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xSerDataFailure" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - SERIALIZATION DATA FAILURE CLVS (SES) - ALTO = dati OK, vedi tabella 6.2.2.8]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xStationReady" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - STATION READY CLVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xLabelOnTamp" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - LABEL ON TAMP (stampante)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xCLMReady" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - CLM READY (stampante)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCLVSEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[CLVS abilitata (Modo 1)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xPrinterEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stampante abilitata (Modo 1 / Modo 2)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqPrintDataTransfer" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa prima della chiudicartoni -> richiesta dati etichetta]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqCasePrint" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa in stazione etichettatura -> applica etichetta]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqCLVSTrigger" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa davanti alla CLVS -> richiesta foto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCaseAtLabelStation" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa presente in stazione etichettatura]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCasesInMachine" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: casse in lavorazione tra riempimento e CLVS]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationPrintTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Print Data Transfer Trigger [ms] (100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationCasePrint" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Case Print [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayCLVSTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Ritardo trigger CLVS [ms] - Trigger Delay Preset]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationCLVSTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso trigger CLVS [ms] (20-100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutDataValid" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout Data Valid CLVS [ms] - Data Valid Timer Preset]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayLabelOnTamp" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Filtro Label on Tamp senza cassa [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeStuckHigh" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xPrintDataTransferEnable" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Abilitazione Print Data Transfer (da SES_CaseInfeed_PBL)]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xRqClearCasepacker" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Casepacker]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xPrintDataTransferTrigger" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - PRINT DATA TRANSFER TRIGGER (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCasePrint" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE PRINT (stampante)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCLVSTrigger" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE LABEL VISION SYSTEM TRIGGER]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPrintDataPending" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Richiesta dati etichetta in attesa dell'abilitazione (non chiudere la cassa)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xInspectionInProgress" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Ispezione CLVS in corso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xStartInhibit" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Avvio macchina inibito (Station Ready basso, CLM non pronta, etichetta sul tampone)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCLVSTriggered" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: trigger CLVS (contatore Total)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLabelGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: etichetta buona (contatore Pass)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLabelBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: ispezione KO (contatore Fail)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xSerDataFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Serialization Data Failure (contatore)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xDVTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Data Valid non ricevuto (contatore)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xRqEject" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: cassa da scartare]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_StationNotReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Label Vision System Not Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_StationReadyDropped" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: caduta Station Ready a ciclo in corso -> Clear Casepacker]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_SerDataFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Label Serialization Data Failure]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_TimingFault" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: Case Label Vision System Timing Fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PassFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Label Vision System Pass/Fail Result Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Label Vision System Data Valid Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_SerDataFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Label Vision System Serialization Data Failure Signal Error]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidUnexpected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Data Valid CLVS inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_RemoveLabelFromTamp" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Remove Case Label From Tamp]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_LabelerNotReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Labeler not Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="iStep" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Passo ispezione CLVS: 0 riposo, 10 ritardo trigger, 20 attesa Data Valid, 30 attesa segnali bassi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Print Data Transfer Trigger]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Case Print]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo trigger CLVS]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso trigger CLVS]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T6" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Pass/Fail]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T7" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T8" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Serialization Data Failure]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T9" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Filtro Label on Tamp]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xDVRise" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Fronte salita Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPrintPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Richiesta Print Data Transfer memorizzata]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xCLVSReqPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Richiesta trigger CLVS memorizzata]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pass/Fail visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xSDFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Serialization Data Failure visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmSDF" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme SDF]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngTO" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning timing fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmDVUnexp" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme DV inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmSRDrop" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme caduta Station Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diDurationPrintTrigger,T1.PRE) MOVE(I_diDurationCasePrint,T2.PRE) ,MOVE(I_diDelayCLVSTrigger,T3.PRE) MOVE(I_diDurationCLVSTrigger,T4.PRE) ,MOVE(I_diTimeoutDataValid,T5.PRE) MOVE(I_diTimeStuckHigh,T6.PRE) ,MOVE(I_diTimeStuckHigh,T7.PRE) MOVE(I_diTimeStuckHigh,T8.PRE) ,MOVE(I_diDelayLabelOnTamp,T9.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xCLVSTriggered) ,OTU(Q_xLabelGood) ,OTU(Q_xLabelBad) ,OTU(Q_xSerDataFailure) ,OTU(Q_xDVTimeout) ,OTU(Q_xRqEject) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Fronte salita Data Valid]]>
+</Comment>
+<Text>
+<![CDATA[XIC(PI_HW_xDataValid)ONS(Imp[0])OTE(xDVRise);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Data Valid senza trigger in corso]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCLVSEnable)XIC(xDVRise)NE(iStep,20)OTL(xAlmDVUnexp);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xCLVSEnable) ][MOVE(0,iStep) ,OTU(xCLVSReqPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xPrinterEnable) ]OTU(xPrintPending);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[Print Data Transfer Trigger: prima che la cassa entri in chiudicartoni (par. 6.2.1.3)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRqPrintDataTransfer)ONS(Imp[1])XIC(I_xPrinterEnable)OTL(xPrintPending);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Text>
+<![CDATA[XIC(xPrintPending)XIC(iq_xPrintDataTransferEnable)XIO(T1.DN)[TOF(T1,?,?) ,OTU(xPrintPending) ,OTU(iq_xPrintDataTransferEnable) ];]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment>
+<![CDATA[Physical Output - PRINT DATA TRANSFER TRIGGER (100 ms)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T1.DN)OTE(PQ_HW_xPrintDataTransferTrigger);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[Case Print alla stampante (par. 6.4.1.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRqCasePrint)ONS(Imp[2])XIC(I_xPrinterEnable)TOF(T2,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text>
+<![CDATA[XIC(T2.DN)OTE(PQ_HW_xCasePrint);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[Richiesta trigger CLVS]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRqCLVSTrigger)ONS(Imp[3])XIC(I_xCLVSEnable)OTL(xCLVSReqPending);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment>
+<![CDATA[Nuova cassa prima del Data Valid della precedente: precedente scartata (par. 6.2.2.6)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(xCLVSReqPending)[OTL(xWrngTO) ,OTL(Q_xDVTimeout) ,OTL(Q_xRqEject) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[EQ(iStep,0)XIC(xCLVSReqPending)XIC(I_xCLVSEnable)[OTU(xCLVSReqPending) ,OTU(xPFSeen) ,OTU(xSDFSeen) ,MOVE(10,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Comment>
+<![CDATA[Passo 10: ritardo trigger]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,10)TON(T3,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)XIC(T3.DN)[TOF(T4,?,?) ,OTL(Q_xCLVSTriggered) ,MOVE(20,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Comment>
+<![CDATA[Physical Output - CASE LABEL VISION SYSTEM TRIGGER (par. 6.5.2)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T4.DN)OTE(PQ_HW_xCLVSTrigger);]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)[XIC(PI_HW_xPassFail) OTL(xPFSeen) ,XIC(PI_HW_xSerDataFailure) OTL(xSDFSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[Passo 20: tabella 6.2.2.8 - PF alto + SDF alto = buona; PF alto + SDF basso = stop + allarme + scarto; PF basso = scarto]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(xDVRise)[XIC(xPFSeen) XIC(xSDFSeen) OTL(Q_xLabelGood) ,XIC(xPFSeen) XIO(xSDFSeen) [OTL(Q_xSerDataFailure) ,OTL(Q_xRqEject) ,OTL(xAlmSDF) ,OTL(iq_xPhaseStopRequest) ] ,XIO(xPFSeen) [OTL(Q_xLabelBad) ,OTL(Q_xRqEject) ] ,MOVE(30,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)TON(T5,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Comment>
+<![CDATA[Data Valid non ricevuto: warning e scarto (par. 8.2.4)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(T5.DN)[OTL(xWrngTO) ,OTL(Q_xDVTimeout) ,OTL(Q_xRqEject) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Text>
+<![CDATA[EQ(iStep,30)XIO(PI_HW_xDataValid)XIO(T4.DN)MOVE(0,iStep);]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Comment>
+<![CDATA[Station Ready basso: la macchina non parte (par. 6.2.2.7)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCLVSEnable)XIO(PI_HW_xStationReady)OTE(Q_xALRM_StationNotReady);]]>
+</Text>
+</Rung>
+<Rung Number="24" Type="N">
+<Comment>
+<![CDATA[Caduta Station Ready a ciclo in corso -> Clear Casepacker (par. 8.3.1.1, 8.3.3)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCLVSEnable)XIC(I_xCasesInMachine)XIO(PI_HW_xStationReady)ONS(Imp[4])XIO(I_xFirstScan)[OTL(xAlmSRDrop) ,OTL(iq_xRqClearCasepacker) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Comment>
+<![CDATA[Etichetta sul tampone senza cassa (par. 6.4.2.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xPrinterEnable)XIC(PI_HW_xLabelOnTamp)XIO(I_xCaseAtLabelStation)TON(T9,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Comment>
+<![CDATA[CLM Ready basso (par. 6.4.2.2)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xPrinterEnable)XIO(PI_HW_xCLMReady)[OTE(Q_xALRM_LabelerNotReady) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="27" Type="N">
+<Comment>
+<![CDATA[Fail safe: segnali bloccati alti (par. 8.3.3)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PI_HW_xPassFail) TON(T6,?,?) ,XIC(PI_HW_xDataValid) TON(T7,?,?) ,XIC(PI_HW_xSerDataFailure) TON(T8,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="28" Type="N">
+<Text>
+<![CDATA[[XIC(T6.DN) OTE(Q_xALRM_PassFailStuckHigh) ,XIC(T7.DN) OTE(Q_xALRM_DataValidStuckHigh) ,XIC(T8.DN) OTE(Q_xALRM_SerDataFailStuckHigh) ];]]>
+</Text>
+</Rung>
+<Rung Number="29" Type="N">
+<Text>
+<![CDATA[[XIC(T6.DN) ,XIC(T7.DN) ,XIC(T8.DN) ,XIC(xAlmDVUnexp) ]OTL(iq_xPhaseStopRequest);]]>
+</Text>
+</Rung>
+<Rung Number="30" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xAlmSDF) ,OTU(xWrngTO) ,OTU(xAlmDVUnexp) ,OTU(xAlmSRDrop) ];]]>
+</Text>
+</Rung>
+<Rung Number="31" Type="N">
+<Text>
+<![CDATA[[XIC(xAlmSDF) OTE(Q_xALRM_SerDataFailure) ,XIC(xWrngTO) OTE(Q_xWRNG_TimingFault) ,XIC(xAlmDVUnexp) OTE(Q_xALRM_DataValidUnexpected) ,XIC(xAlmSRDrop) OTE(Q_xALRM_StationReadyDropped) ,XIC(T9.DN) OTE(Q_xALRM_RemoveLabelFromTamp) ];]]>
+</Text>
+</Rung>
+<Rung Number="32" Type="N">
+<Comment>
+<![CDATA[Stati]]>
+</Comment>
+<Text>
+<![CDATA[[NE(iStep,0) OTE(Q_xInspectionInProgress) ,XIC(xPrintPending) OTE(Q_xPrintDataPending) ,[XIC(T9.DN) ,XIC(I_xCLVSEnable) XIO(PI_HW_xStationReady) ,XIC(I_xPrinterEnable) XIO(PI_HW_xCLMReady) ] OTE(Q_xStartInhibit) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_CaseClear" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Segnali Clear Formed Case e Clear Casepacker verso il SES. Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0 par. 6.2.1.5-6, 8.3.1]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES abilitato (Modo 1 / Modo 2)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xClearPermission" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: prodotto rimosso e allarme resettato -> si puo' inviare il clear]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xEStopActive" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Emergenza attiva]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan (power strike / reboot)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationClearFormed" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Clear Formed Case [ms] (100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationClearCasepacker" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Clear Casepacker [ms] (100-200)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xRqClearFormedCase" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Formed Case]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xRqClearCasepacker" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Casepacker]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xClearFormedCase" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CLEAR FORMED CASE]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xClearCasepacker" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CLEAR CASEPACKER]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xClearFormedSent" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Clear Formed Case inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xClearCasepackerSent" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Clear Casepacker inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xClearRequestActive" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Clear richiesto in attesa di svuotamento]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Clear Formed Case]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Clear Casepacker]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[[MOVE(I_diDurationClearFormed,T1.PRE) ,MOVE(I_diDurationClearCasepacker,T2.PRE) ,OTU(Q_xClearFormedSent) ,OTU(Q_xClearCasepackerSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Clear Casepacker dopo E-stop, mancanza rete, reboot (par. 8.3.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)[XIC(I_xFirstScan) ,XIC(I_xEStopActive) ONS(Imp[0]) ]OTL(iq_xRqClearCasepacker);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIO(I_xEnable)[OTU(iq_xRqClearFormedCase) ,OTU(iq_xRqClearCasepacker) ];]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[XIC(iq_xRqClearCasepacker)XIC(I_xClearPermission)XIO(T2.DN)ONS(Imp[1])TOF(T2,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Physical Output - CLEAR CASEPACKER]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T2.DN)[OTE(PQ_HW_xClearCasepacker) ,OSF(Imp[2],Imp[3]) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[XIC(Imp[3])[OTU(iq_xRqClearCasepacker) ,OTU(iq_xRqClearFormedCase) ,OTL(Q_xClearCasepackerSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text>
+<![CDATA[XIC(iq_xRqClearFormedCase)XIO(iq_xRqClearCasepacker)XIC(I_xClearPermission)XIO(T1.DN)ONS(Imp[4])TOF(T1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment>
+<![CDATA[Physical Output - CLEAR FORMED CASE]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T1.DN)[OTE(PQ_HW_xClearFormedCase) ,OSF(Imp[5],Imp[6]) ];]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text>
+<![CDATA[XIC(Imp[6])[OTU(iq_xRqClearFormedCase) ,OTL(Q_xClearFormedSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Text>
+<![CDATA[[XIC(iq_xRqClearFormedCase) ,XIC(iq_xRqClearCasepacker) ]OTE(Q_xClearRequestActive);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+</AddOnInstructionDefinitions>
+<Tags Use="Context">
+</Tags>
+<Programs Use="Context">
+<Program Use="Target" Name="SES_Case_M1P" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">
+<Description>
+<![CDATA[Interfaccia Case Level Machine <-> SES Systech Sentri 2 - Rif. SRL-BP-IDAP-M1P-CASE-PBL-OEM-INTERFACE-SPEC v1.0]]>
+</Description>
+<Tags>
+<Tag Name="SES_IN" TagType="Base" DataType="UDT_SES_Case_PhysIN" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Ingressi fisici SES/stampante - mappare sugli ingressi di campo]]>
+</Description>
+</Tag>
+<Tag Name="SES_OUT" TagType="Base" DataType="UDT_SES_Case_PhysOUT" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Uscite fisiche SES/telecamere/stampante - mappare sulle uscite di campo]]>
+</Description>
+</Tag>
+<Tag Name="SES_Par" TagType="Base" DataType="UDT_SES_Case_Par" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Parametri]]>
+</Description>
+</Tag>
+<Tag Name="SES_Mach" TagType="Base" DataType="UDT_SES_Case_Machine" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Interfaccia con la logica macchina]]>
+</Description>
+</Tag>
+<Tag Name="SES_Alm" TagType="Base" DataType="UDT_SES_Case_Alarms" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Allarmi]]>
+</Description>
+</Tag>
+<Tag Name="SES_Cnt" TagType="Base" DataType="UDT_SES_Case_Counters" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Contatori]]>
+</Description>
+</Tag>
+<Tag Name="SES_Evt" TagType="Base" DataType="UDT_SES_Case_Events" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Impulsi eventi]]>
+</Description>
+</Tag>
+<Tag Name="xFirstScan" TagType="Base" DataType="BOOL" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Primo ciclo (da S:FS)]]>
+</Description>
+</Tag>
+<Tag Name="CaseInfeed" TagType="Base" DataType="SES_CaseInfeed_PBL" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza CIVS]]>
+</Description>
+</Tag>
+<Tag Name="CaseLabel" TagType="Base" DataType="SES_CaseLabel" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza stampante + CLVS]]>
+</Description>
+</Tag>
+<Tag Name="CaseClear" TagType="Base" DataType="SES_CaseClear" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza segnali di clear]]>
+</Description>
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="Main" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Primo ciclo]]>
+</Comment>
+<Text>
+<![CDATA[XIC(S:FS)OTE(xFirstScan);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[JSR(R01_Modes,0);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[JSR(R02_SES_Interface,0);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[JSR(R03_Counters,0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R01_Modes" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Selezione modo (par. 4): 1 = CIVS+stampa+CLVS, 2 = CIVS+stampa, 3 = SES disabilitato]]>
+</Comment>
+<Text>
+<![CDATA[[EQ(SES_Par.diWorkingMode,1) OTE(SES_Mach.xMode1Active) ,EQ(SES_Par.diWorkingMode,2) OTE(SES_Mach.xMode2Active) ,[EQ(SES_Par.diWorkingMode,3) ,LT(SES_Par.diWorkingMode,1) ,GT(SES_Par.diWorkingMode,3) ] OTE(SES_Mach.xMode3Active) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[[XIC(SES_Mach.xMode1Active) ,XIC(SES_Mach.xMode2Active) ][OTE(SES_Mach.xSESEnabled) ,OTE(SES_Mach.xCIVSEnabled) ,OTE(SES_Mach.xPrinterEnabled) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[XIC(SES_Mach.xMode1Active)OTE(SES_Mach.xCLVSEnabled);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Valori di default se il parametro vale 0 (da concordare con Systech in FAT)]]>
+</Comment>
+<Text>
+<![CDATA[[EQ(SES_Par.diLayersPerCase,0) MOVE(1,SES_Par.diLayersPerCase) ,EQ(SES_Par.diTimeoutPacking,0) MOVE(2000,SES_Par.diTimeoutPacking) ,EQ(SES_Par.diTimeoutLayerDataValid,0) MOVE(1000,SES_Par.diTimeoutLayerDataValid) ,EQ(SES_Par.diTimeoutCasePassed,0) MOVE(3000,SES_Par.diTimeoutCasePassed) ,EQ(SES_Par.diTimeoutDataValidCLVS,0) MOVE(1000,SES_Par.diTimeoutDataValidCLVS) ,EQ(SES_Par.diTimeStuckHigh,0) MOVE(3000,SES_Par.diTimeStuckHigh) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R02_SES_Interface" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[CIVS - Pack By Layer]]>
+</Comment>
+<Text>
+<![CDATA[SES_CaseInfeed_PBL(CaseInfeed,SES_IN.xPacking,SES_IN.xLayerPassed,SES_IN.xLayerDataValid,SES_IN.xCasePassed,SES_Mach.xCIVSEnabled,SES_Mach.xRqReadyToPack,SES_Mach.xRqLayerTrigger,SES_Mach.xCaseOutOfPackPosition,SES_OUT.xClearCasepacker,SES_Mach.xAlarmReset,xFirstScan,SES_Par.diLayersPerCase,SES_Par.diMaxRetries,SES_Par.diDelayTriggerCIVS,50,150,100,SES_Par.diTimeoutPacking,SES_Par.diTimeoutLayerDataValid,SES_Par.diTimeoutCasePassed,100,1000,SES_Par.diTimeStuckHigh,SES_Mach.xRqClearPendingCase,SES_Mach.xPrintDataTransferEnable,SES_Mach.xRqClearCasepacker,SES_Mach.xRqPhaseStop,SES_OUT.xReadyToPack,SES_OUT.xCIVS_Trigger,SES_OUT.xLayerConfirmed,SES_OUT.xClearPendingCase,SES_Mach.xReadyForLayerTrigger,SES_Mach.xCaseInProgress,SES_Mach.xCaseAborted,SES_Mach.xLastLayerDone,SES_Mach.diLayerCount,SES_Mach.diRetryCount,SES_Evt.xCIVS_LayerGood,SES_Evt.xCIVS_LayerBad,SES_Evt.xCIVS_LayerRetry,SES_Evt.xCIVS_LayerDVTimeout,SES_Mach.xCaseGood,SES_Mach.xCaseBad,SES_Alm.xCIVS_StationNotReady,SES_Alm.xCIVS_TimingFault,SES_Alm.xCIVS_PackingDropUnexpected,SES_Alm.xCIVS_CasePassedTimeout,SES_Alm.xCIVS_LayerPassedStuckHigh,SES_Alm.xCIVS_LayerDataValidStuckHigh,SES_Alm.xCIVS_CasePassedStuckHigh,SES_Alm.xCIVS_DataValidUnexpected);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Stampante etichetta cassa + CLVS]]>
+</Comment>
+<Text>
+<![CDATA[SES_CaseLabel(CaseLabel,SES_IN.xCLVS_PassFail,SES_IN.xCLVS_DataValid,SES_IN.xCLVS_SerDataFailure,SES_IN.xCLVS_StationReady,SES_IN.xPrinter_LabelOnTamp,SES_IN.xPrinter_CLMReady,SES_Mach.xCLVSEnabled,SES_Mach.xPrinterEnabled,SES_Mach.xRqPrintDataTransfer,SES_Mach.xRqCasePrint,SES_Mach.xRqCLVSTrigger,SES_Mach.xCaseAtLabelStation,SES_Mach.xCasesInMachine,SES_Mach.xAlarmReset,xFirstScan,100,100,SES_Par.diDelayTriggerCLVS,50,SES_Par.diTimeoutDataValidCLVS,500,SES_Par.diTimeStuckHigh,SES_Mach.xPrintDataTransferEnable,SES_Mach.xRqClearCasepacker,SES_Mach.xRqPhaseStop,SES_OUT.xPrintDataTransferTrigger,SES_OUT.xPrinter_CasePrint,SES_OUT.xCLVS_Trigger,SES_Mach.xPrintDataPending,SES_Mach.xInspectionInProgress,SES_Mach.xStartInhibit,SES_Evt.xCLVS_Triggered,SES_Mach.xLabelGood,SES_Evt.xCLVS_LabelBad,SES_Evt.xCLVS_SerDataFailure,SES_Evt.xCLVS_DVTimeout,SES_Mach.xRqEject,SES_Alm.xCLVS_StationNotReady,SES_Alm.xCLVS_StationReadyDropped,SES_Alm.xCLVS_SerDataFailure,SES_Alm.xCLVS_TimingFault,SES_Alm.xCLVS_PassFailStuckHigh,SES_Alm.xCLVS_DataValidStuckHigh,SES_Alm.xCLVS_SerDataFailStuckHigh,SES_Alm.xCLVS_DataValidUnexpected,SES_Alm.xRemoveLabelFromTamp,SES_Alm.xLabelerNotReady);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Clear Formed Case / Clear Casepacker]]>
+</Comment>
+<Text>
+<![CDATA[SES_CaseClear(CaseClear,SES_Mach.xSESEnabled,SES_Mach.xClearPermission,SES_Mach.xEStopActive,xFirstScan,100,150,SES_Mach.xRqClearFormedCase,SES_Mach.xRqClearCasepacker,SES_OUT.xClearFormedCase,SES_OUT.xClearCasepacker,SES_Evt.xClearFormedSent,SES_Evt.xClearCasepackerSent,SES_Mach.xClearRequestActive);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R03_Counters" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Contatori CIVS (par. 9.1.3.1): un incremento per strato, sull'esito finale dopo i retry]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Evt.xCIVS_LayerGood) ADD(SES_Cnt.diCIVS_Pass,1,SES_Cnt.diCIVS_Pass) ,XIC(SES_Evt.xCIVS_LayerBad) ADD(SES_Cnt.diCIVS_Fail,1,SES_Cnt.diCIVS_Fail) ,XIC(SES_Evt.xCIVS_LayerRetry) ADD(SES_Cnt.diCIVS_Retry,1,SES_Cnt.diCIVS_Retry) ,XIC(SES_Evt.xCIVS_LayerDVTimeout) ADD(SES_Cnt.diCIVS_DVTimeout,1,SES_Cnt.diCIVS_DVTimeout) ,ADD(SES_Cnt.diCIVS_Pass,SES_Cnt.diCIVS_Fail,SES_Cnt.diCIVS_Total) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Contatori CLVS (par. 9.1.3.2)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Evt.xCLVS_Triggered) ADD(SES_Cnt.diCLVS_Total,1,SES_Cnt.diCLVS_Total) ,XIC(SES_Mach.xLabelGood) ADD(SES_Cnt.diCLVS_Pass,1,SES_Cnt.diCLVS_Pass) ,XIC(SES_Evt.xCLVS_LabelBad) ADD(SES_Cnt.diCLVS_Fail,1,SES_Cnt.diCLVS_Fail) ,XIC(SES_Evt.xCLVS_SerDataFailure) ADD(SES_Cnt.diCLVS_SerDataFailure,1,SES_Cnt.diCLVS_SerDataFailure) ,XIC(SES_Evt.xCLVS_DVTimeout) ADD(SES_Cnt.diCLVS_DVTimeout,1,SES_Cnt.diCLVS_DVTimeout) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset contatori]]>
+</Comment>
+<Text>
+<![CDATA[XIC(SES_Cnt.xReset)[MOVE(0,SES_Cnt.diCIVS_Total) MOVE(0,SES_Cnt.diCIVS_Pass) ,MOVE(0,SES_Cnt.diCIVS_Fail) MOVE(0,SES_Cnt.diCIVS_Retry) ,MOVE(0,SES_Cnt.diCIVS_DVTimeout) MOVE(0,SES_Cnt.diCLVS_Total) ,MOVE(0,SES_Cnt.diCLVS_Pass) MOVE(0,SES_Cnt.diCLVS_Fail) ,MOVE(0,SES_Cnt.diCLVS_SerDataFailure) MOVE(0,SES_Cnt.diCLVS_DVTimeout) ,OTU(SES_Cnt.xReset) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>

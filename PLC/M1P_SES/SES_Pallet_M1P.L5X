@@ -1,0 +1,3301 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="36.00" TargetName="SES_Pallet_M1P" TargetType="Program" TargetClass="Standard" ContainsContext="true" ExportDate="Thu Nov 26 12:00:00 2026" ExportOptions="References NoRawData L5KData DecoratedData Context Dependencies ForceProtectedEncoding AllProjDocTrans">
+<Controller Use="Context" Name="M1P_PALLET">
+<DataTypes Use="Context">
+<DataType Name="UDT_PAL_OEM" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Tag OPC scambiati con il SES (par. 6.3) - stessa struttura del progetto di riferimento]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_PAL_OE0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="HB1_PLC" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_PAL_OE0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Heartbit 1]]>
+</Description>
+</Member>
+<Member Name="HB2_PLC" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_PAL_OE0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Heartbit 2]]>
+</Description>
+</Member>
+<Member Name="Pallet_LC_LU1" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet LC LU 1]]>
+</Description>
+</Member>
+<Member Name="Pallet_LC_LU2" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet LC LU 2]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_PhysIN" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Ingressi fisici dal SES Sentri 2 (da mappare sugli ingressi di campo)]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPIVS_PassFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Pass/Fail Result (Pallet Infeed Vision System)]]>
+</Description>
+</Member>
+<Member Name="xPIVS_DataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Data Valid (Pallet Infeed Vision System)]]>
+</Description>
+</Member>
+<Member Name="xPIVS_StationReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Station Ready (Pallet Infeed Vision System)]]>
+</Description>
+</Member>
+<Member Name="xPLVS_PassFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Pass/Fail Result (Pallet Label Vision System) - Modo 1]]>
+</Description>
+</Member>
+<Member Name="xPLVS_DataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Data Valid (Pallet Label Vision System) - Modo 1]]>
+</Description>
+</Member>
+<Member Name="xPLVS_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Serialization Data Failure (Pallet Label Vision System) - Modo 1]]>
+</Description>
+</Member>
+<Member Name="xComm_PassFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Pass/Fail Result (Commissioned Pallet) - Modo 3]]>
+</Description>
+</Member>
+<Member Name="xComm_DataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: Data Valid (Commissioned Pallet) - Modo 3]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xComm_MESFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES -> PAC: MES Failure (Commissioned Pallet) - Modo 3]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_PhysOUT" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Uscite fisiche verso SES, telecamera e stacklight (da mappare sulle uscite di campo)]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCasePicked" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Case Picked]]>
+</Description>
+</Member>
+<Member Name="xCaseOnPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Case On Pallet]]>
+</Description>
+</Member>
+<Member Name="xCaseReleased" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Case Released]]>
+</Description>
+</Member>
+<Member Name="xCaseDropped" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Case Dropped]]>
+</Description>
+</Member>
+<Member Name="xPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Pallet Complete]]>
+</Description>
+</Member>
+<Member Name="xPartialPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Partial Pallet Complete]]>
+</Description>
+</Member>
+<Member Name="xClearPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Clear Pallet]]>
+</Description>
+</Member>
+<Member Name="xPalletReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> SES: Pallet Ready (Modi 3-4)]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPIVS_Trigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PAC -> PIVS: Pallet Infeed Vision System Trigger]]>
+</Description>
+</Member>
+<Member Name="xLight_Green" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stacklight etichetta pallet: verde]]>
+</Description>
+</Member>
+<Member Name="xLight_Orange" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stacklight etichetta pallet: arancio]]>
+</Description>
+</Member>
+<Member Name="xLight_Red" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Stacklight etichetta pallet: rosso]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_Par" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Parametri interfaccia SES (HMI)]]>
+</Description>
+<Members>
+<Member Name="diWorkingMode" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Modo 1-5 (par. 4): 1 serializz. + etichetta, 2 non serializz., 3 serializz. RFID+MES, 4 non serializz. RFID, 5 SES disabilitato]]>
+</Description>
+</Member>
+<Member Name="diDelayTriggerPIVS" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Trigger Delay Preset PIVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diTimeoutDataValidPIVS" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid Window PIVS [ms]]]>
+</Description>
+</Member>
+<Member Name="diWindowPalletReady" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Ready Window [ms]]]>
+</Description>
+</Member>
+<Member Name="diWindowCommissioning" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Commissioning Window Timeout [ms]]]>
+</Description>
+</Member>
+<Member Name="diWindowPalletLabel" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Window Timeout [ms]]]>
+</Description>
+</Member>
+<Member Name="diLightDuration" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata luce stacklight [ms] (10000)]]>
+</Description>
+</Member>
+<Member Name="diTimeStuckHigh" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xClearPalletOnRFIDFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Pallet su lettura RFID fallita (par. 8.8) - default 0 (par. 8.15)]]>
+</Description>
+</Member>
+<Member Name="xClearAfterPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Clear Pallet dopo ogni Pallet Complete (diagrammi Phase 1)]]>
+</Description>
+</Member>
+<Member Name="xLabelBlocksPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Modo 1: Pallet Complete successivo solo dopo la scansione (par. 6.2.2.5)]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_Machine" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Interfaccia tra la logica macchina e i blocchi SES]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xRqPIVSTrigger" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa in posizione di ispezione PIVS]]>
+</Description>
+</Member>
+<Member Name="xPalletBuildInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: pallet in costruzione]]>
+</Description>
+</Member>
+<Member Name="xCasePicked" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa presa dal robot]]>
+</Description>
+</Member>
+<Member Name="xCaseDepositedOnPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa depositata sul pallet]]>
+</Description>
+</Member>
+<Member Name="xCaseReleasedNotOnPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa rilasciata allo scarto]]>
+</Description>
+</Member>
+<Member Name="xCaseDropped" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: cassa caduta]]>
+</Description>
+</Member>
+<Member Name="xRqPartialPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: pulsante HMI Partial Pallet]]>
+</Description>
+</Member>
+<Member Name="xRqPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: capacita' raggiunta o HMI Release In Process Pallet]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xClearPermission" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: Area 1/2 svuotate, si puo' inviare Clear Pallet]]>
+</Description>
+</Member>
+<Member Name="xRFIDReadOK" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: lettura RFID riuscita]]>
+</Description>
+</Member>
+<Member Name="xRFIDReadFailed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: lettura RFID fallita]]>
+</Description>
+</Member>
+<Member Name="xResetPalletIDResult" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: pallet uscito dall'area di formazione]]>
+</Description>
+</Member>
+<Member Name="xAlarmReset" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN: reset allarmi]]>
+</Description>
+</Member>
+<Member Name="xRqClearPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[IN/OUT: richiesta Clear Pallet (cambio modo, inizio lotto, rimozione pallet, HMI...)]]>
+</Description>
+</Member>
+<Member Name="xRqPhaseStop" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: richiesta arresto (latch, da resettare in macchina)]]>
+</Description>
+</Member>
+<Member Name="xMode1Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xMode2Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xMode3Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xMode4Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xMode5Active" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: SES disabilitato]]>
+</Description>
+</Member>
+<Member Name="xPIVSEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: PIVS abilitata (Modi 1-4)]]>
+</Description>
+</Member>
+<Member Name="xBuildSignalsEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: segnali di pallettizzazione abilitati]]>
+</Description>
+</Member>
+<Member Name="xPalletLabelEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: etichetta pallet/stacklight (Modo 1)]]>
+</Description>
+</Member>
+<Member Name="xCommissioningEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: commissioning MES via SES (Modo 3)]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa3" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPalletIDEnabled" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: RFID/OPC/heartbeat (Modi 3-4)]]>
+</Description>
+</Member>
+<Member Name="xPalletCompleteBlocked" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Interno: Pallet Complete bloccato]]>
+</Description>
+</Member>
+<Member Name="xPIVS_CaseGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: cassa buona]]>
+</Description>
+</Member>
+<Member Name="xPIVS_RqEject" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: cassa allo scarto PIVS]]>
+</Description>
+</Member>
+<Member Name="xPIVS_InspectionInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xPalletCompletePending" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xCommWaitingResult" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: in attesa esito commissioning]]>
+</Description>
+</Member>
+<Member Name="xPalletAccepted" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa3" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: pallet accettato]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa4" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPalletRejected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT impulso: pallet da scartare]]>
+</Description>
+</Member>
+<Member Name="xPalletLabelPending" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: etichetta pallet in attesa di scansione]]>
+</Description>
+</Member>
+<Member Name="xPalletIDCheckInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT]]>
+</Description>
+</Member>
+<Member Name="xPalletIDGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: si puo' pallettizzare]]>
+</Description>
+</Member>
+<Member Name="xPalletIDBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[OUT: scartare il pallet vuoto]]>
+</Description>
+</Member>
+<Member Name="xMSG_WaitingScan" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MSG HMI]]>
+</Description>
+</Member>
+<Member Name="xMSG_GoodLabel" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MSG HMI]]>
+</Description>
+</Member>
+<Member Name="xMSG_InspectionFailed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa4" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MSG HMI]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa5" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xMSG_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa5" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[MSG HMI]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_Alarms" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Allarmi/warning interfaccia SES (par. 9.1.1) - da collegare all'array allarmi macchina]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPIVS_StationNotReady" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Infeed Vision System Station Not Ready]]>
+</Description>
+</Member>
+<Member Name="xPIVS_StationReadyDropped" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Caduta Station Ready a pallet in costruzione]]>
+</Description>
+</Member>
+<Member Name="xPIVS_TimingFault" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG Pallet Infeed Vision System Timing Fault]]>
+</Description>
+</Member>
+<Member Name="xPIVS_PassFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Infeed Vision System Result Stuck High]]>
+</Description>
+</Member>
+<Member Name="xPIVS_DataValidStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Infeed Vision System Timing Fault Stuck High]]>
+</Description>
+</Member>
+<Member Name="xPIVS_DataValidUnexpected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid PIVS inatteso]]>
+</Description>
+</Member>
+<Member Name="xCaseDropped" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case Dropped]]>
+</Description>
+</Member>
+<Member Name="xComm_TimingFault" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Commissioning Timing Fault]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xComm_MESFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG MES Failure: Communication/Pallet Inventory Creation]]>
+</Description>
+</Member>
+<Member Name="xComm_AggregationFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG Pallet Aggregation failure. Remove inventory from MES]]>
+</Description>
+</Member>
+<Member Name="xComm_PassFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Commissioned Pallet System Result Stuck High]]>
+</Description>
+</Member>
+<Member Name="xComm_DataValidStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Commissioned Pallet System Timing Fault Stuck High]]>
+</Description>
+</Member>
+<Member Name="xComm_MESFailureStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet MES Failure Stuck High]]>
+</Description>
+</Member>
+<Member Name="xComm_DataValidUnexpected" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid commissioning inatteso]]>
+</Description>
+</Member>
+<Member Name="xPLVS_TimeoutDataValid" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG Pallet Label Vision System Timing Fault (finestra)]]>
+</Description>
+</Member>
+<Member Name="xPLVS_TimingFault" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Timing Fault]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa2" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPLVS_PassFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Result Stuck High]]>
+</Description>
+</Member>
+<Member Name="xPLVS_DataValidStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Timing Fault Stuck High]]>
+</Description>
+</Member>
+<Member Name="xPLVS_SerDataFailStuckHigh" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Serialization Data Failure Stuck High]]>
+</Description>
+</Member>
+<Member Name="xHeartbeatTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Level Machine to SES Heartbeat Timing Fault]]>
+</Description>
+</Member>
+<Member Name="xPalletIDMismatch" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet ID OPC Mismatch]]>
+</Description>
+</Member>
+<Member Name="xPalletIDTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa2" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[WRNG Pallet ID Timeout]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_Events" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Impulsi di un ciclo generati dai blocchi SES]]>
+</Description>
+<Members>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPIVS_Triggered" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xPIVS_CaseBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="1" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xPIVS_DVTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="2" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xPalletCompleteSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="3" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xClearPalletSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="4" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xComm_MESFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="5" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xComm_AggregationFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="6" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xComm_DVTimeout" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="7" ExternalAccess="Read/Write">
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa1" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPLVS_Good" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="0" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xPLVS_Bad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="1" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xPLVS_SerDataFailure" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="2" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xRFIDReadOK" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="3" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xRFIDReadFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="4" ExternalAccess="Read/Write">
+</Member>
+<Member Name="xOPCHandshakeFail" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa1" BitNumber="5" ExternalAccess="Read/Write">
+</Member>
+</Members>
+</DataType>
+<DataType Name="UDT_SES_Pal_Counters" Family="NoFamily" Class="User">
+<Description>
+<![CDATA[Contatori prestazioni (par. 9.1.3) - lettura OPC UA]]>
+</Description>
+<Members>
+<Member Name="diPIVS_Total" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Total = Pass + Fail + Data Valid Timeout]]>
+</Description>
+</Member>
+<Member Name="diPIVS_Pass" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diPIVS_Fail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diPIVS_DVTimeout" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diPLVS_Total" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Total = Pass + Fail + Serialization Data Failure]]>
+</Description>
+</Member>
+<Member Name="diPLVS_Pass" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diPLVS_Fail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diPLVS_SerDataFailure" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diComm_Total" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Total = Pass + Fail + Data Valid Timeout + MES Failure]]>
+</Description>
+</Member>
+<Member Name="diComm_Pass" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diComm_Fail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diComm_DVTimeout" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diComm_MESFailure" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diRFID_ReadOK" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diRFID_ReadFail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="diOPC_HandshakeFail" DataType="DINT" Dimension="0" Radix="Decimal" Hidden="false" ExternalAccess="Read/Write">
+</Member>
+<Member Name="ZZZZZZZZZZUDT_SES_Pa0" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xReset" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_SES_Pa0" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset contatori (password)]]>
+</Description>
+</Member>
+</Members>
+</DataType>
+</DataTypes>
+<AddOnInstructionDefinitions Use="Context">
+<AddOnInstructionDefinition Name="SES_PalletInfeed" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Pallet Infeed Vision System (PIVS): trigger, Pass/Fail Result, Data Valid, Station Ready. Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0 par. 6.2.2.1-3, 6.4.1, 8.1, 8.5, 8.14]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="PI_HW_xPassFail" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - PASS/FAIL RESULT PIVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xDataValid" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - DATA VALID PIVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xStationReady" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - STATION READY PIVS (SES)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[PIVS abilitata (Modi 1-4)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqTrigger" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa in posizione di ispezione -> richiesta foto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xPalletBuildInProgress" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: pallet in costruzione (almeno una cassa sul pallet o in arrivo)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Trigger Delay Preset PIVS [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationTrigger" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso trigger [ms] (100)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutDataValid" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Data Valid Window PIVS [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeStuckHigh" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xRqClearPallet" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Pallet]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xPIVSTrigger" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - PALLET INFEED VISION SYSTEM TRIGGER]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xInspectionInProgress" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Ispezione in corso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xTriggered" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: trigger inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: cassa buona -> verso il pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xCaseBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: cassa KO -> scarto PIVS]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xDVTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Data Valid non ricevuto -> scarto PIVS]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xRqEject" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: cassa da scartare (KO o timeout)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_StationNotReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Infeed Vision System Station Not Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_StationReadyDropped" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: caduta Station Ready a pallet in costruzione -> Clear Pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_TimingFault" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: Pallet Infeed Vision System Timing Fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PassFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Infeed Vision System Result Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Infeed Vision System Timing Fault Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidUnexpected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Data Valid PIVS inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="iStep" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Passo: 0 riposo, 10 ritardo trigger, 20 attesa Data Valid, 30 attesa segnali bassi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo trigger]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso trigger]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Pass/Fail]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xDVRise" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Fronte salita Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xReqPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Richiesta trigger memorizzata]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pass/Fail visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngTO" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning timeout]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmDVUnexp" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme DV inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmSRDrop" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme caduta Station Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diDelayTrigger,T1.PRE) ,MOVE(I_diDurationTrigger,T2.PRE) ,MOVE(I_diTimeoutDataValid,T3.PRE) ,MOVE(I_diTimeStuckHigh,T4.PRE) ,MOVE(I_diTimeStuckHigh,T5.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xTriggered) ,OTU(Q_xCaseGood) ,OTU(Q_xCaseBad) ,OTU(Q_xDVTimeout) ,OTU(Q_xRqEject) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIC(PI_HW_xDataValid)ONS(Imp[0])OTE(xDVRise);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Data Valid senza trigger in corso]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(xDVRise)NE(iStep,20)OTL(xAlmDVUnexp);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xEnable) ][MOVE(0,iStep) ,OTU(xReqPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[XIC(I_xRqTrigger)ONS(Imp[1])XIC(I_xEnable)OTL(xReqPending);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[Nuova cassa prima del Data Valid della precedente: precedente scartata]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(xReqPending)[OTL(xWrngTO) ,OTL(Q_xDVTimeout) ,OTL(Q_xRqEject) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Text>
+<![CDATA[EQ(iStep,0)XIC(xReqPending)XIC(I_xEnable)XIC(PI_HW_xStationReady)[OTU(xReqPending) ,OTU(xPFSeen) ,MOVE(10,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)TON(T1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)XIC(T1.DN)[TOF(T2,?,?) ,OTL(Q_xTriggered) ,MOVE(20,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment>
+<![CDATA[Physical Output - PALLET INFEED VISION SYSTEM TRIGGER (par. 6.4.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T2.DN)OTE(PQ_HW_xPIVSTrigger);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)XIC(PI_HW_xPassFail)OTL(xPFSeen);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment>
+<![CDATA[Pass/Fail letto sul fronte di salita di Data Valid (par. 6.2.2.1)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(xDVRise)[XIC(xPFSeen) OTL(Q_xCaseGood) ,XIO(xPFSeen) [OTL(Q_xCaseBad) ,OTL(Q_xRqEject) ] ,MOVE(30,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)TON(T3,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Comment>
+<![CDATA[Data Valid mancante: scarto + warning, nessun arresto (par. 8.5)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(T3.DN)[OTL(xWrngTO) ,OTL(Q_xDVTimeout) ,OTL(Q_xRqEject) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[EQ(iStep,30)XIO(PI_HW_xDataValid)XIO(T2.DN)MOVE(0,iStep);]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Comment>
+<![CDATA[Station Ready basso: macchina ferma (par. 6.2.2.3)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIO(PI_HW_xStationReady)[OTE(Q_xALRM_StationNotReady) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Comment>
+<![CDATA[Caduta Station Ready a pallet in costruzione -> Clear Pallet (par. 8.14)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(I_xPalletBuildInProgress)XIO(PI_HW_xStationReady)ONS(Imp[2])XIO(I_xFirstScan)[OTL(xAlmSRDrop) ,OTL(iq_xRqClearPallet) ];]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[Fail safe (par. 8.14)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PI_HW_xPassFail) TON(T4,?,?) ,XIC(PI_HW_xDataValid) TON(T5,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[[XIC(T4.DN) OTE(Q_xALRM_PassFailStuckHigh) ,XIC(T5.DN) OTE(Q_xALRM_DataValidStuckHigh) ];]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Text>
+<![CDATA[[XIC(T4.DN) ,XIC(T5.DN) ,XIC(xAlmDVUnexp) ]OTL(iq_xPhaseStopRequest);]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xWrngTO) ,OTU(xAlmDVUnexp) ,OTU(xAlmSRDrop) ];]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Text>
+<![CDATA[[XIC(xWrngTO) OTE(Q_xWRNG_TimingFault) ,XIC(xAlmDVUnexp) OTE(Q_xALRM_DataValidUnexpected) ,XIC(xAlmSRDrop) OTE(Q_xALRM_StationReadyDropped) ,NE(iStep,0) OTE(Q_xInspectionInProgress) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_PalletBuild" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Segnali di pallettizzazione verso il SES: Case Picked, Case On Pallet, Case Released, Case Dropped, Partial Pallet Complete, Pallet Complete, Clear Pallet. Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0 par. 6.2.1, 8.2-8.7, 8.15]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Segnali di pallettizzazione abilitati]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCasePicked" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa ispezionata presa dal robot]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCaseDepositedOnPallet" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa buona depositata sul pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCaseReleasedNotOnPallet" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa rilasciata allo scarto (non sul pallet)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xCaseDropped" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: cassa caduta, non verra' messa sul pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqPartialPallet" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[HMI: pulsante Partial Pallet (macchina ferma)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRqPalletComplete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: capacita' pallet raggiunta, oppure HMI Release In Process Pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xPalletCompleteBlocked" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Complete non ammesso (Data Valid del pallet precedente non ancora ricevuto)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xClearAfterPalletComplete" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Invia Clear Pallet dopo ogni Pallet Complete (diagrammi Phase 1, par. 8.2-8.4)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xClearPermission" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: Area 1/2 svuotate -> si puo' inviare Clear Pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan (ripresa dopo mancanza rete)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationPulse" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulsi verso SES [ms] (100-200)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayCaseReleased" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Ritardo Case Released dopo Case On Pallet [ms] (20)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xRqClearPallet" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Pallet]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xCasePicked" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE PICKED]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCaseOnPallet" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE ON PALLET]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCaseReleased" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE RELEASED]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xCaseDropped" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CASE DROPPED]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xPartialPalletComplete" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - PARTIAL PALLET COMPLETE]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xPalletComplete" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - PALLET COMPLETE]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xClearPallet" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - CLEAR PALLET]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletCompletePending" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Pallet Complete richiesto ma non ancora inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletCompleteSent" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Pallet Complete inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xClearPalletSent" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Clear Pallet inviato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_CaseDropped" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Case Dropped]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Case Picked]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo Case Released]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Case Released]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Case Dropped]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Partial Pallet Complete]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T6" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Pallet Complete]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T7" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Clear Pallet]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPCPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pallet Complete in attesa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPartialPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Partial Pallet Complete in attesa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPCAfterPartial" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pallet Complete da inviare dopo Partial Pallet Complete]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmDropped" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme Case Dropped]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diDurationPulse,T1.PRE) ,MOVE(I_diDelayCaseReleased,T2.PRE) ,MOVE(I_diDurationPulse,T3.PRE) ,MOVE(I_diDurationPulse,T4.PRE) ,MOVE(I_diDurationPulse,T5.PRE) ,MOVE(I_diDurationPulse,T6.PRE) ,MOVE(I_diDurationPulse,T7.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xPalletCompleteSent) ,OTU(Q_xClearPalletSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIO(I_xEnable)[OTU(PQ_HW_xCaseOnPallet) ,OTU(xPCPending) ,OTU(xPartialPending) ,OTU(xPCAfterPartial) ,OTU(iq_xRqClearPallet) ];]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Clear Pallet dopo mancanza rete (par. 8.7)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xFirstScan)XIC(I_xEnable)OTL(iq_xRqClearPallet);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Case Picked (par. 6.2.1.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCasePicked)ONS(Imp[0])XIC(I_xEnable)TOF(T1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[XIC(T1.DN)OTE(PQ_HW_xCasePicked);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[Case On Pallet alto 20 ms prima di Case Released e fino alla sua fine (par. 6.2.1.2-3)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCaseDepositedOnPallet)ONS(Imp[1])XIC(I_xEnable)OTL(PQ_HW_xCaseOnPallet);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Text>
+<![CDATA[XIC(PQ_HW_xCaseOnPallet)TON(T2,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment>
+<![CDATA[Case Released: con Case On Pallet = cassa sul pallet, senza = cassa scartata]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(T2.DN) ONS(Imp[2]) ,XIC(I_xCaseReleasedNotOnPallet) ONS(Imp[3]) XIC(I_xEnable) XIO(PQ_HW_xCaseOnPallet) ]TOF(T3,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Text>
+<![CDATA[XIC(T3.DN)[OTE(PQ_HW_xCaseReleased) ,OSF(Imp[4],Imp[5]) ];]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text>
+<![CDATA[XIC(Imp[5])OTU(PQ_HW_xCaseOnPallet);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[Case Dropped: cycle stop, l'operatore rimuove la cassa (par. 8.6)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xCaseDropped)ONS(Imp[6])XIC(I_xEnable)[TOF(T4,?,?) ,OTL(xAlmDropped) ,OTL(iq_xPhaseStopRequest) ];]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Text>
+<![CDATA[XIC(T4.DN)OTE(PQ_HW_xCaseDropped);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Comment>
+<![CDATA[Partial Pallet Complete solo da pulsante HMI (par. 6.2.1.6)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRqPartialPallet)ONS(Imp[7])XIC(I_xEnable)OTL(xPartialPending);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(I_xRqPalletComplete)ONS(Imp[8])XIC(I_xEnable)OTL(xPCPending);]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Comment>
+<![CDATA[Prima Partial Pallet Complete, poi Pallet Complete (par. 8.10)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xPartialPending)XIO(I_xPalletCompleteBlocked)XIO(T5.DN)XIO(T6.DN)[TOF(T5,?,?) ,OTU(xPartialPending) ,OTL(xPCAfterPartial) ];]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Text>
+<![CDATA[XIC(T5.DN)[OTE(PQ_HW_xPartialPalletComplete) ,OSF(Imp[9],Imp[10]) ];]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[XIC(Imp[10])XIC(xPCAfterPartial)[OTL(xPCPending) ,OTU(xPCAfterPartial) ];]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[Pallet Complete solo dopo il Data Valid del pallet precedente (par. 6.2.1.5)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xPCPending)XIO(I_xPalletCompleteBlocked)XIO(xPCAfterPartial)XIO(T5.DN)XIO(T6.DN)[TOF(T6,?,?) ,OTU(xPCPending) ,OTL(Q_xPalletCompleteSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[XIC(T6.DN)[OTE(PQ_HW_xPalletComplete) ,OSF(Imp[11],Imp[12]) ];]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Text>
+<![CDATA[XIC(Imp[12])XIC(I_xClearAfterPalletComplete)OTL(iq_xRqClearPallet);]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Comment>
+<![CDATA[Clear Pallet (par. 6.2.1.7, 8.15)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(iq_xRqClearPallet)XIC(I_xClearPermission)XIO(T7.DN)ONS(Imp[13])TOF(T7,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Text>
+<![CDATA[XIC(T7.DN)[OTE(PQ_HW_xClearPallet) ,OSF(Imp[14],Imp[15]) ];]]>
+</Text>
+</Rung>
+<Rung Number="24" Type="N">
+<Text>
+<![CDATA[XIC(Imp[15])[OTU(iq_xRqClearPallet) ,OTL(Q_xClearPalletSent) ];]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)OTU(xAlmDropped);]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Text>
+<![CDATA[[XIC(xAlmDropped) OTE(Q_xALRM_CaseDropped) ,[XIC(xPCPending) ,XIC(xPartialPending) ,XIC(xPCAfterPartial) ] OTE(Q_xPalletCompletePending) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_PalletCommissioning" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Esito commissioning pallet: Pass/Fail Result, Data Valid, MES Failure (Commissioned Pallet). Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0 par. 6.2.2.7-9, 8.12]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="PI_HW_xPassFail" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - PASS/FAIL RESULT (COMMISSIONED PALLET)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xDataValid" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - DATA VALID (COMMISSIONED PALLET)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xMESFailure" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - MES FAILURE (COMMISSIONED PALLET)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Commissioning abilitato (Modo 3)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xPalletCompleteSent" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Impulso Pallet Complete inviato (da SES_PalletBuild)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeoutDataValid" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Commissioning Window Timeout [ms] (par. 9.1.2)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeStuckHigh" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xRqClearPallet" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Pallet]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="Q_xWaitingResult" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[In attesa del Data Valid (blocca il Pallet Complete successivo)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletAccepted" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: pallet commissionato e stock creato in MES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletRejected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: pallet da scartare]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xMESFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: commissioning fallito per MES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xAggregationFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: aggregazione fallita / pallet VOID]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xDVTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Data Valid non ricevuto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_TimingFault" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Commissioning Timing Fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_MESFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: MES Failure: Communication/Pallet Inventory Creation]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_AggregationFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: Pallet Aggregation failure. Remove inventory from MES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PassFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Commissioned Pallet System Result Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Commissioned Pallet System Timing Fault Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_MESFailureStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet MES Failure Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidUnexpected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Data Valid commissioning inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="iStep" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Passo: 0 riposo, 10 attesa Data Valid, 20 attesa segnali bassi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Pass/Fail]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck MES Failure]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xDVRise" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Fronte salita Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pass/Fail visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xMESSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[MES Failure visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmTF" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme timing fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngMES" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning MES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngAgg" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning aggregazione]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmDVUnexp" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme DV inatteso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diTimeoutDataValid,T1.PRE) ,MOVE(I_diTimeStuckHigh,T2.PRE) ,MOVE(I_diTimeStuckHigh,T3.PRE) ,MOVE(I_diTimeStuckHigh,T4.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xPalletAccepted) ,OTU(Q_xPalletRejected) ,OTU(Q_xMESFailure) ,OTU(Q_xAggregationFailure) ,OTU(Q_xDVTimeout) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIC(PI_HW_xDataValid)ONS(Imp[0])OTE(xDVRise);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(xDVRise)NE(iStep,10)OTL(xAlmDVUnexp);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xEnable) ]MOVE(0,iStep);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment>
+<![CDATA[Pallet Complete inviato: attesa esito commissioning]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,0)XIC(I_xEnable)XIC(I_xPalletCompleteSent)[OTU(xPFSeen) ,OTU(xMESSeen) ,MOVE(10,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)[XIC(PI_HW_xPassFail) OTL(xPFSeen) ,XIC(PI_HW_xMESFailure) OTL(xMESSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment>
+<![CDATA[Tabella 6.2.2.9: PF alto/MES basso = accettato; PF basso/MES alto = scarto + warning + Clear Pallet (par. 8.15); PF basso/MES basso = scarto (VOID); PF alto/MES alto = impossibile -> scarto]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,10)XIC(xDVRise)[XIC(xPFSeen) XIO(xMESSeen) OTL(Q_xPalletAccepted) ,XIC(xPFSeen) XIC(xMESSeen) OTL(Q_xPalletRejected) ,XIO(xPFSeen) XIC(xMESSeen) [OTL(Q_xPalletRejected) ,OTL(Q_xMESFailure) ,OTL(xWrngMES) ,OTL(iq_xRqClearPallet) ] ,XIO(xPFSeen) XIO(xMESSeen) [OTL(Q_xPalletRejected) ,OTL(Q_xAggregationFailure) ,OTL(xWrngAgg) ] ,MOVE(20,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)TON(T1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[Pallet Commissioning Timing Fault: scarto pallet e arresto (par. 8.12 Pallet #5)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,10)XIC(T1.DN)[OTL(xAlmTF) ,OTL(Q_xDVTimeout) ,OTL(Q_xPalletRejected) ,OTL(iq_xPhaseStopRequest) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)XIO(PI_HW_xDataValid)MOVE(0,iStep);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[Fail safe (par. 8.14)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PI_HW_xPassFail) TON(T2,?,?) ,XIC(PI_HW_xDataValid) TON(T3,?,?) ,XIC(PI_HW_xMESFailure) TON(T4,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Text>
+<![CDATA[[XIC(T2.DN) OTE(Q_xALRM_PassFailStuckHigh) ,XIC(T3.DN) OTE(Q_xALRM_DataValidStuckHigh) ,XIC(T4.DN) OTE(Q_xALRM_MESFailureStuckHigh) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[[XIC(T2.DN) ,XIC(T3.DN) ,XIC(T4.DN) ,XIC(xAlmDVUnexp) ]OTL(iq_xPhaseStopRequest);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xAlmTF) ,OTU(xWrngMES) ,OTU(xWrngAgg) ,OTU(xAlmDVUnexp) ];]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[[XIC(xAlmTF) OTE(Q_xALRM_TimingFault) ,XIC(xWrngMES) OTE(Q_xWRNG_MESFailure) ,XIC(xWrngAgg) OTE(Q_xWRNG_AggregationFailure) ,XIC(xAlmDVUnexp) OTE(Q_xALRM_DataValidUnexpected) ,EQ(iStep,10) OTE(Q_xWaitingResult) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_PalletLabel" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Pallet Label Vision System (scanner manuale) e stacklight verde/arancio/rosso. Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0 par. 6.2.2.4-6, 8.13]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="PI_HW_xPassFail" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - PASS/FAIL RESULT (PALLET LABEL VISION SYSTEM)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xDataValid" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - DATA VALID (PALLET LABEL VISION SYSTEM)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PI_HW_xSerDataFailure" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Physical Input - SERIALIZATION DATA FAILURE (PLVS) - ALTO = dati OK, vedi tabella 6.2.2.6]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Etichetta pallet abilitata (Modo 1)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xPalletCompleteSent" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Impulso Pallet Complete inviato -> etichetta in attesa di scansione]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diLightDuration" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata luce esito [ms] (10000)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diFlashPeriod" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Semiperiodo lampeggio verde [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diWindowDataValid" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Label Vision System Window Timeout [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimingFault" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo Pass/Fail o SDF senza Data Valid [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diTimeStuckHigh" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Tempo segnale bloccato alto [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xLightGreen" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - STACKLIGHT VERDE]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xLightOrange" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - STACKLIGHT ARANCIO]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="PQ_HW_xLightRed" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - STACKLIGHT ROSSO]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLabelPending" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Etichetta pallet in attesa di scansione]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLabelGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Good Pallet Label]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xLabelBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Pallet Label - Inspection Failed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xSerDataFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: Pallet Label - Serialization Data Failure]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xMSG_WaitingScan" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[MSG: Pallet Label waiting to be scanned]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xMSG_GoodLabel" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[MSG: Good Pallet Label]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xMSG_InspectionFailed" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[MSG: Pallet Label - Inspection Failed]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xMSG_SerDataFailure" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[MSG: Pallet Label - Serialization Data Failure]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_TimeoutDataValid" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: Pallet Label Vision System Timing Fault (finestra scaduta)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_TimingFault" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Label Vision System Timing Fault (Pass/Fail o SDF senza Data Valid)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PassFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Label Vision System Result Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_DataValidStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Label Vision System Timing Fault Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_SerDataFailStuckHigh" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Label Vision System Serialization Data Failure Stuck High]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Luce verde]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Luce arancio]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Luce rossa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Lampeggio]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Finestra Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T6" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timing fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T7" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Pass/Fail]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T8" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T9" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Stuck SDF]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xDVRise" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Fronte salita Data Valid]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPending" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Etichetta in attesa]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pass/Fail visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xSDFSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[SDF visto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xFlash" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Bit lampeggio]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xFlashSet" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Appoggio lampeggio]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngTO" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning finestra]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmTF" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme timing fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diLightDuration,T1.PRE) ,MOVE(I_diLightDuration,T2.PRE) ,MOVE(I_diLightDuration,T3.PRE) ,MOVE(I_diFlashPeriod,T4.PRE) ,MOVE(I_diWindowDataValid,T5.PRE) ,MOVE(I_diTimingFault,T6.PRE) ,MOVE(I_diTimeStuckHigh,T7.PRE) ,MOVE(I_diTimeStuckHigh,T8.PRE) ,MOVE(I_diTimeStuckHigh,T9.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xLabelGood) ,OTU(Q_xLabelBad) ,OTU(Q_xSerDataFailure) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIC(PI_HW_xDataValid)ONS(Imp[0])OTE(xDVRise);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xEnable) ][OTU(xPending) ,OTU(xPFSeen) ,OTU(xSDFSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Pallet Complete / Partial Pallet Complete: verde lampeggiante fino alla scansione (par. 8.13.2)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(I_xPalletCompleteSent)OTL(xPending);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[XIC(I_xEnable)[XIC(PI_HW_xPassFail) OTL(xPFSeen) ,XIC(PI_HW_xSerDataFailure) OTL(xSDFSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[Tabella 6.2.2.6: PF alto + SDF alto = verde; PF alto + SDF basso = rosso; PF basso = arancio (10 s)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(xDVRise)[XIC(xPFSeen) XIC(xSDFSeen) [OTL(Q_xLabelGood) ,RES(T2) ,RES(T3) ,TOF(T1,?,?) ] ,XIC(xPFSeen) XIO(xSDFSeen) [OTL(Q_xSerDataFailure) ,RES(T1) ,RES(T2) ,TOF(T3,?,?) ] ,XIO(xPFSeen) [OTL(Q_xLabelBad) ,RES(T1) ,RES(T3) ,TOF(T2,?,?) ] ,[OTU(xPending) ,OTU(xPFSeen) ,OTU(xSDFSeen) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Comment>
+<![CDATA[Pass/Fail o SDF ricevuti senza Data Valid (par. 9.1.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)[XIC(xPFSeen) ,XIC(xSDFSeen) ]XIO(PI_HW_xDataValid)TON(T6,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text>
+<![CDATA[XIC(T6.DN)[OTL(xAlmTF) ,OTL(iq_xPhaseStopRequest) ,OTU(xPFSeen) ,OTU(xSDFSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[Finestra di scansione scaduta (par. 6.2.2.5)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xPending)TON(T5,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text>
+<![CDATA[XIC(T5.DN)[OTL(xWrngTO) ,OTU(xPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[Lampeggio]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xPending)XIO(T4.DN)TON(T4,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Text>
+<![CDATA[XIC(T4.DN)XIO(xFlash)OTE(xFlashSet);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[XIC(T4.DN)XIC(xFlash)OTU(xFlash);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(xFlashSet)OTL(xFlash);]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Comment>
+<![CDATA[Stacklight (par. 8.13.1)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(T1.DN) ,XIC(xPending) XIC(xFlash) XIO(T2.DN) XIO(T3.DN) ]OTE(PQ_HW_xLightGreen);]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Text>
+<![CDATA[[XIC(T2.DN) OTE(PQ_HW_xLightOrange) ,XIC(T3.DN) OTE(PQ_HW_xLightRed) ];]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Comment>
+<![CDATA[Messaggi HMI]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(xPending) OTE(Q_xLabelPending) ,XIC(xPending) OTE(Q_xMSG_WaitingScan) ,XIC(T1.DN) OTE(Q_xMSG_GoodLabel) ,XIC(T2.DN) OTE(Q_xMSG_InspectionFailed) ,XIC(T3.DN) OTE(Q_xMSG_SerDataFailure) ];]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[Fail safe (par. 8.14)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PI_HW_xPassFail) TON(T7,?,?) ,XIC(PI_HW_xDataValid) TON(T8,?,?) ,XIC(PI_HW_xSerDataFailure) TON(T9,?,?) ];]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[[XIC(T7.DN) OTE(Q_xALRM_PassFailStuckHigh) ,XIC(T8.DN) OTE(Q_xALRM_DataValidStuckHigh) ,XIC(T9.DN) OTE(Q_xALRM_SerDataFailStuckHigh) ];]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Text>
+<![CDATA[[XIC(T7.DN) ,XIC(T8.DN) ,XIC(T9.DN) ]OTL(iq_xPhaseStopRequest);]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xWrngTO) ,OTU(xAlmTF) ];]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Text>
+<![CDATA[[XIC(xWrngTO) OTE(Q_xWRNG_TimeoutDataValid) ,XIC(xAlmTF) OTE(Q_xALRM_TimingFault) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</AddOnInstructionDefinition>
+<AddOnInstructionDefinition Name="SES_PalletID" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-11-26T12:00:00.000Z" CreatedBy="Claude" EditedDate="2026-11-26T12:00:00.000Z" EditedBy="Claude" SoftwareRevision="v36.00"
+>
+<Description>
+<![CDATA[Pallet ID: lettura RFID pubblicata su PAL_OEM.Pallet_LC_LU1, Pallet Ready, eco LU2 dal SES e confronto; heartbeat HB1/HB2. Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0 par. 6.2.1.8, 6.3, 8.8, 8.15]]>
+</Description>
+<Parameters>
+<Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Input - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="EnableOut" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Enable Output - System Defined Parameter]]>
+</Description>
+</Parameter>
+<Parameter Name="I_xEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Gestione Pallet ID abilitata (Modi 3 e 4)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xHeartbeatEnable" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Heartbeat OPC abilitato]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRFIDReadOK" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: lettura RFID riuscita (pallet vuoto in posizione di formazione)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xRFIDReadFailed" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: lettura RFID fallita]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xResetResult" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Macchina: reset esito Pallet ID (pallet uscito dall'area di formazione)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xClearPalletOnReadFail" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Invia Clear Pallet su lettura RFID fallita (par. 8.8 #2) - vedi incongruenza con par. 8.15]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xAlarmReset" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Reset allarmi]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_xFirstScan" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[First scan]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDelayPalletReady" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Ritardo Pallet Ready dopo pubblicazione LU1 [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diDurationPalletReady" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Durata impulso Pallet Ready [ms] (100-200)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diWindowPalletReady" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Pallet Ready Window [ms] (par. 9.1.2)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diHeartbeatPeriod" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Periodo invio heartbeat HB1 [ms]]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="I_diHeartbeatTimeout" TagType="Base" DataType="DINT" Usage="Input" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Timeout eco HB2 [ms] (2000)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="iq_PalOEM" TagType="Base" DataType="UDT_PAL_OEM" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Tag OPC PAL_OEM (scambio con il SES)]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_sRFIDPalletID" TagType="Base" DataType="STRING" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Pallet ID letto dal lettore RFID]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xRqClearPallet" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Rq Clear Pallet]]>
+</Description>
+</Parameter>
+<Parameter Name="iq_xPhaseStopRequest" TagType="Base" DataType="BOOL" Usage="InOut" Required="true" Visible="true" Constant="false">
+<Description>
+<![CDATA[Richiesta arresto macchina]]>
+</Description>
+</Parameter>
+<Parameter Name="PQ_HW_xPalletReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Physical Output - PALLET READY]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletIDCheckInProgress" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Verifica Pallet ID in corso]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletIDGood" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Pallet ID verificato: si puo' pallettizzare]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xPalletIDBad" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Pallet ID KO: scartare il pallet vuoto]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xRFIDReadOK" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: lettura RFID OK (contatore)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xRFIDReadFail" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: lettura RFID fallita (contatore)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xOPCHandshakeFail" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Impulso: handshake OPC fallito (contatore)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_HeartbeatTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet Level Machine to SES Heartbeat Timing Fault]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xALRM_PalletIDMismatch" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[ALRM: Pallet ID OPC Mismatch]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+<Parameter Name="Q_xWRNG_PalletIDTimeout" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[WRNG: Pallet ID Timeout]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
+</Parameters>
+<LocalTags>
+<LocalTag Name="iStep" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Passo: 0 riposo, 10 ritardo Pallet Ready, 20 attesa eco LU2]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="Imp" DataType="BOOL" Dimensions="32" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memorie fronti]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T1" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Ritardo Pallet Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T2" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Impulso Pallet Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T3" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Finestra Pallet Ready]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T4" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Periodo heartbeat]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="T5" DataType="TIMER" ExternalAccess="None">
+<Description>
+<![CDATA[Timeout heartbeat]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[[0,0,0]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmHB" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme heartbeat]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xAlmMismatch" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria allarme mismatch]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xWrngTimeout" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Memoria warning Pallet ID timeout]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+</LocalTags>
+<Routines>
+<Routine Name="Logic" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[V01: 26-11-2026 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Preset timer]]>
+</Comment>
+<Text>
+<![CDATA[[MOVE(I_diDelayPalletReady,T1.PRE) ,MOVE(I_diDurationPalletReady,T2.PRE) ,MOVE(I_diWindowPalletReady,T3.PRE) ,MOVE(I_diHeartbeatPeriod,T4.PRE) ,MOVE(I_diHeartbeatTimeout,T5.PRE) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Reset uscite impulsive]]>
+</Comment>
+<Text>
+<![CDATA[[OTU(Q_xRFIDReadOK) ,OTU(Q_xRFIDReadFail) ,OTU(Q_xOPCHandshakeFail) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[[XIC(I_xFirstScan) ,XIO(I_xEnable) ][MOVE(0,iStep) ,OTU(Q_xPalletIDGood) ,OTU(Q_xPalletIDBad) ];]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[XIC(I_xResetResult)EQ(iStep,0)[OTU(Q_xPalletIDGood) ,OTU(Q_xPalletIDBad) ];]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Lettura RFID OK: Pallet ID pubblicato su PAL_OEM.Pallet_LC_LU1, eco LU2 azzerata (par. 6.3.2)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRFIDReadOK)ONS(Imp[0])XIC(I_xEnable)EQ(iStep,0)[COP(iq_sRFIDPalletID,iq_PalOEM.Pallet_LC_LU1,1) ,MOVE(0,iq_PalOEM.Pallet_LC_LU2.LEN) ,OTU(Q_xPalletIDGood) ,OTU(Q_xPalletIDBad) ,OTL(Q_xRFIDReadOK) ,MOVE(10,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Comment>
+<![CDATA[Lettura RFID fallita: nessun Pallet Ready, pallet vuoto scartato (par. 8.8 #2, 8.15)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xRFIDReadFailed)ONS(Imp[1])XIC(I_xEnable)EQ(iStep,0)[OTL(Q_xPalletIDBad) ,OTL(Q_xRFIDReadFail) ,OTL(xWrngTimeout) ,XIC(I_xClearPalletOnReadFail) OTL(iq_xRqClearPallet) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)TON(T1,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Text>
+<![CDATA[EQ(iStep,10)XIC(T1.DN)[TOF(T2,?,?) ,MOVE(20,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Comment>
+<![CDATA[Physical Output - PALLET READY (par. 6.2.1.8)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(T2.DN)OTE(PQ_HW_xPalletReady);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Text>
+<![CDATA[EQ(iStep,20)TON(T3,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment>
+<![CDATA[Confronto LU1/LU2: uguali = pallettizzazione; diversi = stop, allarme, scarto pallet e Clear Pallet (par. 8.8 #1)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)GT(iq_PalOEM.Pallet_LC_LU2.LEN,0)[EQ(iq_PalOEM.Pallet_LC_LU1,iq_PalOEM.Pallet_LC_LU2) OTL(Q_xPalletIDGood) ,NE(iq_PalOEM.Pallet_LC_LU1,iq_PalOEM.Pallet_LC_LU2) [OTL(Q_xPalletIDBad) ,OTL(xAlmMismatch) ,OTL(iq_xPhaseStopRequest) ,OTL(iq_xRqClearPallet) ,OTL(Q_xOPCHandshakeFail) ] ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Comment>
+<![CDATA[LU2 non ricevuto nella Pallet Ready Window: scarto pallet + warning, nessun clear (par. 6.3.2, 8.15)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStep,20)XIC(T3.DN)[OTL(Q_xPalletIDBad) ,OTL(xWrngTimeout) ,OTL(Q_xOPCHandshakeFail) ,MOVE(0,iStep) ];]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment>
+<![CDATA[Heartbeat: HB1 pubblicato dal PAC, eco HB2 dal SES (par. 6.3.1)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xHeartbeatEnable)XIO(iq_PalOEM.HB2_PLC)XIO(xAlmHB)[TON(T4,?,?) ,XIC(T4.DN) OTL(iq_PalOEM.HB1_PLC) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[XIC(I_xHeartbeatEnable)[XIC(iq_PalOEM.HB1_PLC) XIO(iq_PalOEM.HB2_PLC) ,XIO(iq_PalOEM.HB1_PLC) XIC(iq_PalOEM.HB2_PLC) ]TON(T5,?,?);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(T5.DN)[OTL(xAlmHB) ,OTL(iq_xPhaseStopRequest) ,OTU(iq_PalOEM.HB1_PLC) ];]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[[XIC(iq_PalOEM.HB2_PLC) ,XIC(I_xFirstScan) ,XIO(I_xHeartbeatEnable) ]OTU(iq_PalOEM.HB1_PLC);]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Text>
+<![CDATA[XIC(I_xAlarmReset)[OTU(xAlmHB) ,OTU(xAlmMismatch) ,OTU(xWrngTimeout) ];]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[[XIC(xAlmHB) OTE(Q_xALRM_HeartbeatTimeout) ,XIC(xAlmMismatch) OTE(Q_xALRM_PalletIDMismatch) ,XIC(xWrngTimeout) OTE(Q_xWRNG_PalletIDTimeout) ,NE(iStep,0) OTE(Q_xPalletIDCheckInProgress) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+<Dependencies>
+<Dependency Type="DataType" Name="UDT_PAL_OEM"/>
+</Dependencies>
+</AddOnInstructionDefinition>
+</AddOnInstructionDefinitions>
+<Tags Use="Context">
+<Tag Name="PAL_OEM" TagType="Base" DataType="UDT_PAL_OEM" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="Read/Write">
+<Description>
+<![CDATA[Tag OPC con il SES Systech (par. 6.3) - nome imposto dalla specifica]]>
+</Description>
+</Tag>
+</Tags>
+<Programs Use="Context">
+<Program Use="Target" Name="SES_Pallet_M1P" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">
+<Description>
+<![CDATA[Interfaccia Pallet Level Machine <-> SES Systech Sentri 2 - Rif. SRL-BP-IDAP-M1P-PALLET-OEM-INTERFACE-SPEC v2.0]]>
+</Description>
+<Tags>
+<Tag Name="SES_IN" TagType="Base" DataType="UDT_SES_Pal_PhysIN" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Ingressi fisici SES - mappare sugli ingressi di campo]]>
+</Description>
+</Tag>
+<Tag Name="SES_OUT" TagType="Base" DataType="UDT_SES_Pal_PhysOUT" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Uscite fisiche SES/telecamera/stacklight - mappare sulle uscite di campo]]>
+</Description>
+</Tag>
+<Tag Name="SES_Par" TagType="Base" DataType="UDT_SES_Pal_Par" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Parametri]]>
+</Description>
+</Tag>
+<Tag Name="SES_Mach" TagType="Base" DataType="UDT_SES_Pal_Machine" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Interfaccia con la logica macchina]]>
+</Description>
+</Tag>
+<Tag Name="SES_Alm" TagType="Base" DataType="UDT_SES_Pal_Alarms" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Allarmi]]>
+</Description>
+</Tag>
+<Tag Name="SES_Evt" TagType="Base" DataType="UDT_SES_Pal_Events" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Impulsi eventi]]>
+</Description>
+</Tag>
+<Tag Name="SES_Cnt" TagType="Base" DataType="UDT_SES_Pal_Counters" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Contatori]]>
+</Description>
+</Tag>
+<Tag Name="sRFIDPalletID" TagType="Base" DataType="STRING" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Pallet ID letto dal lettore RFID (scritto dalla logica RFID)]]>
+</Description>
+</Tag>
+<Tag Name="xFirstScan" TagType="Base" DataType="BOOL" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Primo ciclo (da S:FS)]]>
+</Description>
+</Tag>
+<Tag Name="PalletInfeed" TagType="Base" DataType="SES_PalletInfeed" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza PIVS]]>
+</Description>
+</Tag>
+<Tag Name="PalletBuild" TagType="Base" DataType="SES_PalletBuild" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza segnali pallettizzazione]]>
+</Description>
+</Tag>
+<Tag Name="PalletComm" TagType="Base" DataType="SES_PalletCommissioning" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza commissioning]]>
+</Description>
+</Tag>
+<Tag Name="PalletLabel" TagType="Base" DataType="SES_PalletLabel" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza etichetta pallet / stacklight]]>
+</Description>
+</Tag>
+<Tag Name="PalletID" TagType="Base" DataType="SES_PalletID" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Istanza Pallet ID / OPC / heartbeat]]>
+</Description>
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="Main" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Primo ciclo]]>
+</Comment>
+<Text>
+<![CDATA[XIC(S:FS)OTE(xFirstScan);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[JSR(R01_Modes,0);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[JSR(R02_SES_Interface,0);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Text>
+<![CDATA[JSR(R03_Counters,0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R01_Modes" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Selezione modo (par. 4)]]>
+</Comment>
+<Text>
+<![CDATA[[EQ(SES_Par.diWorkingMode,1) OTE(SES_Mach.xMode1Active) ,EQ(SES_Par.diWorkingMode,2) OTE(SES_Mach.xMode2Active) ,EQ(SES_Par.diWorkingMode,3) OTE(SES_Mach.xMode3Active) ,EQ(SES_Par.diWorkingMode,4) OTE(SES_Mach.xMode4Active) ,[EQ(SES_Par.diWorkingMode,5) ,LT(SES_Par.diWorkingMode,1) ,GT(SES_Par.diWorkingMode,5) ] OTE(SES_Mach.xMode5Active) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[PIVS: Modi 1-4. Segnali di pallettizzazione: Modi 1 e 3 (serializzato) - vedi incongruenza par. 6.1 vs 4.2/7.2]]>
+</Comment>
+<Text>
+<![CDATA[[XIO(SES_Mach.xMode5Active) OTE(SES_Mach.xPIVSEnabled) ,[XIC(SES_Mach.xMode1Active) ,XIC(SES_Mach.xMode3Active) ] OTE(SES_Mach.xBuildSignalsEnabled) ,XIC(SES_Mach.xMode1Active) OTE(SES_Mach.xPalletLabelEnabled) ,XIC(SES_Mach.xMode3Active) OTE(SES_Mach.xCommissioningEnabled) ,[XIC(SES_Mach.xMode3Active) ,XIC(SES_Mach.xMode4Active) ] OTE(SES_Mach.xPalletIDEnabled) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Pallet Complete bloccato: attesa esito commissioning (Modo 3) o scansione etichetta (Modo 1, opzionale)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(PalletComm.Q_xWaitingResult) ,XIC(SES_Par.xLabelBlocksPalletComplete) XIC(PalletLabel.Q_xLabelPending) ]OTE(SES_Mach.xPalletCompleteBlocked);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Valori di default se il parametro vale 0 (da concordare con Systech in FAT)]]>
+</Comment>
+<Text>
+<![CDATA[[EQ(SES_Par.diTimeoutDataValidPIVS,0) MOVE(1000,SES_Par.diTimeoutDataValidPIVS) ,EQ(SES_Par.diWindowPalletReady,0) MOVE(5000,SES_Par.diWindowPalletReady) ,EQ(SES_Par.diWindowCommissioning,0) MOVE(30000,SES_Par.diWindowCommissioning) ,EQ(SES_Par.diWindowPalletLabel,0) MOVE(600000,SES_Par.diWindowPalletLabel) ,EQ(SES_Par.diLightDuration,0) MOVE(10000,SES_Par.diLightDuration) ,EQ(SES_Par.diTimeStuckHigh,0) MOVE(3000,SES_Par.diTimeStuckHigh) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R02_SES_Interface" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Pallet Infeed Vision System]]>
+</Comment>
+<Text>
+<![CDATA[SES_PalletInfeed(PalletInfeed,SES_IN.xPIVS_PassFail,SES_IN.xPIVS_DataValid,SES_IN.xPIVS_StationReady,SES_Mach.xPIVSEnabled,SES_Mach.xRqPIVSTrigger,SES_Mach.xPalletBuildInProgress,SES_Mach.xAlarmReset,xFirstScan,SES_Par.diDelayTriggerPIVS,100,SES_Par.diTimeoutDataValidPIVS,SES_Par.diTimeStuckHigh,SES_Mach.xRqClearPallet,SES_Mach.xRqPhaseStop,SES_OUT.xPIVS_Trigger,SES_Mach.xPIVS_InspectionInProgress,SES_Evt.xPIVS_Triggered,SES_Mach.xPIVS_CaseGood,SES_Evt.xPIVS_CaseBad,SES_Evt.xPIVS_DVTimeout,SES_Mach.xPIVS_RqEject,SES_Alm.xPIVS_StationNotReady,SES_Alm.xPIVS_StationReadyDropped,SES_Alm.xPIVS_TimingFault,SES_Alm.xPIVS_PassFailStuckHigh,SES_Alm.xPIVS_DataValidStuckHigh,SES_Alm.xPIVS_DataValidUnexpected);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Segnali di pallettizzazione]]>
+</Comment>
+<Text>
+<![CDATA[SES_PalletBuild(PalletBuild,SES_Mach.xBuildSignalsEnabled,SES_Mach.xCasePicked,SES_Mach.xCaseDepositedOnPallet,SES_Mach.xCaseReleasedNotOnPallet,SES_Mach.xCaseDropped,SES_Mach.xRqPartialPallet,SES_Mach.xRqPalletComplete,SES_Mach.xPalletCompleteBlocked,SES_Par.xClearAfterPalletComplete,SES_Mach.xClearPermission,SES_Mach.xAlarmReset,xFirstScan,150,20,SES_Mach.xRqClearPallet,SES_Mach.xRqPhaseStop,SES_OUT.xCasePicked,SES_OUT.xCaseOnPallet,SES_OUT.xCaseReleased,SES_OUT.xCaseDropped,SES_OUT.xPartialPalletComplete,SES_OUT.xPalletComplete,SES_OUT.xClearPallet,SES_Mach.xPalletCompletePending,SES_Evt.xPalletCompleteSent,SES_Evt.xClearPalletSent,SES_Alm.xCaseDropped);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Commissioning pallet (Modo 3)]]>
+</Comment>
+<Text>
+<![CDATA[SES_PalletCommissioning(PalletComm,SES_IN.xComm_PassFail,SES_IN.xComm_DataValid,SES_IN.xComm_MESFailure,SES_Mach.xCommissioningEnabled,SES_Evt.xPalletCompleteSent,SES_Mach.xAlarmReset,xFirstScan,SES_Par.diWindowCommissioning,SES_Par.diTimeStuckHigh,SES_Mach.xRqClearPallet,SES_Mach.xRqPhaseStop,SES_Mach.xCommWaitingResult,SES_Mach.xPalletAccepted,SES_Mach.xPalletRejected,SES_Evt.xComm_MESFailure,SES_Evt.xComm_AggregationFailure,SES_Evt.xComm_DVTimeout,SES_Alm.xComm_TimingFault,SES_Alm.xComm_MESFailure,SES_Alm.xComm_AggregationFailure,SES_Alm.xComm_PassFailStuckHigh,SES_Alm.xComm_DataValidStuckHigh,SES_Alm.xComm_MESFailureStuckHigh,SES_Alm.xComm_DataValidUnexpected);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Etichetta pallet con scanner manuale + stacklight (Modo 1)]]>
+</Comment>
+<Text>
+<![CDATA[SES_PalletLabel(PalletLabel,SES_IN.xPLVS_PassFail,SES_IN.xPLVS_DataValid,SES_IN.xPLVS_SerDataFailure,SES_Mach.xPalletLabelEnabled,SES_Evt.xPalletCompleteSent,SES_Mach.xAlarmReset,xFirstScan,SES_Par.diLightDuration,500,SES_Par.diWindowPalletLabel,1000,SES_Par.diTimeStuckHigh,SES_Mach.xRqPhaseStop,SES_OUT.xLight_Green,SES_OUT.xLight_Orange,SES_OUT.xLight_Red,SES_Mach.xPalletLabelPending,SES_Evt.xPLVS_Good,SES_Evt.xPLVS_Bad,SES_Evt.xPLVS_SerDataFailure,SES_Mach.xMSG_WaitingScan,SES_Mach.xMSG_GoodLabel,SES_Mach.xMSG_InspectionFailed,SES_Mach.xMSG_SerDataFailure,SES_Alm.xPLVS_TimeoutDataValid,SES_Alm.xPLVS_TimingFault,SES_Alm.xPLVS_PassFailStuckHigh,SES_Alm.xPLVS_DataValidStuckHigh,SES_Alm.xPLVS_SerDataFailStuckHigh);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Pallet ID RFID / OPC / heartbeat (Modi 3-4)]]>
+</Comment>
+<Text>
+<![CDATA[SES_PalletID(PalletID,SES_Mach.xPalletIDEnabled,SES_Mach.xPalletIDEnabled,SES_Mach.xRFIDReadOK,SES_Mach.xRFIDReadFailed,SES_Mach.xResetPalletIDResult,SES_Par.xClearPalletOnRFIDFail,SES_Mach.xAlarmReset,xFirstScan,1000,150,SES_Par.diWindowPalletReady,1000,2000,PAL_OEM,sRFIDPalletID,SES_Mach.xRqClearPallet,SES_Mach.xRqPhaseStop,SES_OUT.xPalletReady,SES_Mach.xPalletIDCheckInProgress,SES_Mach.xPalletIDGood,SES_Mach.xPalletIDBad,SES_Evt.xRFIDReadOK,SES_Evt.xRFIDReadFail,SES_Evt.xOPCHandshakeFail,SES_Alm.xHeartbeatTimeout,SES_Alm.xPalletIDMismatch,SES_Alm.xPalletIDTimeout);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="R03_Counters" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Contatori PIVS (par. 9.1.3.1)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Mach.xPIVS_CaseGood) ADD(SES_Cnt.diPIVS_Pass,1,SES_Cnt.diPIVS_Pass) ,XIC(SES_Evt.xPIVS_CaseBad) ADD(SES_Cnt.diPIVS_Fail,1,SES_Cnt.diPIVS_Fail) ,XIC(SES_Evt.xPIVS_DVTimeout) ADD(SES_Cnt.diPIVS_DVTimeout,1,SES_Cnt.diPIVS_DVTimeout) ,ADD(SES_Cnt.diPIVS_Pass,SES_Cnt.diPIVS_Fail,SES_Cnt.diPIVS_Total) ,ADD(SES_Cnt.diPIVS_Total,SES_Cnt.diPIVS_DVTimeout,SES_Cnt.diPIVS_Total) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Contatori etichetta pallet (par. 9.1.3.2)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Evt.xPLVS_Good) ADD(SES_Cnt.diPLVS_Pass,1,SES_Cnt.diPLVS_Pass) ,XIC(SES_Evt.xPLVS_Bad) ADD(SES_Cnt.diPLVS_Fail,1,SES_Cnt.diPLVS_Fail) ,XIC(SES_Evt.xPLVS_SerDataFailure) ADD(SES_Cnt.diPLVS_SerDataFailure,1,SES_Cnt.diPLVS_SerDataFailure) ,ADD(SES_Cnt.diPLVS_Pass,SES_Cnt.diPLVS_Fail,SES_Cnt.diPLVS_Total) ,ADD(SES_Cnt.diPLVS_Total,SES_Cnt.diPLVS_SerDataFailure,SES_Cnt.diPLVS_Total) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Contatori pallet commissionati (par. 9.1.3.3): Fail = scarti non dovuti a MES o timeout]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Mach.xPalletAccepted) ADD(SES_Cnt.diComm_Pass,1,SES_Cnt.diComm_Pass) ,XIC(SES_Mach.xPalletRejected) XIO(SES_Evt.xComm_MESFailure) XIO(SES_Evt.xComm_DVTimeout) ADD(SES_Cnt.diComm_Fail,1,SES_Cnt.diComm_Fail) ,XIC(SES_Evt.xComm_DVTimeout) ADD(SES_Cnt.diComm_DVTimeout,1,SES_Cnt.diComm_DVTimeout) ,XIC(SES_Evt.xComm_MESFailure) ADD(SES_Cnt.diComm_MESFailure,1,SES_Cnt.diComm_MESFailure) ,ADD(SES_Cnt.diComm_Pass,SES_Cnt.diComm_Fail,SES_Cnt.diComm_Total) ,ADD(SES_Cnt.diComm_Total,SES_Cnt.diComm_DVTimeout,SES_Cnt.diComm_Total) ,ADD(SES_Cnt.diComm_Total,SES_Cnt.diComm_MESFailure,SES_Cnt.diComm_Total) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Contatori RFID / OPC]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(SES_Evt.xRFIDReadOK) ADD(SES_Cnt.diRFID_ReadOK,1,SES_Cnt.diRFID_ReadOK) ,XIC(SES_Evt.xRFIDReadFail) ADD(SES_Cnt.diRFID_ReadFail,1,SES_Cnt.diRFID_ReadFail) ,XIC(SES_Evt.xOPCHandshakeFail) ADD(SES_Cnt.diOPC_HandshakeFail,1,SES_Cnt.diOPC_HandshakeFail) ];]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Reset contatori]]>
+</Comment>
+<Text>
+<![CDATA[XIC(SES_Cnt.xReset)[MOVE(0,SES_Cnt.diPIVS_Total) MOVE(0,SES_Cnt.diPIVS_Pass) ,MOVE(0,SES_Cnt.diPIVS_Fail) MOVE(0,SES_Cnt.diPIVS_DVTimeout) ,MOVE(0,SES_Cnt.diPLVS_Total) MOVE(0,SES_Cnt.diPLVS_Pass) ,MOVE(0,SES_Cnt.diPLVS_Fail) MOVE(0,SES_Cnt.diPLVS_SerDataFailure) ,MOVE(0,SES_Cnt.diComm_Total) MOVE(0,SES_Cnt.diComm_Pass) ,MOVE(0,SES_Cnt.diComm_Fail) MOVE(0,SES_Cnt.diComm_DVTimeout) ,MOVE(0,SES_Cnt.diComm_MESFailure) MOVE(0,SES_Cnt.diRFID_ReadOK) ,MOVE(0,SES_Cnt.diRFID_ReadFail) MOVE(0,SES_Cnt.diOPC_HandshakeFail) ,OTU(SES_Cnt.xReset) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+</Programs>
+</Controller>
+</RSLogix5000Content>
