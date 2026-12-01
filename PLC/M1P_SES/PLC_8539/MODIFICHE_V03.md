@@ -151,7 +151,9 @@ Altri membri aggiunti nella fase 2: vedi par. 8. Per i tag con struttura cambiat
 
 ## 7. Da fare / da confermare
 
-1. **I/O fisici:** `OM_TeT.Physical_Input` e `Physical_Output` vanno collegati agli I/O reali secondo lo schema elettrico, a fine lavoro (li collega Mattia).
+1. **I/O fisici:**
+   - gli ingressi dal SES si collegano nel programma `CPH2_RP4_OM_TeT_FastInput`, routine `Map_SES_Inputs`, sui bit `xRaw_...`; `OM_TeT.Physical_Input` dei segnali SES lo scrive solo la routine `Stretch_SES_Inputs`;
+   - le uscite (`OM_TeT.Physical_Output`) si collegano come previsto, secondo lo schema elettrico, a fine lavoro (le collega Mattia).
 2. **Emergenza → Clear Casepacker:** collegata a `BB.Rq_EmergencyImmediateStop` (fronte di salita), confermato.
 3. **Cassa abortita:** bit `OUT_CaseF.xCaseAbortedForwardProcess` confermato. L'integrazione nella riempitrice (chiudere la cassa senza altri strati) va fatta lato macchina. Oggi il bit inibisce solo il trigger camera.
 4. **Clear verso il SES:** Clear Pending, Clear Formed, Clear Casepacker e Clear Pallet partono solo dopo il reset allarmi dell'operatore con la zona vuota, come chiede la specifica (par. 9.1.2).
@@ -225,9 +227,9 @@ Bit in `OM_TeT.OUT_Machine`:
 - Pallet ID OPC Mismatch;
 - MES Failure.
 
-**Esito pallet:** nel registro pallet ci sono i nuovi `St_xPalletGood`, `St_xPalletBad` e `St_xPalletRFIDGood`. L'esito viene assegnato al pallet completo più vecchio che non ha ancora un esito (Pos8, poi Pos6, poi Pos4), come nella logica originale.
+**Esito pallet:** nel registro pallet ci sono i nuovi `St_xPalletGood`, `St_xPalletBad` e `St_xPalletRFIDGood`. Il registro di questa macchina scorre Pos4 → Pos6 → `Pos_Prod_1`. Pos8 è un residuo del template: nessuno scrive la sua presenza. L'esito viene assegnato al pallet completo più vecchio che non ha ancora un esito: prima `Pos_Prod_1`, poi Pos6, poi Pos4.
 
-**Luci uscita AGV:** `OUT.P8062_01_x` non esiste fra le uscite, quindi ora vanno su `Physical_Output.xPalletExitLightGreen` e `xPalletExitLightRed`, da collegare.
+**Luci uscita pallet:** sono riferite a Pos6 (da confermare). `OUT.P8062_01_x` non esiste fra le uscite, quindi le luci vanno su `Physical_Output.xPalletExitLightGreen` e `xPalletExitLightRed`, da collegare.
 
 ### 8.4 Allarmi pallet
 
@@ -281,3 +283,42 @@ I valori di default vanno concordati con Systech in FAT.
 ### 8.6 Tag con struttura cambiata
 
 I tag con struttura cambiata sono `OM_TeT`, `CM_VisionSystem` e `OM_ShiftPalChange_HMI`. Nel file i valori sono stati mantenuti: è stato aggiornato il formato Decorated e tolto quello L5K, che è posizionale. Solo le istanze degli AOI riscritti partono dai valori di default.
+
+## 9. Revisione completa e prove (V03 rev. 2)
+
+### 9.1 Problemi trovati e corretti
+
+| # | Dove | Problema | Correzione |
+|---|---|---|---|
+| 1 | Tutti gli ingressi SES | La specifica ammette impulsi di 20 ms. `CPH2_RP4_OM_TeT` gira nella MainTask continua, ultimo di 25 programmi: con scansione oltre 20 ms gli impulsi si perdono. Il simulatore lo ha confermato: con scansione di 25–45 ms si perdono esiti sia della camera strati sia della camera etichetta | Nuovo task periodico `TeT_FastTask` (5 ms, priorità 11, sotto il SafetyTask). Il programma `CPH2_RP4_OM_TeT_FastInput` mantiene ogni ingresso SES alto almeno `diPar_InputStretch` (50 ms, regolabile da 30 a 200 ms; deve essere almeno il doppio della scansione massima della MainTask) |
+| 2 | Cam1, Cam2, CamRobot, commissioning, etichetta pallet | Esito letto solo nella scansione del fronte di salita del Data Valid: se Pass/Fail arrivava una scansione dopo, la cassa veniva scartata | Pass/Fail, SDF e Layer Passed vengono raccolti per tutto il tempo in cui il Data Valid è alto e valutati alla sua discesa |
+| 3 | Palletizer | Il bit di fronte `Impulsi[5]` era usato sia da Case Released (OSF) sia da Case Dropped (ONS) | Bit separati |
+| 4 | Palletizer | L'attesa dell'esito commissioning copriva solo il passo 1: durante il Data Valid poteva partire il Pallet Complete successivo, il cui esito andava perso (A488) | L'attesa copre tutti i passi diversi da 0 |
+| 5 | Palletizer | Due eventi ravvicinati (Case Picked/Released/Dropped, Pallet Complete) potevano fondersi in un unico impulso lungo | Eventi in coda (contatori), impulsi sempre separati da almeno 50 ms |
+| 6 | Etichetta pallet | La coda del Pass/Fail (100 ms) dopo un Data Valid breve (20 ms) veniva letta come "Pass/Fail senza Data Valid": A482 e arresto | Pass/Fail e SDF memorizzati solo sul fronte di salita |
+| 7 | Etichetta pallet | Se si scansionava l'etichetta successiva entro 10 s, potevano restare accese due luci | Resta accesa solo la luce dell'ultimo esito |
+| 8 | Routine pallet | Esito e luci di uscita usavano Pos8, dove in questa macchina non arriva mai un pallet | Usano `Pos_Prod_1`, Pos6 e Pos4 |
+| 9 | Parametri HMI | Un timeout impostato a 0 farebbe scattare subito l'allarme o lo scarto su ogni cassa | Limiti minimi e valori di default nella routine `VisionSystem_Modes` |
+| 10 | Rung RFID | Ramo misto uscita/condizione a metà rung (ripreso dall'originale) | Diviso in due rung |
+
+### 9.2 Prove eseguite (tutte sul file .L5X generato)
+
+Script in `generator/`. Si lanciano tutte con `run_all_checks.sh <originale.L5X> <uscita.L5X>`.
+
+| Prova | Contenuto | Esito |
+|---|---|---|
+| `check8539.py` | Esistenza di ogni operando, numero di operandi delle chiamate AOI, parentesi, OTE doppi. Il confronto sul resto del progetto dà 0 errori nuovi | 0 errori |
+| `lint8539.py` | Rami che non finiscono con un'uscita, bit di fronte riusati, istanze timer/AOI chiamate due volte, OTE+OTL sullo stesso bit | 0 errori |
+| `test_case_sim.py`, `test_pallet_sim.py` | Scenari della specifica uno per uno | tutti OK |
+| `fuzz_case.py` | 900 casse con tempi del SES casuali dentro la specifica e ingressi sfasati di qualche ms. Scansione 1–15 ms senza task veloce e 5–45 ms con task veloce. Retry da 0 a 3, strati KO, tutte le combinazioni Pass/Fail–SDF | 0 errori |
+| `fuzz_pallet.py` | Telecamera ingresso pallet (300 casse), 50 pallet con commissioning, Pallet ID (80 pallet, con mismatch e timeout), heartbeat con SES muto, etichetta pallet (60 scansioni) | 0 errori |
+| `integ_test.py` | Routine vere (`Main_VisionSystem` + sottoroutine + task 5 ms) con modello di macchina e SES: modi da 0 a 9, Clear Casepacker all'avvio, ciclo cassa completo con Ready to Pack e Print Data Transfer, caduta di Packing, camera etichetta, Station Ready, robot + PIVS + Pallet Complete + commissioning + RFID/Pallet ID, heartbeat, pulsanti HMI | 0 errori |
+| `chaos_test.py` | 4 × 120 s di ingressi casuali su ogni AOI (rumore, sequenze impossibili, first scan, disabilitazioni), poi calma + reset | Nessun impulso troppo lungo, nessun passo non valido, tutto torna a riposo |
+
+### 9.3 Cosa non si può provare qui
+
+- Import e verifica in Studio 5000 v38, compresa la firma safety, e prova sul PLC con il SES reale.
+- Comportamenti di firmware che il simulatore presuppone:
+  - TON con preset 0 che va in DN nella prima scansione (lo usa già `InputFilter` nel progetto originale);
+  - confronto `EQ`/`NE` fra STRING (già usato nel progetto originale per LU1/LU2).
+- La scansione massima reale della MainTask: va letta dalle proprietà del task e `diPar_InputStretch` va impostato almeno al doppio.

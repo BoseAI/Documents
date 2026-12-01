@@ -86,7 +86,7 @@ C1.out("Q_ALRM_RemoveCaseFromPackingPos", "BOOL", "ALRM: Remove Case from Packin
 C1.out("Q_ALRM_RemoveCaseFromFormedArea", "BOOL", "ALRM: Remove Case from Formed Case area (Clear Formed Case)")
 C1.out("Q_ALRM_ClearCasepacker", "BOOL", "ALRM: Clear Casepacker")
 
-C1.loc("iStepInspection", "DINT", "Sequence step: 0 idle, 1 wait Layer Data Valid, 2 layer evaluated, 3 Layer Confirmed, "
+C1.loc("iStepInspection", "DINT", "Sequence step: 0 idle, 1 wait Layer Data Valid, 2 Layer Data Valid high (result collection), 3 Layer Confirmed, "
        "4 wait Packing drop, 5 wait end Layer Confirmed, 6 Case Passed window, 10 retry")
 C1.loc("Impulsi", "BOOL", "", 32)
 for n, d in [("xRqTriggerMem", "Trigger request memorized (machine request or retry)"),
@@ -108,6 +108,7 @@ for n, d in [("xRqTriggerMem", "Trigger request memorized (machine request or re
 C1.loc("ConsecErrCamera", "CounterOnWard", "")
 C1.loc("ConsecErrNumCamera", "DINT", "Consecutive bad cases")
 C1.loc("iRetryCounter", "INT", "Retries executed on the current layer")
+C1.loc("xLayerPassedSeen", "BOOL", "\"Layer Passed\" seen while \"Layer Data Valid\" high")
 for n in ["TON_DelayPhysicalTrigger", "TOFF_PhysicalTrigger", "TOFF_LayerConfirm", "TON_TimeoutLayerDataValid",
           "TON_TimeoutPackingCaseDrop", "TON_WindowCasePassed", "TON_StuckHighLayerPassed", "TON_StuckHighLayerDataValid",
           "TON_StuckHighCasePassed", "TOFF_ClearPendingCase", "TOFF_ClearFormedCase", "TOFF_ClearCasepacker"]:
@@ -130,13 +131,15 @@ R("XIC(TOFF_PhysicalTrigger.Q_xSensor)OTE(PQ_HW_xCamTrigger);", "Physical Output
 R("XIC(I_xCameraEnable)XIC(PI_HW_xCamLayerDataValid)ONS(Impulsi[5])NE(iStepInspection,1)XIO(I_xFirstScan)"
   "[OTL(xAlmLayerDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ,XIC(I_xZoneManagementActive) XIC(I_xTeTActive) "
   "OTL(iq_xRqCleanFillingZone) ];", "Camera segnale \"Layer Data Valid\" inatteso")
-R("EQ(iStepInspection,1)XIC(PI_HW_xCamLayerDataValid)ONS(Impulsi[2])[XIC(PI_HW_xCamLayerPassed) MOVE(2,iStepInspection) "
-  ",XIO(PI_HW_xCamLayerPassed) GE(iRetryCounter,I_NumberRetry) [OTL(xCaseFinal_BAD) ,OTL(Q_xCaseAborted) ,MOVE(2,iStepInspection) ] "
-  ",XIO(PI_HW_xCamLayerPassed) LT(iRetryCounter,I_NumberRetry) [ADD(iRetryCounter,1,iRetryCounter) ,MOVE(10,iStepInspection) ] ];",
-  "STEP 1: \"Layer Passed\" letto solo sul fronte di salita di \"Layer Data Valid\" (par. 6.2.2.2). "
-  "Strato KO: retry finche' iRetryCounter < I_NumberRetry (par. 8.1.3), poi Layer Confirmed e cassa abortita (par. 8.1.2, 8.1.4)")
-R("EQ(iStepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamLayerDataValid)MOVE(3,iStepInspection);",
-  "STEP 2: attesa segnali bassi")
+R("EQ(iStepInspection,1)XIC(PI_HW_xCamLayerDataValid)[OTU(xLayerPassedSeen) ,MOVE(2,iStepInspection) ];",
+  "STEP 1: fronte di salita di \"Layer Data Valid\" (par. 6.2.2.2-3)")
+R("EQ(iStepInspection,2)XIC(PI_HW_xCamLayerPassed)OTL(xLayerPassedSeen);",
+  "STEP 2: \"Layer Passed\" raccolto per tutta la durata di \"Layer Data Valid\" (tollera sfasamenti di una scansione fra i due ingressi)")
+R("EQ(iStepInspection,2)XIO(PI_HW_xCamLayerDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xLayerPassedSeen) MOVE(3,iStepInspection) "
+  ",XIO(xLayerPassedSeen) GE(iRetryCounter,I_NumberRetry) [OTL(xCaseFinal_BAD) ,OTL(Q_xCaseAborted) ,MOVE(3,iStepInspection) ] "
+  ",XIO(xLayerPassedSeen) LT(iRetryCounter,I_NumberRetry) [ADD(iRetryCounter,1,iRetryCounter) ,MOVE(10,iStepInspection) ] ];",
+  "STEP 2: esito alla fine di \"Layer Data Valid\". Strato KO: retry finche' iRetryCounter < I_NumberRetry (par. 8.1.3), "
+  "poi Layer Confirmed e cassa abortita (par. 8.1.2, 8.1.4)")
 R("EQ(iStepInspection,10)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamLayerDataValid)[OTL(xRqTriggerMem) ,MOVE(0,iStepInspection) ];",
   "STEP 10: retry - nuovo trigger sullo stesso strato senza Layer Confirmed (par. 8.1.3)")
 R("EQ(iStepInspection,3)ONS(Impulsi[3])[OTE(TOFF_LayerConfirm.I_xSensor) ,MOVE(0,iRetryCounter) "
@@ -292,10 +295,11 @@ C2.out("Q_ALRM_CamSerializationDataFailure", "BOOL", "ALRM: Case Label Serializa
 C2.out("Q_ALRM_CamSerializationStuckHigh", "BOOL", "ALRM: Case Label Vision System Serialization Data Failure Signal Error")
 C2.out("Q_ALRM_CamTooMuchErrors", "BOOL", "ALRM: Case Label Vision System Consecutive Faults")
 C2.out("Q_ALRM_RemoveCaseFromFormedArea", "BOOL", "ALRM: Remove Case from Formed Case area (labeling zone)")
-C2.loc("i_StepInspection", "DINT", "Sequence step: 0 idle, 1 wait Data Valid, 2 wait signals low")
+C2.loc("i_StepInspection", "DINT", "Sequence step: 0 idle, 1 wait Data Valid, 2 Data Valid high (result collection)")
 C2.loc("Impulsi", "BOOL", "", 32)
 for n, d in [("xRqTriggerMem", "Trigger request memorized"), ("xInspection_GOOD", "Cam Inspection Good"),
-             ("xInspection_BAD", "Cam Inspection Bad"), ("xRqResetConsecErr", ""), ("xRqIncrementConsecErr", ""),
+             ("xInspection_BAD", "Cam Inspection Bad"), ("xPassFailSeen", "Pass/Fail seen while Data Valid high"),
+             ("xSerializationSeen", "Serialization Data Failure (high = data OK) seen while Data Valid high"), ("xRqResetConsecErr", ""), ("xRqIncrementConsecErr", ""),
              ("xResetCounter", ""), ("xZoneGuardOpen", ""),
              ("xResetLabelingZoneInhibition", "Inhibition signal \"Clear Formed Case\" to vision system"),
              ("xClearFormedSending", "Clear Formed Case being sent"),
@@ -329,14 +333,17 @@ R("XIC(TOFF_PhysicalTrigger.Q_xSensor)OTE(PQ_HW_xCamTrigger);", "Physical Output
 R("XIC(I_xCameraEnable)XIC(PI_HW_xCamDataValid)ONS(Impulsi[5])NE(i_StepInspection,1)XIO(I_xFirstScan)"
   "[OTL(xAlmDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ,XIC(I_xZoneManagementActive) XIC(I_xTeTActive) "
   "OTL(iq_xRqCleanLabelingZone) ];", "Camera segnale \"Data Valid\" inaspettato")
-R("EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)ONS(Impulsi[3])[XIC(PI_HW_xCamPassFailResult) "
-  "XIC(PI_HW_xCamSerializationDataFailure) [OTL(xInspection_GOOD) ,OTL(xRqResetConsecErr) ] ,XIC(PI_HW_xCamPassFailResult) "
-  "XIO(PI_HW_xCamSerializationDataFailure) [OTL(xInspection_BAD) ,OTL(xAlmSerializationDataFailure) ,OTL(iq_xPhaseStopRequest) "
-  ",OTL(xRqIncrementConsecErr) ] ,XIO(PI_HW_xCamPassFailResult) [OTL(xInspection_BAD) ,OTL(xRqIncrementConsecErr) ] "
-  ",MOVE(2,i_StepInspection) ];",
-  "STEP 1: tabella 6.2.2.8 letta sul fronte di salita di \"Data Valid\": PF alto + SDF alto = buona; "
+R("EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,OTU(xSerializationSeen) ,MOVE(2,i_StepInspection) ];",
+  "STEP 1: fronte di salita di \"Data Valid\" (par. 6.2.2.6)")
+R("EQ(i_StepInspection,2)[XIC(PI_HW_xCamPassFailResult) OTL(xPassFailSeen) ,XIC(PI_HW_xCamSerializationDataFailure) "
+  "OTL(xSerializationSeen) ];", "STEP 2: Pass/Fail e SDF raccolti per tutta la durata di \"Data Valid\"")
+R("EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) "
+  "XIC(xSerializationSeen) [OTL(xInspection_GOOD) ,OTL(xRqResetConsecErr) ] ,XIC(xPassFailSeen) "
+  "XIO(xSerializationSeen) [OTL(xInspection_BAD) ,OTL(xAlmSerializationDataFailure) ,OTL(iq_xPhaseStopRequest) "
+  ",OTL(xRqIncrementConsecErr) ] ,XIO(xPassFailSeen) [OTL(xInspection_BAD) ,OTL(xRqIncrementConsecErr) ] "
+  ",MOVE(0,i_StepInspection) ];",
+  "STEP 2: tabella 6.2.2.8 alla fine di \"Data Valid\": PF alto + SDF alto = buona; "
   "PF alto + SDF basso = stop + allarme Serialization Data Failure + scarto; PF basso = scarto")
-R("EQ(i_StepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamDataValid)MOVE(0,i_StepInspection);", "STEP 2: attesa segnali bassi")
 R("XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);",
   "Camera Timeout segnale \"Data Valid\" - Case Label Vision System Timing Fault (par. 8.2.4)")
 R("InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);")
@@ -558,6 +565,12 @@ CALL_C2 = C2.call("VisionSystem_Cam2", {
 
 TT = "OM_TeT."
 ROUT_MODES = [
+    ("Protezione parametri HMI: un timeout a 0 farebbe scattare subito l'allarme/scarto",
+     "[LT(diPar_CIVS_DataValidTimeout,100) MOVE(3000,diPar_CIVS_DataValidTimeout) ,LT(diPar_CLVS_DataValidTimeout,100) "
+     "MOVE(3000,diPar_CLVS_DataValidTimeout) ,LT(diPar_SignalStuckHighTime,500) MOVE(3000,diPar_SignalStuckHighTime) "
+     ",LT(diPar_PrintDataTransferDelay,1000) MOVE(1000,diPar_PrintDataTransferDelay) ,LT(diPar_CIVS_TriggerDelay,0) "
+     "MOVE(0,diPar_CIVS_TriggerDelay) ,LT(diPar_CLVS_TriggerDelay,0) MOVE(0,diPar_CLVS_TriggerDelay) ,LT(iPar_CIVS_NumberRetry,0) "
+     "MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ];"),
     ("*** VISION SYSTEM - MODI DI FUNZIONAMENTO ***  " + MODE_TABLE,
      "XIO(" + Q + "xReadyToPackCase)ONS(" + CM + "axTrig[10])XIO(BB.FirstScan)XIO(OM_TeT.IN_CaseF.xRqCleanFillingZone)"
      "XIO(OM_TeT.IN_CaseF.xRqClearCasepacker)OTE(" + CM + "xRqPrintDataTransfer);"),
@@ -738,6 +751,7 @@ NEW_AOIS = []            # AOI nuovi, inseriti dopo VisionSystem_Palletizer
 PALLET_ROUTINE = None    # rung della routine VisionSystem_Pallet (None = rung originali spostati)
 STRIP_TAGS = ["VisionSystem_Cam1", "VisionSystem_Cam2", "VisionSystem_GeneralManagement"]
 TEXT_REPLACE = []        # (nome programma, testo vecchio, testo nuovo, occorrenze attese)
+POST = []                # funzioni txt -> txt applicate prima di scrivere il file
 
 
 # =====================================================================================================
@@ -977,7 +991,9 @@ def build(src, dst):
         assert n == 2, (a, n)
         txt = txt.replace(a, b)
 
-    open(dst, "wb").write(("﻿" + txt).encode("utf-8"))
+    for fn in POST:
+        txt = fn(txt)
+    open(dst, "wb").write(("\ufeff" + txt).encode("utf-8"))
     return routines
 
 

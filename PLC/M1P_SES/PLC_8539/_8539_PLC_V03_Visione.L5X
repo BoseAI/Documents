@@ -64127,7 +64127,7 @@ Comment	: Starting Software
 <LocalTags>
 <LocalTag Name="iStepInspection" DataType="DINT" Radix="Decimal" ExternalAccess="None">
 <Description>
-<![CDATA[Sequence step: 0 idle, 1 wait Layer Data Valid, 2 layer evaluated, 3 Layer Confirmed, 4 wait Packing drop, 5 wait end Layer Confirmed, 6 Case Passed window, 10 retry]]>
+<![CDATA[Sequence step: 0 idle, 1 wait Layer Data Valid, 2 Layer Data Valid high (result collection), 3 Layer Confirmed, 4 wait Packing drop, 5 wait end Layer Confirmed, 6 Case Passed window, 10 retry]]>
 </Description>
 <DefaultData Format="L5K">
 <![CDATA[0]]>
@@ -64337,6 +64337,14 @@ Comment	: Starting Software
 <![CDATA[0]]>
 </DefaultData>
 </LocalTag>
+<LocalTag Name="xLayerPassedSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA["Layer Passed" seen while "Layer Data Valid" high]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
 <LocalTag Name="TON_DelayPhysicalTrigger" DataType="InputFilter" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
@@ -64466,21 +64474,29 @@ Comment	: Starting Software
 </Rung>
 <Rung Number="9" Type="N">
 <Comment>
-<![CDATA[STEP 1: "Layer Passed" letto solo sul fronte di salita di "Layer Data Valid" (par. 6.2.2.2). Strato KO: retry finche' iRetryCounter < I_NumberRetry (par. 8.1.3), poi Layer Confirmed e cassa abortita (par. 8.1.2, 8.1.4)]]>
+<![CDATA[STEP 1: fronte di salita di "Layer Data Valid" (par. 6.2.2.2-3)]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStepInspection,1)XIC(PI_HW_xCamLayerDataValid)ONS(Impulsi[2])[XIC(PI_HW_xCamLayerPassed) MOVE(2,iStepInspection) ,XIO(PI_HW_xCamLayerPassed) GE(iRetryCounter,I_NumberRetry) [OTL(xCaseFinal_BAD) ,OTL(Q_xCaseAborted) ,MOVE(2,iStepInspection) ] ,XIO(PI_HW_xCamLayerPassed) LT(iRetryCounter,I_NumberRetry) [ADD(iRetryCounter,1,iRetryCounter) ,MOVE(10,iStepInspection) ] ];]]>
+<![CDATA[EQ(iStepInspection,1)XIC(PI_HW_xCamLayerDataValid)[OTU(xLayerPassedSeen) ,MOVE(2,iStepInspection) ];]]>
 </Text>
 </Rung>
 <Rung Number="10" Type="N">
 <Comment>
-<![CDATA[STEP 2: attesa segnali bassi]]>
+<![CDATA[STEP 2: "Layer Passed" raccolto per tutta la durata di "Layer Data Valid" (tollera sfasamenti di una scansione fra i due ingressi)]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamLayerDataValid)MOVE(3,iStepInspection);]]>
+<![CDATA[EQ(iStepInspection,2)XIC(PI_HW_xCamLayerPassed)OTL(xLayerPassedSeen);]]>
 </Text>
 </Rung>
 <Rung Number="11" Type="N">
+<Comment>
+<![CDATA[STEP 2: esito alla fine di "Layer Data Valid". Strato KO: retry finche' iRetryCounter < I_NumberRetry (par. 8.1.3), poi Layer Confirmed e cassa abortita (par. 8.1.2, 8.1.4)]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStepInspection,2)XIO(PI_HW_xCamLayerDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xLayerPassedSeen) MOVE(3,iStepInspection) ,XIO(xLayerPassedSeen) GE(iRetryCounter,I_NumberRetry) [OTL(xCaseFinal_BAD) ,OTL(Q_xCaseAborted) ,MOVE(3,iStepInspection) ] ,XIO(xLayerPassedSeen) LT(iRetryCounter,I_NumberRetry) [ADD(iRetryCounter,1,iRetryCounter) ,MOVE(10,iStepInspection) ] ];]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
 <Comment>
 <![CDATA[STEP 10: retry - nuovo trigger sullo stesso strato senza Layer Confirmed (par. 8.1.3)]]>
 </Comment>
@@ -64488,7 +64504,7 @@ Comment	: Starting Software
 <![CDATA[EQ(iStepInspection,10)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamLayerDataValid)[OTL(xRqTriggerMem) ,MOVE(0,iStepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="12" Type="N">
+<Rung Number="13" Type="N">
 <Comment>
 <![CDATA[STEP 3: Layer Confirmed (par. 6.2.1.2)]]>
 </Comment>
@@ -64496,12 +64512,12 @@ Comment	: Starting Software
 <![CDATA[EQ(iStepInspection,3)ONS(Impulsi[3])[OTE(TOFF_LayerConfirm.I_xSensor) ,MOVE(0,iRetryCounter) ,[XIC(xLastRowInspection) ,XIC(Q_xCaseAborted) ] MOVE(4,iStepInspection) ,XIO(xLastRowInspection) XIO(Q_xCaseAborted) MOVE(5,iStepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="13" Type="N">
+<Rung Number="14" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_LayerConfirm,0,I_DurationLayerConfirmSignal);]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="15" Type="N">
 <Comment>
 <![CDATA[Physical Output - LAYER CONFIRMED]]>
 </Comment>
@@ -64509,7 +64525,7 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_LayerConfirm.Q_xSensor)OTE(PQ_HW_xRowConfirm);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Comment>
 <![CDATA[STEP 5: fine Layer Confirmed, pronto per lo strato successivo]]>
 </Comment>
@@ -64517,7 +64533,7 @@ Comment	: Starting Software
 <![CDATA[EQ(iStepInspection,5)XIO(PQ_HW_xRowConfirm)MOVE(0,iStepInspection);]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Comment>
 <![CDATA[STEP 4: ultimo strato o cassa abortita - attesa caduta "Packing"]]>
 </Comment>
@@ -64525,7 +64541,7 @@ Comment	: Starting Software
 <![CDATA[EQ(iStepInspection,4)XIO(PI_HW_xPackingCase)MOVE(6,iStepInspection);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Comment>
 <![CDATA["Case Passed" letto sul fronte di discesa di "Packing" (par. 6.2.2.4)]]>
 </Comment>
@@ -64533,7 +64549,7 @@ Comment	: Starting Software
 <![CDATA[[EQ(iStepInspection,4) ,EQ(iStepInspection,6) ]XIC(PI_HW_xCasePassed)OTL(xCasePassedSeen);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Comment>
 <![CDATA[STEP 6: finestra lettura Case Passed]]>
 </Comment>
@@ -64541,12 +64557,12 @@ Comment	: Starting Software
 <![CDATA[EQ(iStepInspection,6)OTE(TON_WindowCasePassed.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_WindowCasePassed,I_DurationCasePassedWindow,0);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="21" Type="N">
 <Comment>
 <![CDATA[Esito cassa: buona solo con Case Passed e nessuno strato KO]]>
 </Comment>
@@ -64554,7 +64570,7 @@ Comment	: Starting Software
 <![CDATA[XIC(TON_WindowCasePassed.Q_xSensor)[XIC(xCasePassedSeen) XIO(xCaseFinal_BAD) [OTL(xCaseFinal_GOOD) ,OTL(xRqResetConsecErr) ] ,[XIO(xCasePassedSeen) ,XIC(xCaseFinal_BAD) ] [OTU(xCaseFinal_GOOD) ,OTL(xCaseFinal_BAD) ,OTL(xRqIncrementConsecErr) ] ,OTL(xCamReadyForResultCollect) ,OTU(xCasePassedSeen) ,OTU(Q_xCaseAborted) ,OTU(xLastRowInspection) ,MOVE(0,iStepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="22" Type="N">
 <Comment>
 <![CDATA[Camera Timeout segnale "Layer Data Valid" - Case Infeed Vision System Timing Fault (par. 8.1.5)]]>
 </Comment>
@@ -64562,12 +64578,12 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)EQ(iStepInspection,1)XIO(PI_HW_xCamLayerDataValid)OTE(TON_TimeoutLayerDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="23" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutLayerDataValid,I_DelayFaultTimeoutLayerDataValid,0);]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Comment>
 <![CDATA[L'operatore deve liberare la stazione di riempimento -> Clear Pending Case]]>
 </Comment>
@@ -64575,7 +64591,7 @@ Comment	: Starting Software
 <![CDATA[XIC(TON_TimeoutLayerDataValid.Q_xSensor)ONS(Impulsi[4])[OTL(xAlmTimeoutLayerDataValid) ,OTL(iq_xPhaseStopRequest) ,OTL(xCaseFinal_BAD) ,MOVE(0,iStepInspection) ,XIC(I_xZoneManagementActive) XIC(I_xTeTActive) OTL(iq_xRqCleanFillingZone) ];]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Comment>
 <![CDATA[Camera Timeout caduta "Packing" dopo l'ultimo Layer Confirmed]]>
 </Comment>
@@ -64583,17 +64599,17 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)EQ(iStepInspection,4)XIC(PI_HW_xPackingCase)OTE(TON_TimeoutPackingCaseDrop.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutPackingCaseDrop,I_DelayFaultTimeoutPackingCase,0);]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="27" Type="N">
 <Text>
 <![CDATA[XIC(TON_TimeoutPackingCaseDrop.Q_xSensor)ONS(Impulsi[6])[OTL(xAlmTimeoutPackingCase) ,OTL(iq_xPhaseStopRequest) ,XIC(I_xZoneManagementActive) XIC(I_xTeTActive) OTL(iq_xRqCleanFillingZone) ];]]>
 </Text>
 </Rung>
-<Rung Number="27" Type="N">
+<Rung Number="28" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.3.3)]]>
 </Comment>
@@ -64601,42 +64617,42 @@ Comment	: Starting Software
 <![CDATA[XIC(PI_HW_xCamLayerPassed)OTE(TON_StuckHighLayerPassed.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="28" Type="N">
+<Rung Number="29" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighLayerPassed,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="29" Type="N">
+<Rung Number="30" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCamLayerDataValid)OTE(TON_StuckHighLayerDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="30" Type="N">
+<Rung Number="31" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighLayerDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="31" Type="N">
+<Rung Number="32" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCasePassed)OTE(TON_StuckHighCasePassed.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="32" Type="N">
+<Rung Number="33" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighCasePassed,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="33" Type="N">
+<Rung Number="34" Type="N">
 <Text>
 <![CDATA[XIC(I_xCameraEnable)[XIC(TON_StuckHighLayerPassed.Q_xSensor) OTL(xAlmLayerPassedStuckHigh) ,XIC(TON_StuckHighLayerDataValid.Q_xSensor) OTL(xAlmLayerDataValidStuckHigh) ,XIC(TON_StuckHighCasePassed.Q_xSensor) OTL(xAlmCasePassedStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="34" Type="N">
+<Rung Number="35" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmLayerPassedStuckHigh) ,XIC(xAlmLayerDataValidStuckHigh) ,XIC(xAlmCasePassedStuckHigh) ]OTL(iq_xPhaseStopRequest);]]>
 </Text>
 </Rung>
-<Rung Number="35" Type="N">
+<Rung Number="36" Type="N">
 <Comment>
 <![CDATA[Case Infeed Vision System Consecutive Faults (casse KO consecutive)]]>
 </Comment>
@@ -64644,7 +64660,7 @@ Comment	: Starting Software
 <![CDATA[[[XIC(xRqResetConsecErr) ,XIC(xAlmTooMuchErrors) ,XIO(I_xCameraEnable) ,XIC(I_xFirstScan) ] OTE(xResetCounter) ,CounterOnWard(ConsecErrCamera,xRqIncrementConsecErr,xResetCounter,ConsecErrNumCamera) ,XIC(I_xCameraEnable) GT(I_iMaxConsecutiveBadChec,0) GE(ConsecErrNumCamera,I_iMaxConsecutiveBadChec) [OTL(xAlmTooMuchErrors) ,OTL(iq_xPhaseStopRequest) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="36" Type="N">
+<Rung Number="37" Type="N">
 <Comment>
 <![CDATA[Rq incremento/reset scarti consecutivi]]>
 </Comment>
@@ -64652,7 +64668,7 @@ Comment	: Starting Software
 <![CDATA[[OTU(xRqIncrementConsecErr) ,OTU(xRqResetConsecErr) ];]]>
 </Text>
 </Rung>
-<Rung Number="37" Type="N">
+<Rung Number="38" Type="N">
 <Comment>
 <![CDATA[Reset allarmi (condizione rientrata + reset operatore)]]>
 </Comment>
@@ -64660,7 +64676,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xAlarmReset)[XIO(TON_TimeoutLayerDataValid.Q_xSensor) OTU(xAlmTimeoutLayerDataValid) ,XIO(PI_HW_xCamLayerDataValid) OTU(xAlmLayerDataValidUnexpected) ,XIO(TON_StuckHighLayerPassed.Q_xSensor) OTU(xAlmLayerPassedStuckHigh) ,XIO(TON_StuckHighLayerDataValid.Q_xSensor) OTU(xAlmLayerDataValidStuckHigh) ,XIO(TON_StuckHighCasePassed.Q_xSensor) OTU(xAlmCasePassedStuckHigh) ,XIO(TON_TimeoutPackingCaseDrop.Q_xSensor) OTU(xAlmTimeoutPackingCase) ,OTU(xAlmTooMuchErrors) ];]]>
 </Text>
 </Rung>
-<Rung Number="38" Type="N">
+<Rung Number="39" Type="N">
 <Comment>
 <![CDATA[Uscite allarmi]]>
 </Comment>
@@ -64668,7 +64684,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(xAlmTimeoutLayerDataValid) OTE(Q_ALRM_CamTimeoutLayerDataValid) ,XIC(xAlmLayerDataValidUnexpected) OTE(Q_ALRM_CamLayerDataValidUnexpected) ,XIC(xAlmLayerPassedStuckHigh) OTE(Q_ALRM_CamLayerPassedStuckHigh) ,XIC(xAlmLayerDataValidStuckHigh) OTE(Q_ALRM_CamLayerDataValidStuckHigh) ,XIC(xAlmCasePassedStuckHigh) OTE(Q_ALRM_CamCasePassedStuckHigh) ,XIC(xAlmTimeoutPackingCase) OTE(Q_ALRM_CamTimeoutPackingCase) ,XIC(xAlmTooMuchErrors) OTE(Q_ALRM_CamTooMuchErrors) ];]]>
 </Text>
 </Rung>
-<Rung Number="39" Type="N">
+<Rung Number="40" Type="N">
 <Comment>
 <![CDATA[*** GESTIONE ZONE: Clear Pending Case / Clear Formed Case / Clear Casepacker (par. 6.2.1.4-6, 8.3.1) ***]]>
 </Comment>
@@ -64676,7 +64692,7 @@ Comment	: Starting Software
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="40" Type="N">
+<Rung Number="41" Type="N">
 <Comment>
 <![CDATA[Clear Casepacker: abilitazione camera / cambio formato / power strike - reboot / emergenza]]>
 </Comment>
@@ -64684,7 +64700,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(I_xCameraEnable) ONS(Impulsi[8]) ,XIC(I_xChangeFormatInProgress) ONS(Impulsi[9]) ,XIC(I_xFirstScan) ,XIC(I_xEmergencyStop) ONS(Impulsi[10]) ]XIC(I_xCameraEnable)XIC(I_xZoneManagementActive)OTL(iq_xRqClearCasepacker);]]>
 </Text>
 </Rung>
-<Rung Number="41" Type="N">
+<Rung Number="42" Type="N">
 <Comment>
 <![CDATA[Apertura porte con prodotto in zona (par. 8.3.1, ultimo capoverso)]]>
 </Comment>
@@ -64692,7 +64708,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xFillingClosingZoneGuardsOpen)[OTE(xZoneGuardOpen) ,ONS(Impulsi[11]) XIC(I_xTeTActive) XIC(I_xZoneManagementActive) [XIC(I_xConditionProductPresenceInFIllingZone) OTL(iq_xRqCleanFillingZone) ,XIC(I_xConditionProductPresenceInClosingZone) OTL(iq_xRqCleanClosingZone) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="42" Type="N">
+<Rung Number="43" Type="N">
 <Comment>
 <![CDATA[Clear Casepacker comprende Clear Pending e Clear Formed]]>
 </Comment>
@@ -64700,7 +64716,7 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqClearCasepacker)[OTU(iq_xRqCleanFillingZone) ,OTU(iq_xRqCleanClosingZone) ];]]>
 </Text>
 </Rung>
-<Rung Number="43" Type="N">
+<Rung Number="44" Type="N">
 <Comment>
 <![CDATA[Inibizione movimenti macchina]]>
 </Comment>
@@ -64708,7 +64724,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(iq_xRqCleanFillingZone) [OTL(iq_MSGRemoveProductsFromFillingZone) ,OTL(iq_xMcMovementsInhibit) ] ,XIC(iq_xRqCleanClosingZone) [OTL(iq_MSGRemoveProductsFromClosingZone) ,OTL(iq_xMcMovementsInhibit) ] ,XIC(iq_xRqClearCasepacker) [OTL(iq_MSGRemoveProductsFromFillingZone) ,OTL(iq_MSGRemoveProductsFromClosingZone) ,OTL(iq_xMcMovementsInhibit) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="44" Type="N">
+<Rung Number="45" Type="N">
 <Comment>
 <![CDATA[Inibizione dei segnali di clear al sistema di visione (zona non ancora svuotata o porte aperte)]]>
 </Comment>
@@ -64716,7 +64732,7 @@ Comment	: Starting Software
 <![CDATA[[[XIC(xZoneGuardOpen) ,XIC(I_xCleaningFillingZoneNotCompleted) ] OTE(xResetFillingZoneInhibition) ,[XIC(xZoneGuardOpen) ,XIC(I_xCleaningClosingZoneNotCompleted) ] OTE(xResetClosingZoneInhibition) ,[XIC(xZoneGuardOpen) ,XIC(I_xCleaningCasepackerNotCompleted) ] OTE(xResetCasepackerInhibition) ];]]>
 </Text>
 </Rung>
-<Rung Number="45" Type="N">
+<Rung Number="46" Type="N">
 <Comment>
 <![CDATA[Allarmi di svuotamento: il segnale di clear parte quando la zona e' vuota e l'operatore resetta l'allarme]]>
 </Comment>
@@ -64724,7 +64740,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(iq_xRqCleanFillingZone) OTE(Q_ALRM_RemoveCaseFromPackingPos) ,XIC(iq_xRqCleanClosingZone) OTE(Q_ALRM_RemoveCaseFromFormedArea) ,XIC(iq_xRqClearCasepacker) OTE(Q_ALRM_ClearCasepacker) ];]]>
 </Text>
 </Rung>
-<Rung Number="46" Type="N">
+<Rung Number="47" Type="N">
 <Comment>
 <![CDATA[Clear Pending Case]]>
 </Comment>
@@ -64732,12 +64748,12 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqCleanFillingZone)XIO(xResetFillingZoneInhibition)XIC(I_xAlarmReset)XIO(xClearPendingSending)[OTL(xClearPendingSending) ,OTE(TOFF_ClearPendingCase.I_xSensor) ];]]>
 </Text>
 </Rung>
-<Rung Number="47" Type="N">
+<Rung Number="48" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_ClearPendingCase,0,I_DurationClearPendingCase);]]>
 </Text>
 </Rung>
-<Rung Number="48" Type="N">
+<Rung Number="49" Type="N">
 <Comment>
 <![CDATA[Physical Output - CLEAR PENDING CASE]]>
 </Comment>
@@ -64745,12 +64761,12 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_ClearPendingCase.Q_xSensor)OTE(PQ_HW_xClearPendingCaseZone);]]>
 </Text>
 </Rung>
-<Rung Number="49" Type="N">
+<Rung Number="50" Type="N">
 <Text>
 <![CDATA[XIC(xClearPendingSending)XIO(TOFF_ClearPendingCase.Q_xSensor)XIO(TOFF_ClearPendingCase.I_xSensor)[OTU(xClearPendingSending) ,OTU(iq_xRqCleanFillingZone) ,OTL(iq_xResetCameraRq) ];]]>
 </Text>
 </Rung>
-<Rung Number="50" Type="N">
+<Rung Number="51" Type="N">
 <Comment>
 <![CDATA[Clear Formed Case]]>
 </Comment>
@@ -64758,12 +64774,12 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqCleanClosingZone)XIO(xResetClosingZoneInhibition)XIC(I_xAlarmReset)XIO(xClearFormedSending)[OTL(xClearFormedSending) ,OTE(TOFF_ClearFormedCase.I_xSensor) ];]]>
 </Text>
 </Rung>
-<Rung Number="51" Type="N">
+<Rung Number="52" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_ClearFormedCase,0,I_DurationClearFormedCase);]]>
 </Text>
 </Rung>
-<Rung Number="52" Type="N">
+<Rung Number="53" Type="N">
 <Comment>
 <![CDATA[Physical Output - CLEAR FORMED CASE]]>
 </Comment>
@@ -64771,12 +64787,12 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_ClearFormedCase.Q_xSensor)OTE(PQ_HW_xClearFormedCaseZone);]]>
 </Text>
 </Rung>
-<Rung Number="53" Type="N">
+<Rung Number="54" Type="N">
 <Text>
 <![CDATA[XIC(xClearFormedSending)XIO(TOFF_ClearFormedCase.Q_xSensor)XIO(TOFF_ClearFormedCase.I_xSensor)[OTU(xClearFormedSending) ,OTU(iq_xRqCleanClosingZone) ];]]>
 </Text>
 </Rung>
-<Rung Number="54" Type="N">
+<Rung Number="55" Type="N">
 <Comment>
 <![CDATA[Clear Casepacker]]>
 </Comment>
@@ -64784,12 +64800,12 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqClearCasepacker)XIO(xResetCasepackerInhibition)XIC(I_xAlarmReset)XIO(xClearCasepackerSending)[OTL(xClearCasepackerSending) ,OTE(TOFF_ClearCasepacker.I_xSensor) ];]]>
 </Text>
 </Rung>
-<Rung Number="55" Type="N">
+<Rung Number="56" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_ClearCasepacker,0,I_DurationClearCasepacker);]]>
 </Text>
 </Rung>
-<Rung Number="56" Type="N">
+<Rung Number="57" Type="N">
 <Comment>
 <![CDATA[Physical Output - CLEAR CASEPACKER]]>
 </Comment>
@@ -64797,12 +64813,12 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_ClearCasepacker.Q_xSensor)OTE(PQ_HW_xClearCasepacker);]]>
 </Text>
 </Rung>
-<Rung Number="57" Type="N">
+<Rung Number="58" Type="N">
 <Text>
 <![CDATA[XIC(xClearCasepackerSending)XIO(TOFF_ClearCasepacker.Q_xSensor)XIO(TOFF_ClearCasepacker.I_xSensor)[OTU(xClearCasepackerSending) ,OTU(iq_xRqClearCasepacker) ,OTU(iq_xRqCleanFillingZone) ,OTU(iq_xRqCleanClosingZone) ,OTL(iq_xResetCameraRq) ];]]>
 </Text>
 </Rung>
-<Rung Number="58" Type="N">
+<Rung Number="59" Type="N">
 <Comment>
 <![CDATA[*** STATI E RISULTATI ***]]>
 </Comment>
@@ -64810,7 +64826,7 @@ Comment	: Starting Software
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="59" Type="N">
+<Rung Number="60" Type="N">
 <Comment>
 <![CDATA[Camera abilitata]]>
 </Comment>
@@ -64818,7 +64834,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)OTE(Q_xCameraEnabled);]]>
 </Text>
 </Rung>
-<Rung Number="60" Type="N">
+<Rung Number="61" Type="N">
 <Comment>
 <![CDATA[Elaborazione risultato Cassa buona/scarto da Camera in corso]]>
 </Comment>
@@ -64826,7 +64842,7 @@ Comment	: Starting Software
 <![CDATA[NE(iStepInspection,0)OTE(Q_xCamElaborationInProgress);]]>
 </Text>
 </Rung>
-<Rung Number="61" Type="N">
+<Rung Number="62" Type="N">
 <Comment>
 <![CDATA[Waiting for "Packing" signal to Drop]]>
 </Comment>
@@ -64834,7 +64850,7 @@ Comment	: Starting Software
 <![CDATA[[EQ(iStepInspection,4) ,EQ(iStepInspection,6) ]OTE(Q_xExpectingPackingCaseSignalToDrop);]]>
 </Text>
 </Rung>
-<Rung Number="62" Type="N">
+<Rung Number="63" Type="N">
 <Comment>
 <![CDATA[Case Ready for Result Collection]]>
 </Comment>
@@ -64842,12 +64858,12 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCaseFilled)ONS(Impulsi[12])XIC(I_xCameraEnable)OTL(Q_xCaseReadyForResultCollection);]]>
 </Text>
 </Rung>
-<Rung Number="63" Type="N">
+<Rung Number="64" Type="N">
 <Text>
 <![CDATA[XIO(I_xCaseFilled)ONS(Impulsi[13])OTU(Q_xCaseReadyForResultCollection);]]>
 </Text>
 </Rung>
-<Rung Number="64" Type="N">
+<Rung Number="65" Type="N">
 <Comment>
 <![CDATA[Cassa buona / scarto da Camera]]>
 </Comment>
@@ -64855,7 +64871,7 @@ Comment	: Starting Software
 <![CDATA[XIC(Q_xCaseReadyForResultCollection)XIC(xCamReadyForResultCollect)ONS(Impulsi[14])XIC(I_xCameraEnable)[XIO(xCaseFinal_BAD) XIC(xCaseFinal_GOOD) OTE(Q_xCam_CaseFinal_Ok) ,[XIC(xCaseFinal_BAD) ,XIO(xCaseFinal_GOOD) ] OTE(Q_xCam_CaseFinal_NotOk) ,OTU(xCaseFinal_GOOD) ,OTU(xCaseFinal_BAD) ,OTU(xCamReadyForResultCollect) ,OTU(Q_xCaseReadyForResultCollection) ];]]>
 </Text>
 </Rung>
-<Rung Number="65" Type="N">
+<Rung Number="66" Type="N">
 <Comment>
 <![CDATA[Cam Rq Reset Camera]]>
 </Comment>
@@ -65197,7 +65213,7 @@ Comment	: Starting Software
 <LocalTags>
 <LocalTag Name="i_StepInspection" DataType="DINT" Radix="Decimal" ExternalAccess="None">
 <Description>
-<![CDATA[Sequence step: 0 idle, 1 wait Data Valid, 2 wait signals low]]>
+<![CDATA[Sequence step: 0 idle, 1 wait Data Valid, 2 Data Valid high (result collection)]]>
 </Description>
 <DefaultData Format="L5K">
 <![CDATA[0]]>
@@ -65227,6 +65243,22 @@ Comment	: Starting Software
 <LocalTag Name="xInspection_BAD" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
 <Description>
 <![CDATA[Cam Inspection Bad]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xPassFailSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pass/Fail seen while Data Valid high]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xSerializationSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Serialization Data Failure (high = data OK) seen while Data Valid high]]>
 </Description>
 <DefaultData Format="L5K">
 <![CDATA[0]]>
@@ -65457,21 +65489,29 @@ Comment	: Starting Software
 </Rung>
 <Rung Number="11" Type="N">
 <Comment>
-<![CDATA[STEP 1: tabella 6.2.2.8 letta sul fronte di salita di "Data Valid": PF alto + SDF alto = buona; PF alto + SDF basso = stop + allarme Serialization Data Failure + scarto; PF basso = scarto]]>
+<![CDATA[STEP 1: fronte di salita di "Data Valid" (par. 6.2.2.6)]]>
 </Comment>
 <Text>
-<![CDATA[EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)ONS(Impulsi[3])[XIC(PI_HW_xCamPassFailResult) XIC(PI_HW_xCamSerializationDataFailure) [OTL(xInspection_GOOD) ,OTL(xRqResetConsecErr) ] ,XIC(PI_HW_xCamPassFailResult) XIO(PI_HW_xCamSerializationDataFailure) [OTL(xInspection_BAD) ,OTL(xAlmSerializationDataFailure) ,OTL(iq_xPhaseStopRequest) ,OTL(xRqIncrementConsecErr) ] ,XIO(PI_HW_xCamPassFailResult) [OTL(xInspection_BAD) ,OTL(xRqIncrementConsecErr) ] ,MOVE(2,i_StepInspection) ];]]>
+<![CDATA[EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,OTU(xSerializationSeen) ,MOVE(2,i_StepInspection) ];]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">
 <Comment>
-<![CDATA[STEP 2: attesa segnali bassi]]>
+<![CDATA[STEP 2: Pass/Fail e SDF raccolti per tutta la durata di "Data Valid"]]>
 </Comment>
 <Text>
-<![CDATA[EQ(i_StepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamDataValid)MOVE(0,i_StepInspection);]]>
+<![CDATA[EQ(i_StepInspection,2)[XIC(PI_HW_xCamPassFailResult) OTL(xPassFailSeen) ,XIC(PI_HW_xCamSerializationDataFailure) OTL(xSerializationSeen) ];]]>
 </Text>
 </Rung>
 <Rung Number="13" Type="N">
+<Comment>
+<![CDATA[STEP 2: tabella 6.2.2.8 alla fine di "Data Valid": PF alto + SDF alto = buona; PF alto + SDF basso = stop + allarme Serialization Data Failure + scarto; PF basso = scarto]]>
+</Comment>
+<Text>
+<![CDATA[EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) XIC(xSerializationSeen) [OTL(xInspection_GOOD) ,OTL(xRqResetConsecErr) ] ,XIC(xPassFailSeen) XIO(xSerializationSeen) [OTL(xInspection_BAD) ,OTL(xAlmSerializationDataFailure) ,OTL(iq_xPhaseStopRequest) ,OTL(xRqIncrementConsecErr) ] ,XIO(xPassFailSeen) [OTL(xInspection_BAD) ,OTL(xRqIncrementConsecErr) ] ,MOVE(0,i_StepInspection) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
 <Comment>
 <![CDATA[Camera Timeout segnale "Data Valid" - Case Label Vision System Timing Fault (par. 8.2.4)]]>
 </Comment>
@@ -65479,12 +65519,12 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="15" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Comment>
 <![CDATA[Warning + scarto della cassa, nessuno stop]]>
 </Comment>
@@ -65492,7 +65532,7 @@ Comment	: Starting Software
 <![CDATA[XIC(TON_TimeoutDataValid.Q_xSensor)ONS(Impulsi[4])[OTL(xAlmTimingFault) ,OTL(xInspection_BAD) ,MOVE(0,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.3.3)]]>
 </Comment>
@@ -65500,42 +65540,42 @@ Comment	: Starting Software
 <![CDATA[XIC(PI_HW_xCamDataValid)OTE(TON_StuckHighDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCamPassFailResult)OTE(TON_StuckHighPassFail.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighPassFail,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="21" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCamSerializationDataFailure)OTE(TON_StuckHighSerialization.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="22" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighSerialization,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="23" Type="N">
 <Text>
 <![CDATA[XIC(I_xCameraEnable)[XIC(TON_StuckHighDataValid.Q_xSensor) OTL(xAlmDataValidStuckHigh) ,XIC(TON_StuckHighPassFail.Q_xSensor) OTL(xAlmPassFailStuckHigh) ,XIC(TON_StuckHighSerialization.Q_xSensor) OTL(xAlmSerializationStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmDataValidStuckHigh) ,XIC(xAlmPassFailStuckHigh) ,XIC(xAlmSerializationStuckHigh) ]OTL(iq_xPhaseStopRequest);]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Comment>
 <![CDATA[Case Label Vision System Consecutive Faults: la cassa viene scartata e la macchina si ferma]]>
 </Comment>
@@ -65543,12 +65583,12 @@ Comment	: Starting Software
 <![CDATA[[[XIC(xRqResetConsecErr) ,XIC(xAlmTooMuchErrors) ,XIO(I_xCameraEnable) ,XIC(I_xFirstScan) ] OTE(xResetCounter) ,CounterOnWard(ConsecErrCamera,xRqIncrementConsecErr,xResetCounter,ConsecErrNumCamera) ,XIC(I_xCameraEnable) GT(I_iMaxConsecutiveBadChec,0) GE(ConsecErrNumCamera,I_iMaxConsecutiveBadChec) [OTL(xAlmTooMuchErrors) ,OTL(iq_xPhaseStopRequest) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Text>
 <![CDATA[[OTU(xRqIncrementConsecErr) ,OTU(xRqResetConsecErr) ];]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="27" Type="N">
 <Comment>
 <![CDATA[Reset allarmi]]>
 </Comment>
@@ -65556,7 +65596,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xAlarmReset)[OTU(xAlmTimingFault) ,XIO(TON_StuckHighDataValid.Q_xSensor) OTU(xAlmDataValidStuckHigh) ,XIO(PI_HW_xCamDataValid) OTU(xAlmDataValidUnexpected) ,XIO(TON_StuckHighPassFail.Q_xSensor) OTU(xAlmPassFailStuckHigh) ,OTU(xAlmSerializationDataFailure) ,XIO(TON_StuckHighSerialization.Q_xSensor) OTU(xAlmSerializationStuckHigh) ,OTU(xAlmTooMuchErrors) ];]]>
 </Text>
 </Rung>
-<Rung Number="27" Type="N">
+<Rung Number="28" Type="N">
 <Comment>
 <![CDATA[Uscite allarmi e warning]]>
 </Comment>
@@ -65564,7 +65604,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(xAlmTimingFault) OTE(Q_WRNG_CamTimingFault) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_CamDataValidStuckHigh) ,XIC(xAlmDataValidUnexpected) OTE(Q_ALRM_CamDataValidUnexpected) ,XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_CamPassFailStuckHigh) ,XIC(xAlmSerializationDataFailure) OTE(Q_ALRM_CamSerializationDataFailure) ,XIC(xAlmSerializationStuckHigh) OTE(Q_ALRM_CamSerializationStuckHigh) ,XIC(xAlmTooMuchErrors) OTE(Q_ALRM_CamTooMuchErrors) ];]]>
 </Text>
 </Rung>
-<Rung Number="28" Type="N">
+<Rung Number="29" Type="N">
 <Comment>
 <![CDATA[*** GESTIONE ZONA ETICHETTATURA: Clear Formed Case (par. 6.2.1.5) ***]]>
 </Comment>
@@ -65572,7 +65612,7 @@ Comment	: Starting Software
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="29" Type="N">
+<Rung Number="30" Type="N">
 <Comment>
 <![CDATA[Apertura porte con casse in zona etichettatura]]>
 </Comment>
@@ -65580,7 +65620,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xLabelingZoneGuardsOpen)[OTE(xZoneGuardOpen) ,ONS(Impulsi[11]) XIC(I_xTeTActive) XIC(I_xZoneManagementActive) XIC(I_xCondProductPresenceInZone) OTL(iq_xRqCleanLabelingZone) ];]]>
 </Text>
 </Rung>
-<Rung Number="30" Type="N">
+<Rung Number="31" Type="N">
 <Comment>
 <![CDATA[Clear Casepacker comprende la zona etichettatura]]>
 </Comment>
@@ -65588,7 +65628,7 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqClearCasepacker)OTU(iq_xRqCleanLabelingZone);]]>
 </Text>
 </Rung>
-<Rung Number="31" Type="N">
+<Rung Number="32" Type="N">
 <Comment>
 <![CDATA[Inibizione movimenti macchina]]>
 </Comment>
@@ -65596,7 +65636,7 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqCleanLabelingZone)[OTL(iq_MSGRemoveProductsFromLabelingZone) ,OTL(iq_xMcMovementsInhibit) ,OTE(Q_ALRM_RemoveCaseFromFormedArea) ];]]>
 </Text>
 </Rung>
-<Rung Number="32" Type="N">
+<Rung Number="33" Type="N">
 <Comment>
 <![CDATA[Inibizione del segnale di clear al sistema di visione]]>
 </Comment>
@@ -65604,7 +65644,7 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqCleanLabelingZone)[XIC(xZoneGuardOpen) ,XIC(I_xCleanLabelingZoneNotCompletedCondi) ]OTE(xResetLabelingZoneInhibition);]]>
 </Text>
 </Rung>
-<Rung Number="33" Type="N">
+<Rung Number="34" Type="N">
 <Comment>
 <![CDATA[Clear Formed Case: zona vuota + reset operatore]]>
 </Comment>
@@ -65612,12 +65652,12 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xRqCleanLabelingZone)XIO(xResetLabelingZoneInhibition)XIC(I_xAlarmReset)XIO(xClearFormedSending)[OTL(xClearFormedSending) ,OTE(TOFF_ClearFormedCase.I_xSensor) ];]]>
 </Text>
 </Rung>
-<Rung Number="34" Type="N">
+<Rung Number="35" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_ClearFormedCase,0,I_DurationClearFormedCase);]]>
 </Text>
 </Rung>
-<Rung Number="35" Type="N">
+<Rung Number="36" Type="N">
 <Comment>
 <![CDATA[Physical Output - CLEAR FORMED CASE]]>
 </Comment>
@@ -65625,12 +65665,12 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_ClearFormedCase.Q_xSensor)OTE(PQ_HW_xClearFormedCase);]]>
 </Text>
 </Rung>
-<Rung Number="36" Type="N">
+<Rung Number="37" Type="N">
 <Text>
 <![CDATA[XIC(xClearFormedSending)XIO(TOFF_ClearFormedCase.Q_xSensor)XIO(TOFF_ClearFormedCase.I_xSensor)[OTU(xClearFormedSending) ,OTU(iq_xRqCleanLabelingZone) ,OTL(iq_xResetCameraRq) ];]]>
 </Text>
 </Rung>
-<Rung Number="37" Type="N">
+<Rung Number="38" Type="N">
 <Comment>
 <![CDATA[*** STATI E RISULTATI ***]]>
 </Comment>
@@ -65638,7 +65678,7 @@ Comment	: Starting Software
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="38" Type="N">
+<Rung Number="39" Type="N">
 <Comment>
 <![CDATA[Camera abilitata]]>
 </Comment>
@@ -65646,7 +65686,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)OTE(Q_xCameraEnabled);]]>
 </Text>
 </Rung>
-<Rung Number="39" Type="N">
+<Rung Number="40" Type="N">
 <Comment>
 <![CDATA[Elaborazione risultato Cassa buona/scarto da Camera in corso]]>
 </Comment>
@@ -65654,7 +65694,7 @@ Comment	: Starting Software
 <![CDATA[[NE(i_StepInspection,0) ,XIC(xRqTriggerMem) ]OTE(Q_xCamElaborationInProgress);]]>
 </Text>
 </Rung>
-<Rung Number="40" Type="N">
+<Rung Number="41" Type="N">
 <Comment>
 <![CDATA[Cassa buona da Camera]]>
 </Comment>
@@ -65662,7 +65702,7 @@ Comment	: Starting Software
 <![CDATA[XIC(xInspection_GOOD)[OTE(Q_xCam_CaseFinal_Ok) ,OTU(xInspection_GOOD) ];]]>
 </Text>
 </Rung>
-<Rung Number="41" Type="N">
+<Rung Number="42" Type="N">
 <Comment>
 <![CDATA[Cassa NON buona da Camera (scarto)]]>
 </Comment>
@@ -65670,7 +65710,7 @@ Comment	: Starting Software
 <![CDATA[XIC(xInspection_BAD)[OTE(Q_xCam_CaseFinal_NotOk) ,OTU(xInspection_BAD) ];]]>
 </Text>
 </Rung>
-<Rung Number="42" Type="N">
+<Rung Number="43" Type="N">
 <Comment>
 <![CDATA[Rq Reset Camera]]>
 </Comment>
@@ -65903,6 +65943,11 @@ Comment	: Starting Software
 <![CDATA[0]]>
 </DefaultData>
 </LocalTag>
+<LocalTag Name="xPassFailSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
 <LocalTag Name="xAlmTimingFault" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[0]]>
@@ -66033,21 +66078,29 @@ Comment	: Starting Software
 </Rung>
 <Rung Number="11" Type="N">
 <Comment>
-<![CDATA[STEP 1: "Pass/Fail Result" letto sul fronte di salita di "Data Valid" (par. 6.2.2.1)]]>
+<![CDATA[STEP 1: fronte di salita di "Data Valid" (par. 6.2.2.1-2)]]>
 </Comment>
 <Text>
-<![CDATA[EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)ONS(Impulsi[3])[XIC(PI_HW_xCamPassFailResult) OTL(iq_xInspectionGood) ,XIO(PI_HW_xCamPassFailResult) OTL(iq_xInspectionBad) ,MOVE(2,i_StepInspection) ];]]>
+<![CDATA[EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,MOVE(2,i_StepInspection) ];]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">
 <Comment>
-<![CDATA[STEP 2: attesa segnali bassi]]>
+<![CDATA[STEP 2: Pass/Fail raccolto per tutta la durata di "Data Valid"]]>
 </Comment>
 <Text>
-<![CDATA[EQ(i_StepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamDataValid)MOVE(0,i_StepInspection);]]>
+<![CDATA[EQ(i_StepInspection,2)XIC(PI_HW_xCamPassFailResult)OTL(xPassFailSeen);]]>
 </Text>
 </Rung>
 <Rung Number="13" Type="N">
+<Comment>
+<![CDATA[Esito alla fine di "Data Valid"]]>
+</Comment>
+<Text>
+<![CDATA[EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) OTL(iq_xInspectionGood) ,XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
 <Comment>
 <![CDATA[Data Valid mancante: warning e scarto, nessun arresto (par. 8.5)]]>
 </Comment>
@@ -66055,17 +66108,17 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="15" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Text>
 <![CDATA[XIC(TON_TimeoutDataValid.Q_xSensor)ONS(Impulsi[4])[OTL(xAlmTimingFault) ,OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.14)]]>
 </Comment>
@@ -66073,22 +66126,22 @@ Comment	: Starting Software
 <![CDATA[XIC(PI_HW_xCamDataValid)OTE(TON_StuckHighDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCamPassFailResult)OTE(TON_StuckHighPassFail.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighPassFail,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="21" Type="N">
 <Comment>
 <![CDATA[La cassa in ispezione va allo scarto e la macchina si ferma]]>
 </Comment>
@@ -66096,12 +66149,12 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)[XIC(TON_StuckHighDataValid.Q_xSensor) OTL(xAlmDataValidStuckHigh) ,XIC(TON_StuckHighPassFail.Q_xSensor) OTL(xAlmPassFailStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="22" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmDataValidStuckHigh) ,XIC(xAlmPassFailStuckHigh) ][OTL(iq_xPhaseStopRequest) ,NE(i_StepInspection,0) [OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="23" Type="N">
 <Comment>
 <![CDATA[Reset allarmi]]>
 </Comment>
@@ -66109,7 +66162,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xAlarmReset)[OTU(xAlmTimingFault) ,XIO(TON_StuckHighDataValid.Q_xSensor) OTU(xAlmDataValidStuckHigh) ,XIO(TON_StuckHighPassFail.Q_xSensor) OTU(xAlmPassFailStuckHigh) ,XIO(PI_HW_xCamDataValid) OTU(xAlmDataValidUnexpected) ];]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Comment>
 <![CDATA[Uscite allarmi e warning]]>
 </Comment>
@@ -66117,7 +66170,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(xAlmTimingFault) OTE(Q_WRNG_CamTimingFault) ,XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_CamPassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_CamDataValidStuckHigh) ,XIC(xAlmDataValidUnexpected) OTE(Q_ALRM_CamDataValidUnexpected) ];]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Comment>
 <![CDATA[Camera abilitata]]>
 </Comment>
@@ -66125,7 +66178,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)OTE(Q_xCameraEnabled);]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Comment>
 <![CDATA[Ispezione in corso]]>
 </Comment>
@@ -66133,7 +66186,7 @@ Comment	: Starting Software
 <![CDATA[[NE(i_StepInspection,0) ,XIC(xRqTriggerMem) ]OTE(Q_xCamElaborationInProgress);]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="27" Type="N">
 <Comment>
 <![CDATA[Rq Reset Camera]]>
 </Comment>
@@ -93368,9 +93421,57 @@ Comment: Start from 8379 ]]>
 </Parameter>
 </Parameters>
 <LocalTags>
+<LocalTag Name="iPalletCompletePending" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Pallet Complete requested and not yet sent]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="iCasePickedPending" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Events waiting to be pulsed to SES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="iReleaseOnPalletPending" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Events waiting to be pulsed to SES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="iReleaseNotOnPalletPending" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Events waiting to be pulsed to SES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="iCaseDroppedPending" DataType="DINT" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Events waiting to be pulsed to SES]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xSendNotOnPallet" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<Description>
+<![CDATA[Case Released without Case On Pallet being sent]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
 <LocalTag Name="iStepCommissioning" DataType="DINT" Radix="Decimal" ExternalAccess="None">
 <Description>
-<![CDATA[Sequence step commissioning: 0 idle, 1 wait Data Valid, 2 wait signals low]]>
+<![CDATA[Sequence step commissioning: 0 idle, 1 wait Data Valid, 2 Data Valid high (result collection)]]>
 </Description>
 <DefaultData Format="L5K">
 <![CDATA[0]]>
@@ -93381,12 +93482,17 @@ Comment: Start from 8379 ]]>
 <![CDATA[[2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0,2#0]]]>
 </DefaultData>
 </LocalTag>
-<LocalTag Name="xCaseOnPalletMem" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<LocalTag Name="xCommPassFailSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[0]]>
 </DefaultData>
 </LocalTag>
-<LocalTag Name="xPalletCompleteMem" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<LocalTag Name="xCommMESFailureSeen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xCaseOnPalletMem" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[0]]>
 </DefaultData>
@@ -93444,6 +93550,26 @@ Comment: Start from 8379 ]]>
 <LocalTag Name="xAlmCommDataValidUnexpected" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TON_GapPalletComplete" DataType="InputFilter" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TON_GapCasePicked" DataType="InputFilter" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TON_GapCaseReleased" DataType="InputFilter" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="TON_GapCaseDropped" DataType="InputFilter" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
 </DefaultData>
 </LocalTag>
 <LocalTag Name="TOFF_CasePicked" DataType="InputFilter" ExternalAccess="None">
@@ -93523,7 +93649,7 @@ Comment: Start from 8379 ]]>
 </Rung>
 <Rung Number="2" Type="N">
 <Text>
-<![CDATA[XIO(I_xBuildSignalsEnable)[OTU(xCaseOnPalletMem) ,OTU(xPalletCompleteMem) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];]]>
+<![CDATA[XIO(I_xBuildSignalsEnable)[OTU(xCaseOnPalletMem) ,OTU(xSendNotOnPallet) ,MOVE(0,iPalletCompletePending) ,MOVE(0,iCasePickedPending) ,MOVE(0,iReleaseOnPalletPending) ,MOVE(0,iReleaseNotOnPalletPending) ,MOVE(0,iCaseDroppedPending) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];]]>
 </Text>
 </Rung>
 <Rung Number="3" Type="N">
@@ -93536,18 +93662,36 @@ Comment: Start from 8379 ]]>
 </Rung>
 <Rung Number="4" Type="N">
 <Comment>
-<![CDATA[Case Picked (par. 6.2.1.1)]]>
+<![CDATA[Case Picked (par. 6.2.1.1). Eventi in coda: impulsi sempre separati anche se due eventi arrivano ravvicinati]]>
 </Comment>
 <Text>
-<![CDATA[XIC(I_xCasePicked)ONS(Impulsi[0])XIC(I_xBuildSignalsEnable)OTE(TOFF_CasePicked.I_xSensor);]]>
+<![CDATA[XIC(I_xCasePicked)ONS(Impulsi[0])XIC(I_xBuildSignalsEnable)ADD(iCasePickedPending,1,iCasePickedPending);]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
+<Comment>
+<![CDATA[Pausa minima fra due impulsi]]>
+</Comment>
+<Text>
+<![CDATA[XIO(TOFF_CasePicked.Q_xSensor)OTE(TON_GapCasePicked.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[InputFilter(TON_GapCasePicked,50,0);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Text>
+<![CDATA[GT(iCasePickedPending,0)XIC(TON_GapCasePicked.Q_xSensor)[OTE(TOFF_CasePicked.I_xSensor) ,SUB(iCasePickedPending,1,iCasePickedPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_CasePicked,0,I_DurationPulse);]]>
 </Text>
 </Rung>
-<Rung Number="6" Type="N">
+<Rung Number="9" Type="N">
 <Comment>
 <![CDATA[Physical Output - CASE PICKED]]>
 </Comment>
@@ -93555,38 +93699,66 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_CasePicked.Q_xSensor)OTE(PQ_HW_xCasePicked);]]>
 </Text>
 </Rung>
-<Rung Number="7" Type="N">
-<Comment>
-<![CDATA[Case On Pallet alto 20 ms prima di Case Released e fino alla sua fine (par. 6.2.1.2-3)]]>
-</Comment>
-<Text>
-<![CDATA[XIC(I_xCaseDepositedOnPallet)ONS(Impulsi[1])XIC(I_xBuildSignalsEnable)OTL(xCaseOnPalletMem);]]>
-</Text>
-</Rung>
-<Rung Number="8" Type="N">
-<Text>
-<![CDATA[XIC(xCaseOnPalletMem)OTE(TON_DelayCaseReleased.I_xSensor);]]>
-</Text>
-</Rung>
-<Rung Number="9" Type="N">
-<Text>
-<![CDATA[InputFilter(TON_DelayCaseReleased,I_DelayCaseReleased,0);]]>
-</Text>
-</Rung>
 <Rung Number="10" Type="N">
 <Comment>
-<![CDATA[Case Released: con Case On Pallet = cassa sul pallet, senza = cassa scartata]]>
+<![CDATA[Case Released con Case On Pallet (cassa sul pallet) o senza (cassa scartata) - par. 6.2.1.2-3]]>
 </Comment>
 <Text>
-<![CDATA[[XIC(TON_DelayCaseReleased.Q_xSensor) ONS(Impulsi[2]) ,XIC(I_xCaseReleasedNotOnPallet) ONS(Impulsi[3]) XIC(I_xBuildSignalsEnable) XIO(xCaseOnPalletMem) ]OTE(TOFF_CaseReleased.I_xSensor);]]>
+<![CDATA[XIC(I_xCaseDepositedOnPallet)ONS(Impulsi[1])XIC(I_xBuildSignalsEnable)ADD(iReleaseOnPalletPending,1,iReleaseOnPalletPending);]]>
 </Text>
 </Rung>
 <Rung Number="11" Type="N">
 <Text>
-<![CDATA[InputFilter(TOFF_CaseReleased,0,I_DurationPulse);]]>
+<![CDATA[XIC(I_xCaseReleasedNotOnPallet)ONS(Impulsi[3])XIC(I_xBuildSignalsEnable)ADD(iReleaseNotOnPalletPending,1,iReleaseNotOnPalletPending);]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">
+<Comment>
+<![CDATA[Pausa minima fra due Case Released]]>
+</Comment>
+<Text>
+<![CDATA[XIO(TOFF_CaseReleased.Q_xSensor)XIO(xCaseOnPalletMem)XIO(xSendNotOnPallet)OTE(TON_GapCaseReleased.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Text>
+<![CDATA[InputFilter(TON_GapCaseReleased,50,0);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Comment>
+<![CDATA[Case On Pallet alto 20 ms prima di Case Released e fino alla sua fine]]>
+</Comment>
+<Text>
+<![CDATA[XIC(TON_GapCaseReleased.Q_xSensor)GT(iReleaseOnPalletPending,0)[OTL(xCaseOnPalletMem) ,SUB(iReleaseOnPalletPending,1,iReleaseOnPalletPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(TON_GapCaseReleased.Q_xSensor)XIO(xCaseOnPalletMem)EQ(iReleaseOnPalletPending,0)GT(iReleaseNotOnPalletPending,0)[OTL(xSendNotOnPallet) ,SUB(iReleaseNotOnPalletPending,1,iReleaseNotOnPalletPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Text>
+<![CDATA[XIC(xCaseOnPalletMem)OTE(TON_DelayCaseReleased.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Text>
+<![CDATA[InputFilter(TON_DelayCaseReleased,I_DelayCaseReleased,0);]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[[XIC(TON_DelayCaseReleased.Q_xSensor) ONS(Impulsi[2]) ,XIC(xSendNotOnPallet) ONS(Impulsi[21]) ]OTE(TOFF_CaseReleased.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Text>
+<![CDATA[InputFilter(TOFF_CaseReleased,0,I_DurationPulse);]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
 <Comment>
 <![CDATA[Physical Output - CASE RELEASED]]>
 </Comment>
@@ -93594,15 +93766,15 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_CaseReleased.Q_xSensor)[OTE(PQ_HW_xCaseReleased) ,OSF(Impulsi[4],Impulsi[5]) ];]]>
 </Text>
 </Rung>
-<Rung Number="13" Type="N">
+<Rung Number="21" Type="N">
 <Comment>
 <![CDATA[Case On Pallet tolto alla fine di Case Released]]>
 </Comment>
 <Text>
-<![CDATA[XIC(Impulsi[5])OTU(xCaseOnPalletMem);]]>
+<![CDATA[XIC(Impulsi[5])[OTU(xCaseOnPalletMem) ,OTU(xSendNotOnPallet) ];]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="22" Type="N">
 <Comment>
 <![CDATA[Physical Output - CASE ON PALLET]]>
 </Comment>
@@ -93610,20 +93782,35 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(xCaseOnPalletMem)OTE(PQ_HW_xCaseOnPallet);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="23" Type="N">
 <Comment>
 <![CDATA[Case Dropped: cycle stop, l'operatore rimuove la cassa (par. 8.6)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(I_xCaseDropped)ONS(Impulsi[5])XIC(I_xBuildSignalsEnable)[OTE(TOFF_CaseDropped.I_xSensor) ,OTL(xAlmCaseDropped) ,OTL(iq_xPhaseStopRequest) ];]]>
+<![CDATA[XIC(I_xCaseDropped)ONS(Impulsi[20])XIC(I_xBuildSignalsEnable)[ADD(iCaseDroppedPending,1,iCaseDroppedPending) ,OTL(xAlmCaseDropped) ,OTL(iq_xPhaseStopRequest) ];]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="24" Type="N">
+<Text>
+<![CDATA[XIO(TOFF_CaseDropped.Q_xSensor)OTE(TON_GapCaseDropped.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Text>
+<![CDATA[InputFilter(TON_GapCaseDropped,50,0);]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Text>
+<![CDATA[GT(iCaseDroppedPending,0)XIC(TON_GapCaseDropped.Q_xSensor)[OTE(TOFF_CaseDropped.I_xSensor) ,SUB(iCaseDroppedPending,1,iCaseDroppedPending) ];]]>
+</Text>
+</Rung>
+<Rung Number="27" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_CaseDropped,0,I_DurationPulse);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="28" Type="N">
 <Comment>
 <![CDATA[Physical Output - CASE DROPPED]]>
 </Comment>
@@ -93631,7 +93818,7 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_CaseDropped.Q_xSensor)OTE(PQ_HW_xCaseDropped);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="29" Type="N">
 <Comment>
 <![CDATA[Partial Pallet Complete solo da pulsante HMI, poi Pallet Complete (par. 6.2.1.6, 8.10)]]>
 </Comment>
@@ -93639,22 +93826,38 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(I_xRqPartialPallet)ONS(Impulsi[6])XIC(I_xBuildSignalsEnable)OTL(xPartialPalletMem);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="30" Type="N">
+<Comment>
+<![CDATA[Pallet Complete in coda (contatore: due richieste ravvicinate non si perdono)]]>
+</Comment>
 <Text>
-<![CDATA[XIC(I_xRqPalletComplete)ONS(Impulsi[7])XIC(I_xBuildSignalsEnable)OTL(xPalletCompleteMem);]]>
+<![CDATA[XIC(I_xRqPalletComplete)ONS(Impulsi[7])XIC(I_xBuildSignalsEnable)ADD(iPalletCompletePending,1,iPalletCompletePending);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="31" Type="N">
+<Comment>
+<![CDATA[Pausa minima fra Partial Pallet Complete e Pallet Complete]]>
+</Comment>
 <Text>
-<![CDATA[XIC(xPartialPalletMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PalletComplete.Q_xSensor)[OTE(TOFF_PartialPalletComplete.I_xSensor) ,OTU(xPartialPalletMem) ,OTL(xPalletCompleteAfterPartial) ];]]>
+<![CDATA[XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PalletComplete.Q_xSensor)OTE(TON_GapPalletComplete.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="32" Type="N">
+<Text>
+<![CDATA[InputFilter(TON_GapPalletComplete,50,0);]]>
+</Text>
+</Rung>
+<Rung Number="33" Type="N">
+<Text>
+<![CDATA[XIC(xPartialPalletMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIC(TON_GapPalletComplete.Q_xSensor)[OTE(TOFF_PartialPalletComplete.I_xSensor) ,OTU(xPartialPalletMem) ,OTL(xPalletCompleteAfterPartial) ];]]>
+</Text>
+</Rung>
+<Rung Number="34" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_PartialPalletComplete,0,I_DurationPulse);]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="35" Type="N">
 <Comment>
 <![CDATA[Physical Output - PARTIAL PALLET COMPLETE]]>
 </Comment>
@@ -93662,25 +93865,25 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_PartialPalletComplete.Q_xSensor)OTE(PQ_HW_xPartialPalletComplete);]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="36" Type="N">
 <Text>
-<![CDATA[XIC(xPalletCompleteAfterPartial)XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PartialPalletComplete.I_xSensor)[OTL(xPalletCompleteMem) ,OTU(xPalletCompleteAfterPartial) ];]]>
+<![CDATA[XIC(xPalletCompleteAfterPartial)XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PartialPalletComplete.I_xSensor)[ADD(iPalletCompletePending,1,iPalletCompletePending) ,OTU(xPalletCompleteAfterPartial) ];]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="37" Type="N">
 <Comment>
 <![CDATA[Pallet Complete solo dopo il Data Valid del pallet precedente (par. 6.2.1.5)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xPalletCompleteMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(xPalletCompleteAfterPartial)XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PalletComplete.Q_xSensor)[OTE(TOFF_PalletComplete.I_xSensor) ,OTU(xPalletCompleteMem) ,OTL(Q_xPalletCompleteSent) ];]]>
+<![CDATA[GT(iPalletCompletePending,0)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(xPalletCompleteAfterPartial)XIC(TON_GapPalletComplete.Q_xSensor)[OTE(TOFF_PalletComplete.I_xSensor) ,SUB(iPalletCompletePending,1,iPalletCompletePending) ,OTL(Q_xPalletCompleteSent) ];]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="38" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_PalletComplete,0,I_DurationPulse);]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="39" Type="N">
 <Comment>
 <![CDATA[Physical Output - PALLET COMPLETE]]>
 </Comment>
@@ -93688,12 +93891,12 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_PalletComplete.Q_xSensor)OTE(PQ_HW_xPalletComplete);]]>
 </Text>
 </Rung>
-<Rung Number="27" Type="N">
+<Rung Number="40" Type="N">
 <Text>
-<![CDATA[[XIC(xPalletCompleteMem) ,XIC(xPartialPalletMem) ,XIC(xPalletCompleteAfterPartial) ]OTE(Q_xPalletCompletePending);]]>
+<![CDATA[[GT(iPalletCompletePending,0) ,XIC(xPartialPalletMem) ,XIC(xPalletCompleteAfterPartial) ]OTE(Q_xPalletCompletePending);]]>
 </Text>
 </Rung>
-<Rung Number="28" Type="N">
+<Rung Number="41" Type="N">
 <Comment>
 <![CDATA[*** COMMISSIONING PALLET (Pallet Mode 3): tabella 6.2.2.9 ***]]>
 </Comment>
@@ -93701,12 +93904,12 @@ Comment: Start from 8379 ]]>
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="29" Type="N">
+<Rung Number="42" Type="N">
 <Text>
 <![CDATA[[XIC(I_xFirstScan) ,XIO(I_xCommissioningEnable) ]MOVE(0,iStepCommissioning);]]>
 </Text>
 </Rung>
-<Rung Number="30" Type="N">
+<Rung Number="43" Type="N">
 <Comment>
 <![CDATA["Data Valid (Commissioned Pallet)" inatteso]]>
 </Comment>
@@ -93714,7 +93917,7 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(I_xCommissioningEnable)XIC(PI_HW_xCommDataValid)ONS(Impulsi[9])NE(iStepCommissioning,1)XIO(I_xFirstScan)[OTL(xAlmCommDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ];]]>
 </Text>
 </Rung>
-<Rung Number="31" Type="N">
+<Rung Number="44" Type="N">
 <Comment>
 <![CDATA[Pallet Complete inviato: attesa esito commissioning]]>
 </Comment>
@@ -93722,20 +93925,31 @@ Comment: Start from 8379 ]]>
 <![CDATA[EQ(iStepCommissioning,0)XIC(I_xCommissioningEnable)XIC(Q_xPalletCompleteSent)MOVE(1,iStepCommissioning);]]>
 </Text>
 </Rung>
-<Rung Number="32" Type="N">
+<Rung Number="45" Type="N">
+<Comment>
+<![CDATA[Fronte di salita di "Data Valid (Commissioned Pallet)"]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStepCommissioning,1)XIC(PI_HW_xCommDataValid)[OTU(xCommPassFailSeen) ,OTU(xCommMESFailureSeen) ,MOVE(2,iStepCommissioning) ];]]>
+</Text>
+</Rung>
+<Rung Number="46" Type="N">
+<Comment>
+<![CDATA[Pass/Fail e MES Failure raccolti per tutta la durata di "Data Valid"]]>
+</Comment>
+<Text>
+<![CDATA[EQ(iStepCommissioning,2)[XIC(PI_HW_xCommPassFailResult) OTL(xCommPassFailSeen) ,XIC(PI_HW_xCommMESFailure) OTL(xCommMESFailureSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="47" Type="N">
 <Comment>
 <![CDATA[PF alto/MES basso = pallet accettato; PF basso/MES alto = scarto + warning MES + Clear Pallet (par. 8.15); PF basso/MES basso = scarto + warning aggregazione; PF alto/MES alto = scarto]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStepCommissioning,1)XIC(PI_HW_xCommDataValid)ONS(Impulsi[10])[XIC(PI_HW_xCommPassFailResult) XIO(PI_HW_xCommMESFailure) OTL(Q_xPalletAccepted) ,XIC(PI_HW_xCommPassFailResult) XIC(PI_HW_xCommMESFailure) OTL(Q_xPalletRejected) ,XIO(PI_HW_xCommPassFailResult) XIC(PI_HW_xCommMESFailure) [OTL(Q_xPalletRejected) ,OTL(xAlmMESFailure) ,OTL(iq_xRqClearPallet) ] ,XIO(PI_HW_xCommPassFailResult) XIO(PI_HW_xCommMESFailure) [OTL(Q_xPalletRejected) ,OTL(xAlmAggregationFailure) ] ,MOVE(2,iStepCommissioning) ];]]>
+<![CDATA[EQ(iStepCommissioning,2)XIO(PI_HW_xCommDataValid)[XIC(xCommPassFailSeen) XIO(xCommMESFailureSeen) OTL(Q_xPalletAccepted) ,XIC(xCommPassFailSeen) XIC(xCommMESFailureSeen) OTL(Q_xPalletRejected) ,XIO(xCommPassFailSeen) XIC(xCommMESFailureSeen) [OTL(Q_xPalletRejected) ,OTL(xAlmMESFailure) ,OTL(iq_xRqClearPallet) ] ,XIO(xCommPassFailSeen) XIO(xCommMESFailureSeen) [OTL(Q_xPalletRejected) ,OTL(xAlmAggregationFailure) ] ,MOVE(0,iStepCommissioning) ];]]>
 </Text>
 </Rung>
-<Rung Number="33" Type="N">
-<Text>
-<![CDATA[EQ(iStepCommissioning,2)XIO(PI_HW_xCommDataValid)MOVE(0,iStepCommissioning);]]>
-</Text>
-</Rung>
-<Rung Number="34" Type="N">
+<Rung Number="48" Type="N">
 <Comment>
 <![CDATA[Pallet Commissioning Timing Fault: scarto pallet e arresto (par. 8.12)]]>
 </Comment>
@@ -93743,22 +93957,25 @@ Comment: Start from 8379 ]]>
 <![CDATA[EQ(iStepCommissioning,1)XIO(PI_HW_xCommDataValid)OTE(TON_TimeoutCommissioning.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="35" Type="N">
+<Rung Number="49" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutCommissioning,I_DelayTimeoutCommissioning,0);]]>
 </Text>
 </Rung>
-<Rung Number="36" Type="N">
+<Rung Number="50" Type="N">
 <Text>
 <![CDATA[XIC(TON_TimeoutCommissioning.Q_xSensor)ONS(Impulsi[11])[OTL(xAlmCommTimingFault) ,OTL(Q_xPalletRejected) ,OTL(iq_xPhaseStopRequest) ,MOVE(0,iStepCommissioning) ];]]>
 </Text>
 </Rung>
-<Rung Number="37" Type="N">
+<Rung Number="51" Type="N">
+<Comment>
+<![CDATA[In attesa dell'esito (anche mentre Data Valid e' alto): blocca il Pallet Complete successivo]]>
+</Comment>
 <Text>
-<![CDATA[EQ(iStepCommissioning,1)OTE(Q_xCommWaitingResult);]]>
+<![CDATA[NE(iStepCommissioning,0)OTE(Q_xCommWaitingResult);]]>
 </Text>
 </Rung>
-<Rung Number="38" Type="N">
+<Rung Number="52" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.14)]]>
 </Comment>
@@ -93766,42 +93983,42 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(PI_HW_xCommPassFailResult)OTE(TON_StuckHighCommPassFail.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="39" Type="N">
+<Rung Number="53" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighCommPassFail,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="40" Type="N">
+<Rung Number="54" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCommDataValid)OTE(TON_StuckHighCommDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="41" Type="N">
+<Rung Number="55" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighCommDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="42" Type="N">
+<Rung Number="56" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCommMESFailure)OTE(TON_StuckHighCommMESFailure.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="43" Type="N">
+<Rung Number="57" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighCommMESFailure,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="44" Type="N">
+<Rung Number="58" Type="N">
 <Text>
 <![CDATA[XIC(I_xCommissioningEnable)[XIC(TON_StuckHighCommPassFail.Q_xSensor) OTL(xAlmCommPassFailStuckHigh) ,XIC(TON_StuckHighCommDataValid.Q_xSensor) OTL(xAlmCommDataValidStuckHigh) ,XIC(TON_StuckHighCommMESFailure.Q_xSensor) OTL(xAlmCommMESFailureStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="45" Type="N">
+<Rung Number="59" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmCommPassFailStuckHigh) ,XIC(xAlmCommDataValidStuckHigh) ,XIC(xAlmCommMESFailureStuckHigh) ]OTL(iq_xPhaseStopRequest);]]>
 </Text>
 </Rung>
-<Rung Number="46" Type="N">
+<Rung Number="60" Type="N">
 <Comment>
 <![CDATA[*** CLEAR PALLET (par. 6.2.1.7, 8.15) ***]]>
 </Comment>
@@ -93809,7 +94026,7 @@ Comment: Start from 8379 ]]>
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="47" Type="N">
+<Rung Number="61" Type="N">
 <Comment>
 <![CDATA[Il segnale parte quando pallet e casse sono stati rimossi e l'operatore resetta l'allarme]]>
 </Comment>
@@ -93817,17 +94034,17 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(iq_xRqClearPallet)[OTE(Q_ALRM_ClearPallet) ,OTL(iq_xMcMovementsInhibit) ];]]>
 </Text>
 </Rung>
-<Rung Number="48" Type="N">
+<Rung Number="62" Type="N">
 <Text>
 <![CDATA[XIC(iq_xRqClearPallet)XIO(I_xCleanPalletZoneNotCompleted)XIC(I_xAlarmReset)XIO(xClearPalletSending)[OTL(xClearPalletSending) ,OTE(TOFF_ClearPallet.I_xSensor) ];]]>
 </Text>
 </Rung>
-<Rung Number="49" Type="N">
+<Rung Number="63" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_ClearPallet,0,I_DurationPulse);]]>
 </Text>
 </Rung>
-<Rung Number="50" Type="N">
+<Rung Number="64" Type="N">
 <Comment>
 <![CDATA[Physical Output - CLEAR PALLET]]>
 </Comment>
@@ -93835,17 +94052,17 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(TOFF_ClearPallet.Q_xSensor)OTE(PQ_HW_xClearPallet);]]>
 </Text>
 </Rung>
-<Rung Number="51" Type="N">
+<Rung Number="65" Type="N">
 <Text>
-<![CDATA[XIC(xClearPalletSending)XIO(TOFF_ClearPallet.Q_xSensor)XIO(TOFF_ClearPallet.I_xSensor)[OTU(xClearPalletSending) ,OTU(iq_xRqClearPallet) ,OTU(xPalletCompleteMem) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];]]>
+<![CDATA[XIC(xClearPalletSending)XIO(TOFF_ClearPallet.Q_xSensor)XIO(TOFF_ClearPallet.I_xSensor)[OTU(xClearPalletSending) ,OTU(iq_xRqClearPallet) ,MOVE(0,iPalletCompletePending) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];]]>
 </Text>
 </Rung>
-<Rung Number="52" Type="N">
+<Rung Number="66" Type="N">
 <Text>
 <![CDATA[XIO(I_xBuildSignalsEnable)XIO(I_xCommissioningEnable)OTU(iq_xRqClearPallet);]]>
 </Text>
 </Rung>
-<Rung Number="53" Type="N">
+<Rung Number="67" Type="N">
 <Comment>
 <![CDATA[Reset allarmi]]>
 </Comment>
@@ -93853,7 +94070,7 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(I_xAlarmReset)[OTU(xAlmCaseDropped) ,OTU(xAlmCommTimingFault) ,OTU(xAlmMESFailure) ,OTU(xAlmAggregationFailure) ,XIO(TON_StuckHighCommPassFail.Q_xSensor) OTU(xAlmCommPassFailStuckHigh) ,XIO(TON_StuckHighCommDataValid.Q_xSensor) OTU(xAlmCommDataValidStuckHigh) ,XIO(TON_StuckHighCommMESFailure.Q_xSensor) OTU(xAlmCommMESFailureStuckHigh) ,XIO(PI_HW_xCommDataValid) OTU(xAlmCommDataValidUnexpected) ];]]>
 </Text>
 </Rung>
-<Rung Number="54" Type="N">
+<Rung Number="68" Type="N">
 <Comment>
 <![CDATA[Uscite allarmi e warning]]>
 </Comment>
@@ -94167,6 +94384,21 @@ Comment: Start from 8379 ]]>
 <![CDATA[0]]>
 </DefaultData>
 </LocalTag>
+<LocalTag Name="xLastGreen" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xLastOrange" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
+<LocalTag Name="xLastRed" DataType="BOOL" Radix="Decimal" ExternalAccess="None">
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</LocalTag>
 <LocalTag Name="TOFF_LightGreen" DataType="InputFilter" ExternalAccess="None">
 <DefaultData Format="L5K">
 <![CDATA[[1,0,0,[0,0,0],[0,0,0]]]]>
@@ -94241,19 +94473,30 @@ Comment: Start from 8379 ]]>
 </Text>
 </Rung>
 <Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Pass/Fail e SDF memorizzati sul fronte di salita (la coda dell'impulso dopo il Data Valid non conta)]]>
+</Comment>
 <Text>
-<![CDATA[XIC(I_xEnable)[XIC(PI_HW_xLabelPassFailResult) OTL(xPassFailSeen) ,XIC(PI_HW_xLabelSerializationDataFailure) OTL(xSerializationSeen) ];]]>
+<![CDATA[XIC(I_xEnable)[XIC(PI_HW_xLabelPassFailResult) ONS(Impulsi[5]) OTL(xPassFailSeen) ,XIC(PI_HW_xLabelSerializationDataFailure) ONS(Impulsi[6]) OTL(xSerializationSeen) ];]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
 <Comment>
-<![CDATA[Tabella 6.2.2.6: PF alto + SDF alto = verde; PF alto + SDF basso = rosso; PF basso = arancio]]>
+<![CDATA[Esito alla fine di "Data Valid" (Pass/Fail e SDF raccolti finche' Data Valid e' alto)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(I_xEnable)XIC(PI_HW_xLabelDataValid)ONS(Impulsi[0])[XIC(xPassFailSeen) XIC(xSerializationSeen) [OTL(Q_xLabelGood) ,OTL(xGreenRq) ] ,XIC(xPassFailSeen) XIO(xSerializationSeen) [OTL(Q_xLabelSerializationFailure) ,OTL(xRedRq) ] ,XIO(xPassFailSeen) [OTL(Q_xLabelBad) ,OTL(xOrangeRq) ] ,OTU(Q_xLabelPending) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];]]>
+<![CDATA[XIC(PI_HW_xLabelDataValid)OSF(Impulsi[0],Impulsi[1]);]]>
 </Text>
 </Rung>
 <Rung Number="6" Type="N">
+<Comment>
+<![CDATA[Tabella 6.2.2.6: PF alto + SDF alto = verde; PF alto + SDF basso = rosso; PF basso = arancio]]>
+</Comment>
+<Text>
+<![CDATA[XIC(I_xEnable)XIC(Impulsi[1])[XIC(xPassFailSeen) XIC(xSerializationSeen) [OTL(Q_xLabelGood) ,OTL(xGreenRq) ,OTL(xLastGreen) ,OTU(xLastOrange) ,OTU(xLastRed) ] ,XIC(xPassFailSeen) XIO(xSerializationSeen) [OTL(Q_xLabelSerializationFailure) ,OTL(xRedRq) ,OTU(xLastGreen) ,OTU(xLastOrange) ,OTL(xLastRed) ] ,XIO(xPassFailSeen) [OTL(Q_xLabelBad) ,OTL(xOrangeRq) ,OTU(xLastGreen) ,OTL(xLastOrange) ,OTU(xLastRed) ] ,OTU(Q_xLabelPending) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
 <Comment>
 <![CDATA[Luci esito per I_DurationLight]]>
 </Comment>
@@ -94261,45 +94504,45 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(xGreenRq)OTE(TOFF_LightGreen.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="7" Type="N">
+<Rung Number="8" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_LightGreen,0,I_DurationLight);]]>
 </Text>
 </Rung>
-<Rung Number="8" Type="N">
+<Rung Number="9" Type="N">
 <Text>
 <![CDATA[XIC(xOrangeRq)OTE(TOFF_LightOrange.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="9" Type="N">
+<Rung Number="10" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_LightOrange,0,I_DurationLight);]]>
 </Text>
 </Rung>
-<Rung Number="10" Type="N">
+<Rung Number="11" Type="N">
 <Text>
 <![CDATA[XIC(xRedRq)OTE(TOFF_LightRed.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="11" Type="N">
+<Rung Number="12" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_LightRed,0,I_DurationLight);]]>
 </Text>
 </Rung>
-<Rung Number="12" Type="N">
+<Rung Number="13" Type="N">
 <Comment>
-<![CDATA[Stacklight (par. 8.13.1)]]>
+<![CDATA[Stacklight (par. 8.13.1): resta accesa solo la luce dell'ultimo esito]]>
 </Comment>
 <Text>
-<![CDATA[[XIC(TOFF_LightGreen.Q_xSensor) ,XIC(Q_xLabelPending) XIC(I_xFlashClock) XIO(TOFF_LightOrange.Q_xSensor) XIO(TOFF_LightRed.Q_xSensor) ]OTE(PQ_HW_xLightGreen);]]>
-</Text>
-</Rung>
-<Rung Number="13" Type="N">
-<Text>
-<![CDATA[[XIC(TOFF_LightOrange.Q_xSensor) OTE(PQ_HW_xLightOrange) ,XIC(TOFF_LightRed.Q_xSensor) OTE(PQ_HW_xLightRed) ];]]>
+<![CDATA[[XIC(TOFF_LightGreen.Q_xSensor) XIC(xLastGreen) XIO(Q_xLabelPending) ,XIC(Q_xLabelPending) XIC(I_xFlashClock) ]OTE(PQ_HW_xLightGreen);]]>
 </Text>
 </Rung>
 <Rung Number="14" Type="N">
+<Text>
+<![CDATA[[XIC(TOFF_LightOrange.Q_xSensor) XIC(xLastOrange) XIO(Q_xLabelPending) OTE(PQ_HW_xLightOrange) ,XIC(TOFF_LightRed.Q_xSensor) XIC(xLastRed) XIO(Q_xLabelPending) OTE(PQ_HW_xLightRed) ];]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
 <Comment>
 <![CDATA[Pass/Fail o SDF ricevuti senza Data Valid: Pallet Label Vision System Timing Fault]]>
 </Comment>
@@ -94307,17 +94550,17 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(I_xEnable)[XIC(xPassFailSeen) ,XIC(xSerializationSeen) ]XIO(PI_HW_xLabelDataValid)OTE(TON_TimingFault.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimingFault,I_DelayTimingFault,0);]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Text>
 <![CDATA[XIC(TON_TimingFault.Q_xSensor)[OTL(xAlmTimingFault) ,OTL(iq_xPhaseStopRequest) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Comment>
 <![CDATA[Finestra di scansione scaduta (par. 6.2.2.5)]]>
 </Comment>
@@ -94325,17 +94568,17 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(Q_xLabelPending)OTE(TON_WindowDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_WindowDataValid,I_DelayWindowDataValid,0);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[XIC(TON_WindowDataValid.Q_xSensor)[OTL(xAlmWindowTimeout) ,OTU(Q_xLabelPending) ];]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="21" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.14)]]>
 </Comment>
@@ -94343,42 +94586,42 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(PI_HW_xLabelPassFailResult)OTE(TON_StuckHighPassFail.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="22" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighPassFail,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="23" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xLabelDataValid)OTE(TON_StuckHighDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xLabelSerializationDataFailure)OTE(TON_StuckHighSerialization.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighSerialization,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="27" Type="N">
 <Text>
 <![CDATA[XIC(I_xEnable)[XIC(TON_StuckHighPassFail.Q_xSensor) OTL(xAlmPassFailStuckHigh) ,XIC(TON_StuckHighDataValid.Q_xSensor) OTL(xAlmDataValidStuckHigh) ,XIC(TON_StuckHighSerialization.Q_xSensor) OTL(xAlmSerializationStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="27" Type="N">
+<Rung Number="28" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmPassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) ,XIC(xAlmSerializationStuckHigh) ]OTL(iq_xPhaseStopRequest);]]>
 </Text>
 </Rung>
-<Rung Number="28" Type="N">
+<Rung Number="29" Type="N">
 <Comment>
 <![CDATA[Reset allarmi]]>
 </Comment>
@@ -94386,12 +94629,12 @@ Comment: Start from 8379 ]]>
 <![CDATA[XIC(I_xAlarmReset)[OTU(xAlmWindowTimeout) ,OTU(xAlmTimingFault) ,XIO(TON_StuckHighPassFail.Q_xSensor) OTU(xAlmPassFailStuckHigh) ,XIO(TON_StuckHighDataValid.Q_xSensor) OTU(xAlmDataValidStuckHigh) ,XIO(TON_StuckHighSerialization.Q_xSensor) OTU(xAlmSerializationStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="29" Type="N">
+<Rung Number="30" Type="N">
 <Comment>
 <![CDATA[Messaggi, warning e allarmi]]>
 </Comment>
 <Text>
-<![CDATA[[XIC(Q_xLabelPending) OTE(Q_MSG_WaitingScan) ,XIC(TOFF_LightGreen.Q_xSensor) OTE(Q_MSG_GoodLabel) ,XIC(TOFF_LightOrange.Q_xSensor) OTE(Q_MSG_InspectionFailed) ,XIC(TOFF_LightRed.Q_xSensor) OTE(Q_MSG_SerializationFailure) ,XIC(xAlmWindowTimeout) OTE(Q_WRNG_WindowTimeout) ,XIC(xAlmTimingFault) OTE(Q_ALRM_TimingFault) ,XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_PassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_DataValidStuckHigh) ,XIC(xAlmSerializationStuckHigh) OTE(Q_ALRM_SerializationStuckHigh) ];]]>
+<![CDATA[[XIC(Q_xLabelPending) OTE(Q_MSG_WaitingScan) ,XIC(PQ_HW_xLightGreen) XIO(Q_xLabelPending) OTE(Q_MSG_GoodLabel) ,XIC(PQ_HW_xLightOrange) OTE(Q_MSG_InspectionFailed) ,XIC(PQ_HW_xLightRed) OTE(Q_MSG_SerializationFailure) ,XIC(xAlmWindowTimeout) OTE(Q_WRNG_WindowTimeout) ,XIC(xAlmTimingFault) OTE(Q_ALRM_TimingFault) ,XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_PassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_DataValidStuckHigh) ,XIC(xAlmSerializationStuckHigh) OTE(Q_ALRM_SerializationStuckHigh) ];]]>
 </Text>
 </Rung>
 </RLLContent>
@@ -316937,18 +317180,26 @@ B4500_01]]>
 <RLLContent>
 <Rung Number="0" Type="N">
 <Comment>
+<![CDATA[Protezione parametri HMI: un timeout a 0 farebbe scattare subito l'allarme/scarto]]>
+</Comment>
+<Text>
+<![CDATA[[LT(diPar_CIVS_DataValidTimeout,100) MOVE(3000,diPar_CIVS_DataValidTimeout) ,LT(diPar_CLVS_DataValidTimeout,100) MOVE(3000,diPar_CLVS_DataValidTimeout) ,LT(diPar_SignalStuckHighTime,500) MOVE(3000,diPar_SignalStuckHighTime) ,LT(diPar_PrintDataTransferDelay,1000) MOVE(1000,diPar_PrintDataTransferDelay) ,LT(diPar_CIVS_TriggerDelay,0) MOVE(0,diPar_CIVS_TriggerDelay) ,LT(diPar_CLVS_TriggerDelay,0) MOVE(0,diPar_CLVS_TriggerDelay) ,LT(iPar_CIVS_NumberRetry,0) MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
 <![CDATA[*** VISION SYSTEM - MODI DI FUNZIONAMENTO ***  Selettore unico OM_TeT_HMI_PB.iSelSerializationMode: 0 = SES disabilitato (Cassa Modo 3 + Pallet Modo 5); 1 = Cassa Modo 1 + Pallet Modo 1; 2 = Cassa Modo 1 + Pallet Modo 3; 3 = Cassa Modo 2 + Pallet Modo 1; 4 = Cassa Modo 2 + Pallet Modo 3; 5 = prodotto non serializzato: Cassa Modo 3 + Pallet Modo 2; 6 = prodotto non serializzato: Cassa Modo 3 + Pallet Modo 4. Cassa: Modo 1 = CIVS + stampante + CLVS, Modo 2 = CIVS + stampante senza CLVS, Modo 3 = SES disabilitato. Pallet: Modo 1 = serializzato + scanner etichetta, Modo 2 = non serializzato, Modo 3 = serializzato + RFID/aggregazione MES, Modo 4 = non serializzato + RFID, Modo 5 = SES disabilitato.]]>
 </Comment>
 <Text>
 <![CDATA[XIO(OM_TeT.Physical_Output.xReadyToPackCase)ONS(CM_VisionSystem.axTrig[10])XIO(BB.FirstScan)XIO(OM_TeT.IN_CaseF.xRqCleanFillingZone)XIO(OM_TeT.IN_CaseF.xRqClearCasepacker)OTE(CM_VisionSystem.xRqPrintDataTransfer);]]>
 </Text>
 </Rung>
-<Rung Number="1" Type="N">
+<Rung Number="2" Type="N">
 <Text>
 <![CDATA[VisionSystem_GeneralManagement(VisionSystem_GeneralManagement,OM_TeT_HMI_PB.iSelSerializationMode,BB.Automatic_CycleActive,CM_VisionSystem.xRqPrintDataTransfer,diPar_PrintDataTransferDelay,100,WRNG[50],BB.Rq_EmergencyPhaseStop,OM_TeT.OUT_Machine.xVisionSystemActive,OM_TeT.OUT_Machine.xLabellerEnableFromVisionSystem,OM_TeT.Physical_Output.xCaseLabelDownload,OM_TeT.OUT_Machine.xTeTEnabled,OM_TeT.OUT_Machine.xZonesManagementActive,OM_TeT.OUT_Machine.xCaseMode1Active,OM_TeT.OUT_Machine.xCaseMode2Active,OM_TeT.OUT_Machine.xCaseMode3Active,OM_TeT.OUT_Machine.xCaseInfeedVisionEnabled,OM_TeT.OUT_Machine.xCaseLabelVisionEnabled,OM_TeT.OUT_Machine.xSerializedProduct,OM_TeT.OUT_Pal.xMode1Active,OM_TeT.OUT_Pal.xMode2Active,OM_TeT.OUT_Pal.xMode3Active,OM_TeT.OUT_Pal.xMode4Active,OM_TeT.OUT_Pal.xMode5Active,OM_TeT.OUT_Machine.xPalletSESEnabled,OM_TeT.OUT_Machine.iActualWorkingMode,CM_VisionSystem.xWorkingModeChanged,ALRM[470]);]]>
 </Text>
 </Rung>
-<Rung Number="2" Type="N">
+<Rung Number="3" Type="N">
 <Comment>
 <![CDATA[Cambio modo con SES cassa attivo -> Clear Casepacker]]>
 </Comment>
@@ -316956,7 +317207,15 @@ B4500_01]]>
 <![CDATA[XIC(CM_VisionSystem.xWorkingModeChanged)XIO(BB.FirstScan)XIC(OM_TeT.OUT_Machine.xZonesManagementActive)OTL(OM_TeT.IN_CaseF.xRqClearCasepacker);]]>
 </Text>
 </Rung>
-<Rung Number="3" Type="N">
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Protezione parametri HMI pallet]]>
+</Comment>
+<Text>
+<![CDATA[[LT(diPar_PIVS_DataValidWindow,100) MOVE(1000,diPar_PIVS_DataValidWindow) ,LT(diPar_PalletReadyWindow,500) MOVE(5000,diPar_PalletReadyWindow) ,LT(diPar_CommissioningWindow,1000) MOVE(30000,diPar_CommissioningWindow) ,LT(diPar_PalletLabelWindow,1000) MOVE(600000,diPar_PalletLabelWindow) ,LT(diPar_PIVS_TriggerDelay,0) MOVE(0,diPar_PIVS_TriggerDelay) ];]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
 <Comment>
 <![CDATA[Pallet: segnali di pallettizzazione (Modo 1 / 3), etichetta + stacklight (Modo 1), commissioning MES (Modo 3), Pallet ID RFID/OPC (Modo 3 / 4)]]>
 </Comment>
@@ -316964,7 +317223,7 @@ B4500_01]]>
 <![CDATA[[[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ] OTE(OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled) ,XIC(OM_TeT.OUT_Pal.xMode1Active) OTE(OM_TeT.OUT_Machine.xPalletLabelEnabled) ,XIC(OM_TeT.OUT_Pal.xMode3Active) OTE(OM_TeT.OUT_Machine.xPalletCommissioningEnabled) ,[XIC(OM_TeT.OUT_Pal.xMode3Active) ,XIC(OM_TeT.OUT_Pal.xMode4Active) ] OTE(OM_TeT.OUT_Machine.xPalletIDEnabled) ];]]>
 </Text>
 </Rung>
-<Rung Number="4" Type="N">
+<Rung Number="6" Type="N">
 <Comment>
 <![CDATA[Cambio modo con SES pallet attivo -> Clear Pallet]]>
 </Comment>
@@ -317330,13 +317589,21 @@ B4500_01]]>
 </Rung>
 <Rung Number="13" Type="N">
 <Comment>
-<![CDATA[Pallet ID: richiesta lettura RFID all'arrivo del pallet vuoto in Pos4 (Pallet Mode 3 / 4)]]>
+<![CDATA[Pallet ID: pallet vuoto gia' presente in Pos4 da (ri)verificare (first scan, cambio modo, dopo Clear Pallet)]]>
 </Comment>
 <Text>
-<![CDATA[[XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence) ONS(CM_VisionSystem.axTrig[15]) XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xUnexpected) ,[XIC(BB.FirstScan) ,XIC(CM_VisionSystem.xWorkingModeChanged) ,XIC(OM_TeT.Physical_Output.xClearPallet) ONS(CM_VisionSystem.axTrig[16]) ] XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence) EQ(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0) EQ(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0) XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletCompleteFull) XIC(OM_Interface.PalOutfeed_xPalletBPresent) OTE(CM_VisionSystem.xRFIDPalToBeChecked) ] [XIC(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(BB.NoLoadRun_Enable) ][OTL(OM_Interface.xPalChange_RFID_RqBuildingCheckDetection) ,OTU(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDGood) ,OTU(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDBad) ];]]>
+<![CDATA[[XIC(BB.FirstScan) ,XIC(CM_VisionSystem.xWorkingModeChanged) ,XIC(OM_TeT.Physical_Output.xClearPallet) ONS(CM_VisionSystem.axTrig[16]) ]XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence)EQ(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0)EQ(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0)XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletCompleteFull)XIC(OM_Interface.PalOutfeed_xPalletBPresent)OTE(CM_VisionSystem.xRFIDPalToBeChecked);]]>
 </Text>
 </Rung>
 <Rung Number="14" Type="N">
+<Comment>
+<![CDATA[Pallet ID: richiesta lettura RFID all'arrivo del pallet vuoto in Pos4 (Pallet Mode 3 / 4)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence) ONS(CM_VisionSystem.axTrig[15]) XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xUnexpected) ,XIC(CM_VisionSystem.xRFIDPalToBeChecked) ][XIC(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(BB.NoLoadRun_Enable) ][OTL(OM_Interface.xPalChange_RFID_RqBuildingCheckDetection) ,OTU(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDGood) ,OTU(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDBad) ];]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
 <Comment>
 <![CDATA[Pallet ID da rileggere: azzera LU1 (la routine RFID scarta un ID uguale al precedente)]]>
 </Comment>
@@ -317344,7 +317611,7 @@ B4500_01]]>
 <![CDATA[[XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(CM_VisionSystem.xRFIDPalToBeChecked) ]COP(PAL_OEMEmptyString,PAL_OEM.Pallet_LC_LU1,1);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Comment>
 <![CDATA[Lettura RFID fallita (allarmi A810/A820/A822 della routine RFID)]]>
 </Comment>
@@ -317352,7 +317619,7 @@ B4500_01]]>
 <![CDATA[XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDBad)ONS(CM_VisionSystem.axTrig[14])XIO(CM_VisionSystem.xPalletIDCheckInProgress)OTE(CM_VisionSystem.xRFIDReadFailed);]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Comment>
 <![CDATA[Pallet ID: Pallet Ready, eco LU1/LU2, heartbeat]]>
 </Comment>
@@ -317360,7 +317627,7 @@ B4500_01]]>
 <![CDATA[VisionSystem_PalletID(VisionSystem_PalletID,500,150,diPar_PalletReadyWindow,1000,2000,OM_TeT.OUT_Machine.xPalletIDEnabled,OM_Interface.xPalChange_RFID_BuildingDetectedOK,CM_VisionSystem.xRFIDReadFailed,BB.FirstScan,BB.Alarm_ResetRisingEdge,PAL_OEM,OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDGood,OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDBad,OM_TeT.IN_Pal.xRqCleanPalletZone,BB.Rq_EmergencyPhaseStop,OM_TeT.Physical_Output.xPalletReady,CM_VisionSystem.xPalletIDCheckInProgress,ALRM[478],ALRM[474],WRNG[22]);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Comment>
 <![CDATA[Robot non entra sul pallet finche' il Pallet ID non e' verificato]]>
 </Comment>
@@ -317368,7 +317635,7 @@ B4500_01]]>
 <![CDATA[XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence)XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDGood)XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletRFIDBad)XIC(OM_TeT.OUT_Machine.xPalletIDEnabled)OTL(OM_Interface.PalOutfeed_xRobot_InhibAccessPalletB);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Comment>
 <![CDATA[Esito pallet: commissioning (Pallet Mode 3) o scansione etichetta (Pallet Mode 1)]]>
 </Comment>
@@ -317376,28 +317643,28 @@ B4500_01]]>
 <![CDATA[[XIC(OM_TeT.OUT_Pal.xPalletAccepted) ,XIC(CM_VisionSystem.xPalLabelGood) ]OTE(CM_VisionSystem.xPalResultGood);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[[XIC(OM_TeT.OUT_Pal.xPalletRejected) ,XIC(CM_VisionSystem.xPalLabelBad) ,XIC(CM_VisionSystem.xPalLabelSerializationBad) ]OTE(CM_VisionSystem.xPalResultBad);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
-<Comment>
-<![CDATA[Esito assegnato al pallet completo piu' vecchio senza esito (Pos8, poi Pos6, poi Pos4)]]>
-</Comment>
-<Text>
-<![CDATA[[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ][XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletCompleteFull) [XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ] [XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) ] XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletInspectionInProgress) ] ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletCompleteFull) [XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) ] XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletInspectionInProgress) ] ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletCompleteFull) XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletInspectionInProgress) ] ];]]>
-</Text>
-</Rung>
 <Rung Number="21" Type="N">
 <Comment>
-<![CDATA[Luci uscita AGV: verde = pallet buono e Pallet ID buono, rosso = pallet scarto o Pallet ID KO]]>
+<![CDATA[Esito assegnato al pallet completo piu' vecchio senza esito: Pos_Prod_1 (uscito), poi Pos6 (uscita), poi Pos4 (il registro pallet scorre Pos4 -> Pos6 -> Pos_Prod_1)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletPresence)XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletInspectionInProgress)[[XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) ,XIO(OM_TeT.OUT_Pal.xMode1Active) XIO(OM_TeT.OUT_Pal.xMode3Active) XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletCompleteFull) ] [XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletRFIDGood) XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletRFIDBad) ,XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ] OTE(OM_TeT.Physical_Output.xPalletExitLightGreen) ,[[XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletBad) ] [XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ,XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletCompleteFull) ] ,[XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletRFIDGood) ,XIC(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletRFIDBad) ] XIC(OM_TeT.OUT_Machine.xPalletIDEnabled) ] OTE(OM_TeT.Physical_Output.xPalletExitLightRed) ];]]>
+<![CDATA[[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ][XIC(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletCompleteFull) XIO(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletInspectionInProgress) ] ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletCompleteFull) [XIO(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletBad) ] XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletInspectionInProgress) ] ,XIC(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletCompleteFull) [XIO(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos_Prod_1.St_xPalletBad) ] [XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletCompleteFull) ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ] XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletBad) [XIC(CM_VisionSystem.xPalResultGood) OTL(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletGood) ,XIC(CM_VisionSystem.xPalResultBad) OTL(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletBad) ,OTE(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletInspectionInProgress) ] ];]]>
 </Text>
 </Rung>
 <Rung Number="22" Type="N">
+<Comment>
+<![CDATA[Luci uscita pallet (Pos6): verde = pallet buono e Pallet ID buono, rosso = pallet scarto o Pallet ID KO]]>
+</Comment>
+<Text>
+<![CDATA[XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletPresence)XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletInspectionInProgress)[[XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletGood) XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ,XIO(OM_TeT.OUT_Pal.xMode1Active) XIO(OM_TeT.OUT_Pal.xMode3Active) ] [XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletRFIDGood) XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletRFIDBad) ,XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ] OTE(OM_TeT.Physical_Output.xPalletExitLightGreen) ,[XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletBad) ,XIC(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletRFIDBad) ] OTE(OM_TeT.Physical_Output.xPalletExitLightRed) ];]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
 <Comment>
 <![CDATA[Ultima cassa del pallet non prelevata finche' il pallet precedente e' in attesa dell'esito]]>
 </Comment>
@@ -317405,7 +317672,7 @@ B4500_01]]>
 <![CDATA[XIC(OM_TeT.OUT_Pal.xPalletAggregationInProgress)XIC(OM_Interface.Pal_xLastCaseForPallet)OTE(OM_TeT.OUT_Pal.xLastPalletCasePickUpByRobotInhibition);]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Comment>
 <![CDATA[Passaggio a un modo pallet serializzato con pallet B iniziato: il pallet va rimosso]]>
 </Comment>
@@ -317413,12 +317680,12 @@ B4500_01]]>
 <![CDATA[[XIC(OM_TeT.OUT_Pal.xMode1Active) ONS(CM_VisionSystem.axTrig[0]) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ONS(CM_VisionSystem.axTrig[1]) ]XIO(BB.FirstScan)XIC(OM_Interface.Pal_xPalletBActive)[NE(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0) ,NE(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0) ]OTL(OM_TeT.OUT_Pal.xRemovePalletNecessary);]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Text>
 <![CDATA[[XIO(OM_TeT.OUT_Pal.xMode1Active) XIO(OM_TeT.OUT_Pal.xMode3Active) ,XIO(OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence) XIO(OM_ShiftPalChange_HMI.Pos5_Outfeed_Wait.St_xPalletPresence) XIO(OM_ShiftPalChange_HMI.Pos6_Outfeed_Barrier.St_xPalletPresence) XIO(OM_ShiftPalChange_HMI.Pos7_Outfeed_Exit.St_xPalletPresence) XIO(OM_ShiftPalChange_HMI.Pos8_AGV_Outfeed.St_xPalletPresence) ]OTU(OM_TeT.OUT_Pal.xRemovePalletNecessary);]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Text>
 <![CDATA[XIC(OM_TeT.OUT_Pal.xRemovePalletNecessary)[OTL(BB.Automatic_CycleInhibition) ,OTL(MSG[27]) ];]]>
 </Text>
@@ -317577,6 +317844,540 @@ COUNT INPUT SIGNAL
 </Comment>
 <Text>
 <![CDATA[[XIC(BaseBit[6].15) ,XIC(VisionSystem_CounterSignal.xResetAllCount) ][MOVE(0,VisionSystem_CounterSignal.Q_iReadyToPackCase_UP) MOVE(0,VisionSystem_CounterSignal.Q_iReadyToPackCase_DOWN) ,MOVE(0,VisionSystem_CounterSignal.I_iPackingCase_UP) MOVE(0,VisionSystem_CounterSignal.I_iPackingCase_DOWN) ,MOVE(0,VisionSystem_CounterSignal.Q_iClearPendingCaseZone) MOVE(0,VisionSystem_CounterSignal.Q_iClearFormedCaseZone) ,MOVE(0,VisionSystem_CounterSignal.Q_iClearLabelingZone) MOVE(0,VisionSystem_CounterSignal.Q_iCaseInLabelingStation) ,MOVE(0,VisionSystem_CounterSignal.Q_iCamRowTrigger) MOVE(0,VisionSystem_CounterSignal.I_iCamRowDataValid) ,MOVE(0,VisionSystem_CounterSignal.I_iCamRowGood) MOVE(0,VisionSystem_CounterSignal.Q_iRowConfirm) ,MOVE(0,VisionSystem_CounterSignal.I_iCaseGood) MOVE(0,VisionSystem_CounterSignal.Q_iCaseLabelDownload) ,MOVE(0,VisionSystem_CounterSignal.Q_iCamLabelTrigger) MOVE(0,VisionSystem_CounterSignal.I_iCamLabelDataValid) ,MOVE(0,VisionSystem_CounterSignal.I_iCamLabelGood) ,OTU(VisionSystem_CounterSignal.xResetAllCount) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+</Routines>
+</Program>
+<Program Name="CPH2_RP4_OM_TeT_FastInput" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">
+<Description>
+<![CDATA[Cattura veloce degli ingressi dal SES Systech (impulsi da 20 ms)]]>
+</Description>
+<Tags>
+<Tag Name="diPar_InputStretch" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Minimum high time of SES input pulses as seen by MainTask [ms] (>= 2 x MainTask max scan)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[50]]>
+</Data>
+</Tag>
+<Tag Name="xRaw_xCamInfeedPackingCase" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - PACKING (Case Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamInfeedPackingCase" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamInfeedLayerDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - LAYER DATA VALID (Case Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamInfeedLayerDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamInfeedLayerPassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - LAYER PASSED (Case Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamInfeedLayerPassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamInfeedCasePassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - CASE PASSED (Case Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamInfeedCasePassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCaseLabelStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - STATION READY (Case Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCaseLabelStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - DATA VALID (Case Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - PASS/FAIL RESULT (Case Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - SERIALIZATION DATA FAILURE (Case Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamPalStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - STATION READY (Pallet Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamPalStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - DATA VALID (Pallet Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCamPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - PASS/FAIL RESULT (Pallet Infeed Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCamPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xPalLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - PASS/FAIL RESULT (Pallet Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xPalLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xPalLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - DATA VALID (Pallet Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xPalLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xPalLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - SERIALIZATION DATA FAILURE (Pallet Label Vision System)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xPalLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCommPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - PASS/FAIL RESULT (Commissioned Pallet)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCommPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCommPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - DATA VALID (Commissioned Pallet)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCommPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+<Tag Name="xRaw_xCommPalMESFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Raw field input - MES FAILURE (Commissioned Pallet)]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="Stretch_xCommPalMESFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+</Tag>
+</Tags>
+<Routines>
+<Routine Name="Main" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Task TeT_FastTask (periodico 5 ms): cattura ingressi dal SES Systech]]>
+</Comment>
+<Text>
+<![CDATA[JSR(Map_SES_Inputs,0);]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Text>
+<![CDATA[JSR(Stretch_SES_Inputs,0);]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Map_SES_Inputs" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Collegare qui gli ingressi di campo del SES ai bit xRaw_ (es. XIC(Local:7:I.Data.0)OTE(xRaw_xCamInfeedPackingCase)). OM_TeT.Physical_Input dei segnali SES va scritto SOLO dalla routine Stretch_SES_Inputs.]]>
+</Comment>
+<Text>
+<![CDATA[NOP();]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
+<Routine Name="Stretch_SES_Inputs" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[Allungamento impulsi SES: i segnali possono durare 20 ms (specifica cassa par. 6.2.2, pallet par. 6.2.2); questo task a 5 ms li cattura e li tiene alti almeno diPar_InputStretch, cosi' la MainTask non li perde mai]]>
+</Comment>
+<Text>
+<![CDATA[[LT(diPar_InputStretch,30) MOVE(30,diPar_InputStretch) ,GT(diPar_InputStretch,200) MOVE(200,diPar_InputStretch) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[PACKING (Case Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamInfeedPackingCase)OTE(Stretch_xCamInfeedPackingCase.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamInfeedPackingCase,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamInfeedPackingCase.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedPackingCase);]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[LAYER DATA VALID (Case Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamInfeedLayerDataValid)OTE(Stretch_xCamInfeedLayerDataValid.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="5" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamInfeedLayerDataValid,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamInfeedLayerDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerDataValid);]]>
+</Text>
+</Rung>
+<Rung Number="7" Type="N">
+<Comment>
+<![CDATA[LAYER PASSED (Case Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamInfeedLayerPassed)OTE(Stretch_xCamInfeedLayerPassed.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="8" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamInfeedLayerPassed,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="9" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamInfeedLayerPassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerPassed);]]>
+</Text>
+</Rung>
+<Rung Number="10" Type="N">
+<Comment>
+<![CDATA[CASE PASSED (Case Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamInfeedCasePassed)OTE(Stretch_xCamInfeedCasePassed.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamInfeedCasePassed,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="12" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamInfeedCasePassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedCasePassed);]]>
+</Text>
+</Rung>
+<Rung Number="13" Type="N">
+<Comment>
+<![CDATA[STATION READY (Case Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCaseLabelStationReady)OTE(Stretch_xCaseLabelStationReady.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="14" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCaseLabelStationReady,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="15" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCaseLabelStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCaseLabelStationReady);]]>
+</Text>
+</Rung>
+<Rung Number="16" Type="N">
+<Comment>
+<![CDATA[DATA VALID (Case Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamLabelDataValid)OTE(Stretch_xCamLabelDataValid.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="17" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamLabelDataValid,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="18" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelDataValid);]]>
+</Text>
+</Rung>
+<Rung Number="19" Type="N">
+<Comment>
+<![CDATA[PASS/FAIL RESULT (Case Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamLabelPassFailResult)OTE(Stretch_xCamLabelPassFailResult.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="20" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamLabelPassFailResult,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="21" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelPassFailResult);]]>
+</Text>
+</Rung>
+<Rung Number="22" Type="N">
+<Comment>
+<![CDATA[SERIALIZATION DATA FAILURE (Case Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamLabelSerializationDataFailure)OTE(Stretch_xCamLabelSerializationDataFailure.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="23" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamLabelSerializationDataFailure,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="24" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelSerializationDataFailure);]]>
+</Text>
+</Rung>
+<Rung Number="25" Type="N">
+<Comment>
+<![CDATA[STATION READY (Pallet Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamPalStationReady)OTE(Stretch_xCamPalStationReady.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="26" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamPalStationReady,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="27" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamPalStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalStationReady);]]>
+</Text>
+</Rung>
+<Rung Number="28" Type="N">
+<Comment>
+<![CDATA[DATA VALID (Pallet Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamPalDataValid)OTE(Stretch_xCamPalDataValid.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="29" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamPalDataValid,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="30" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalDataValid);]]>
+</Text>
+</Rung>
+<Rung Number="31" Type="N">
+<Comment>
+<![CDATA[PASS/FAIL RESULT (Pallet Infeed Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCamPalPassFailResult)OTE(Stretch_xCamPalPassFailResult.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="32" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCamPalPassFailResult,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="33" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCamPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalPassFailResult);]]>
+</Text>
+</Rung>
+<Rung Number="34" Type="N">
+<Comment>
+<![CDATA[PASS/FAIL RESULT (Pallet Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xPalLabelPassFailResult)OTE(Stretch_xPalLabelPassFailResult.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="35" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xPalLabelPassFailResult,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="36" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xPalLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelPassFailResult);]]>
+</Text>
+</Rung>
+<Rung Number="37" Type="N">
+<Comment>
+<![CDATA[DATA VALID (Pallet Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xPalLabelDataValid)OTE(Stretch_xPalLabelDataValid.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="38" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xPalLabelDataValid,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="39" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xPalLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelDataValid);]]>
+</Text>
+</Rung>
+<Rung Number="40" Type="N">
+<Comment>
+<![CDATA[SERIALIZATION DATA FAILURE (Pallet Label Vision System)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xPalLabelSerializationDataFailure)OTE(Stretch_xPalLabelSerializationDataFailure.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="41" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xPalLabelSerializationDataFailure,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="42" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xPalLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelSerializationDataFailure);]]>
+</Text>
+</Rung>
+<Rung Number="43" Type="N">
+<Comment>
+<![CDATA[PASS/FAIL RESULT (Commissioned Pallet)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCommPalPassFailResult)OTE(Stretch_xCommPalPassFailResult.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="44" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCommPalPassFailResult,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="45" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCommPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalPassFailResult);]]>
+</Text>
+</Rung>
+<Rung Number="46" Type="N">
+<Comment>
+<![CDATA[DATA VALID (Commissioned Pallet)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCommPalDataValid)OTE(Stretch_xCommPalDataValid.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="47" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCommPalDataValid,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="48" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCommPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalDataValid);]]>
+</Text>
+</Rung>
+<Rung Number="49" Type="N">
+<Comment>
+<![CDATA[MES FAILURE (Commissioned Pallet)]]>
+</Comment>
+<Text>
+<![CDATA[XIC(xRaw_xCommPalMESFailure)OTE(Stretch_xCommPalMESFailure.I_xSensor);]]>
+</Text>
+</Rung>
+<Rung Number="50" Type="N">
+<Text>
+<![CDATA[InputFilter(Stretch_xCommPalMESFailure,0,diPar_InputStretch);]]>
+</Text>
+</Rung>
+<Rung Number="51" Type="N">
+<Text>
+<![CDATA[XIC(Stretch_xCommPalMESFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalMESFailure);]]>
 </Text>
 </Rung>
 </RLLContent>
@@ -359194,6 +359995,11 @@ The CROut_Enable bit is then used to Enable the CROUT instruction.
 <Task Name="SafetyTask" Type="PERIODIC" Rate="20" Priority="10" Watchdog="20" DisableUpdateOutputs="false" InhibitTask="false" Class="Safety" SafetySignature="B239AB6A - 4465CFFD - 0FF300A3 - 5A24D8AB - 1C87B0EC - BCAF2EE7 - A39F93C5 - 095F16AF" SafetySignatureTimestamp="11/10/2026, 09:50:46.864 AM">
 <ScheduledPrograms>
 <ScheduledProgram Name="SafetyProgram"/>
+</ScheduledPrograms>
+</Task>
+<Task Name="TeT_FastTask" Type="PERIODIC" Rate="5" Priority="11" Watchdog="50" DisableUpdateOutputs="false" InhibitTask="false" Class="Standard">
+<ScheduledPrograms>
+<ScheduledProgram Name="CPH2_RP4_OM_TeT_FastInput"/>
 </ScheduledPrograms>
 </Task>
 </Tasks>

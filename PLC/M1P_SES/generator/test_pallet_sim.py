@@ -109,8 +109,8 @@ ok(n == 0 and s.v["Q_xPalletCompletePending"], "secondo Pallet Complete trattenu
 acc = rej = 0
 s.scan(PI_HW_xCommDataValid=True, PI_HW_xCommPassFailResult=True)
 for _ in range(3):
+    s.scan(PI_HW_xCommDataValid=False, PI_HW_xCommPassFailResult=False)
     acc += s.v["Q_xPalletAccepted"]
-    s.scan()
 s.run(50, PI_HW_xCommDataValid=False, PI_HW_xCommPassFailResult=False)
 n, _ = pulses(s, "PQ_HW_xPalletComplete", 300)
 ok(acc == 1 and n == 1, "PF alto/MES basso: pallet accettato, poi parte il Pallet Complete trattenuto")
@@ -119,6 +119,7 @@ for pf, mes, warn, clear in [(False, True, "Q_WRNG_MESFailure", True), (False, F
     s.run(10, I_xRqPalletComplete=True)
     s.run(300, I_xRqPalletComplete=False)
     s.scan(PI_HW_xCommDataValid=True, PI_HW_xCommPassFailResult=pf, PI_HW_xCommMESFailure=mes)
+    s.scan(PI_HW_xCommDataValid=False)
     rej = s.v["Q_xPalletRejected"]
     s.run(50, PI_HW_xCommDataValid=False, PI_HW_xCommMESFailure=False)
     ok(rej and s.v[warn] and bool(s.v["iq_xRqClearPallet"]) == clear,

@@ -54,7 +54,7 @@ V.out("Q_ALRM_CamDataValidStuckHigh", "BOOL", "ALRM: Pallet Infeed Vision System
 V.out("Q_ALRM_CamDataValidUnexpected", "BOOL", "ALRM: \"Data Valid\" unexpected")
 V.loc("i_StepInspection", "DINT", "Sequence step: 0 idle, 1 wait Data Valid, 2 wait signals low")
 V.loc("Impulsi", "BOOL", "", 32)
-for n in ["xRqTriggerMem", "xAlmTimingFault", "xAlmPassFailStuckHigh", "xAlmDataValidStuckHigh", "xAlmDataValidUnexpected"]:
+for n in ["xRqTriggerMem", "xPassFailSeen", "xAlmTimingFault", "xAlmPassFailStuckHigh", "xAlmDataValidStuckHigh", "xAlmDataValidUnexpected"]:
     V.loc(n, "BOOL", "")
 filters(V, ["TON_DelayPhysicalTrigger", "TOFF_PhysicalTrigger", "TON_TimeoutDataValid", "TON_StuckHighDataValid",
             "TON_StuckHighPassFail"])
@@ -75,10 +75,11 @@ R("InputFilter(TOFF_PhysicalTrigger,0,I_DurationPhysicalTrigger);")
 R("XIC(TOFF_PhysicalTrigger.Q_xSensor)OTE(PQ_HW_xCamTrigger);", "Physical Output - TRIGGER (par. 6.4.1)")
 R("XIC(I_xCameraEnable)XIC(PI_HW_xCamDataValid)ONS(Impulsi[5])NE(i_StepInspection,1)XIO(I_xFirstScan)"
   "[OTL(xAlmDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ];", "Camera segnale \"Data Valid\" inaspettato")
-R("EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)ONS(Impulsi[3])[XIC(PI_HW_xCamPassFailResult) OTL(iq_xInspectionGood) "
-  ",XIO(PI_HW_xCamPassFailResult) OTL(iq_xInspectionBad) ,MOVE(2,i_StepInspection) ];",
-  "STEP 1: \"Pass/Fail Result\" letto sul fronte di salita di \"Data Valid\" (par. 6.2.2.1)")
-R("EQ(i_StepInspection,2)XIO(PQ_HW_xCamTrigger)XIO(PI_HW_xCamDataValid)MOVE(0,i_StepInspection);", "STEP 2: attesa segnali bassi")
+R("EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,MOVE(2,i_StepInspection) ];",
+  "STEP 1: fronte di salita di \"Data Valid\" (par. 6.2.2.1-2)")
+R("EQ(i_StepInspection,2)XIC(PI_HW_xCamPassFailResult)OTL(xPassFailSeen);", "STEP 2: Pass/Fail raccolto per tutta la durata di \"Data Valid\"")
+R("EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) OTL(iq_xInspectionGood) "
+  ",XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];", "Esito alla fine di \"Data Valid\"")
 R("XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);",
   "Data Valid mancante: warning e scarto, nessun arresto (par. 8.5)")
 R("InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);")
@@ -151,76 +152,101 @@ B.out("Q_ALRM_CommPassFailStuckHigh", "BOOL", "ALRM: Commissioned Pallet System 
 B.out("Q_ALRM_CommDataValidStuckHigh", "BOOL", "ALRM: Commissioned Pallet System Timing Fault Stuck High")
 B.out("Q_ALRM_CommMESFailureStuckHigh", "BOOL", "ALRM: Pallet MES Failure Stuck High")
 B.out("Q_ALRM_CommDataValidUnexpected", "BOOL", "ALRM: \"Data Valid (Commissioned Pallet)\" unexpected")
-B.loc("iStepCommissioning", "DINT", "Sequence step commissioning: 0 idle, 1 wait Data Valid, 2 wait signals low")
+B.loc("iPalletCompletePending", "DINT", "Pallet Complete requested and not yet sent")
+for n in ["iCasePickedPending", "iReleaseOnPalletPending", "iReleaseNotOnPalletPending", "iCaseDroppedPending"]:
+    B.loc(n, "DINT", "Events waiting to be pulsed to SES")
+B.loc("xSendNotOnPallet", "BOOL", "Case Released without Case On Pallet being sent")
+B.loc("iStepCommissioning", "DINT", "Sequence step commissioning: 0 idle, 1 wait Data Valid, 2 Data Valid high (result collection)")
 B.loc("Impulsi", "BOOL", "", 32)
-for n in ["xCaseOnPalletMem", "xPalletCompleteMem", "xPartialPalletMem", "xPalletCompleteAfterPartial", "xClearPalletSending",
+for n in ["xCommPassFailSeen", "xCommMESFailureSeen", "xCaseOnPalletMem", "xPartialPalletMem", "xPalletCompleteAfterPartial", "xClearPalletSending",
           "xAlmCaseDropped", "xAlmCommTimingFault", "xAlmMESFailure", "xAlmAggregationFailure", "xAlmCommPassFailStuckHigh",
           "xAlmCommDataValidStuckHigh", "xAlmCommMESFailureStuckHigh", "xAlmCommDataValidUnexpected"]:
     B.loc(n, "BOOL", "")
-filters(B, ["TOFF_CasePicked", "TON_DelayCaseReleased", "TOFF_CaseReleased", "TOFF_CaseDropped", "TOFF_PartialPalletComplete",
+filters(B, ["TON_GapPalletComplete", "TON_GapCasePicked", "TON_GapCaseReleased", "TON_GapCaseDropped", "TOFF_CasePicked", "TON_DelayCaseReleased", "TOFF_CaseReleased", "TOFF_CaseDropped", "TOFF_PartialPalletComplete",
             "TOFF_PalletComplete", "TOFF_ClearPallet", "TON_TimeoutCommissioning", "TON_StuckHighCommPassFail",
             "TON_StuckHighCommDataValid", "TON_StuckHighCommMESFailure"])
 R = B.rung
 R("NOP();", REV + REF_P + " - par. 6.2.1, 6.2.2.7-9, 8.2-8.12, 8.15")
 R("[OTU(Q_xPalletCompleteSent) ,OTU(Q_xPalletAccepted) ,OTU(Q_xPalletRejected) ];", "Reset uscite impulsive")
-R("XIO(I_xBuildSignalsEnable)[OTU(xCaseOnPalletMem) ,OTU(xPalletCompleteMem) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];")
+R("XIO(I_xBuildSignalsEnable)[OTU(xCaseOnPalletMem) ,OTU(xSendNotOnPallet) ,MOVE(0,iPalletCompletePending) ,MOVE(0,iCasePickedPending) "
+  ",MOVE(0,iReleaseOnPalletPending) ,MOVE(0,iReleaseNotOnPalletPending) ,MOVE(0,iCaseDroppedPending) ,OTU(xPartialPalletMem) "
+  ",OTU(xPalletCompleteAfterPartial) ];")
 R("XIC(I_xFirstScan)XIC(I_xBuildSignalsEnable)OTL(iq_xRqClearPallet);", "Clear Pallet dopo mancanza rete / reboot")
-R("XIC(I_xCasePicked)ONS(Impulsi[0])XIC(I_xBuildSignalsEnable)OTE(TOFF_CasePicked.I_xSensor);", "Case Picked (par. 6.2.1.1)")
+R("XIC(I_xCasePicked)ONS(Impulsi[0])XIC(I_xBuildSignalsEnable)ADD(iCasePickedPending,1,iCasePickedPending);",
+  "Case Picked (par. 6.2.1.1). Eventi in coda: impulsi sempre separati anche se due eventi arrivano ravvicinati")
+R("XIO(TOFF_CasePicked.Q_xSensor)OTE(TON_GapCasePicked.I_xSensor);", "Pausa minima fra due impulsi")
+R("InputFilter(TON_GapCasePicked,50,0);")
+R("GT(iCasePickedPending,0)XIC(TON_GapCasePicked.Q_xSensor)[OTE(TOFF_CasePicked.I_xSensor) ,SUB(iCasePickedPending,1,iCasePickedPending) ];")
 R("InputFilter(TOFF_CasePicked,0,I_DurationPulse);")
 R("XIC(TOFF_CasePicked.Q_xSensor)OTE(PQ_HW_xCasePicked);", "Physical Output - CASE PICKED")
-R("XIC(I_xCaseDepositedOnPallet)ONS(Impulsi[1])XIC(I_xBuildSignalsEnable)OTL(xCaseOnPalletMem);",
-  "Case On Pallet alto 20 ms prima di Case Released e fino alla sua fine (par. 6.2.1.2-3)")
+R("XIC(I_xCaseDepositedOnPallet)ONS(Impulsi[1])XIC(I_xBuildSignalsEnable)ADD(iReleaseOnPalletPending,1,iReleaseOnPalletPending);",
+  "Case Released con Case On Pallet (cassa sul pallet) o senza (cassa scartata) - par. 6.2.1.2-3")
+R("XIC(I_xCaseReleasedNotOnPallet)ONS(Impulsi[3])XIC(I_xBuildSignalsEnable)ADD(iReleaseNotOnPalletPending,1,iReleaseNotOnPalletPending);")
+R("XIO(TOFF_CaseReleased.Q_xSensor)XIO(xCaseOnPalletMem)XIO(xSendNotOnPallet)OTE(TON_GapCaseReleased.I_xSensor);",
+  "Pausa minima fra due Case Released")
+R("InputFilter(TON_GapCaseReleased,50,0);")
+R("XIC(TON_GapCaseReleased.Q_xSensor)GT(iReleaseOnPalletPending,0)[OTL(xCaseOnPalletMem) ,SUB(iReleaseOnPalletPending,1,iReleaseOnPalletPending) ];",
+  "Case On Pallet alto 20 ms prima di Case Released e fino alla sua fine")
+R("XIC(TON_GapCaseReleased.Q_xSensor)XIO(xCaseOnPalletMem)EQ(iReleaseOnPalletPending,0)GT(iReleaseNotOnPalletPending,0)"
+  "[OTL(xSendNotOnPallet) ,SUB(iReleaseNotOnPalletPending,1,iReleaseNotOnPalletPending) ];")
 R("XIC(xCaseOnPalletMem)OTE(TON_DelayCaseReleased.I_xSensor);")
 R("InputFilter(TON_DelayCaseReleased,I_DelayCaseReleased,0);")
-R("[XIC(TON_DelayCaseReleased.Q_xSensor) ONS(Impulsi[2]) ,XIC(I_xCaseReleasedNotOnPallet) ONS(Impulsi[3]) XIC(I_xBuildSignalsEnable) "
-  "XIO(xCaseOnPalletMem) ]OTE(TOFF_CaseReleased.I_xSensor);",
-  "Case Released: con Case On Pallet = cassa sul pallet, senza = cassa scartata")
+R("[XIC(TON_DelayCaseReleased.Q_xSensor) ONS(Impulsi[2]) ,XIC(xSendNotOnPallet) ONS(Impulsi[21]) ]OTE(TOFF_CaseReleased.I_xSensor);")
 R("InputFilter(TOFF_CaseReleased,0,I_DurationPulse);")
 R("XIC(TOFF_CaseReleased.Q_xSensor)[OTE(PQ_HW_xCaseReleased) ,OSF(Impulsi[4],Impulsi[5]) ];", "Physical Output - CASE RELEASED")
-R("XIC(Impulsi[5])OTU(xCaseOnPalletMem);", "Case On Pallet tolto alla fine di Case Released")
+R("XIC(Impulsi[5])[OTU(xCaseOnPalletMem) ,OTU(xSendNotOnPallet) ];", "Case On Pallet tolto alla fine di Case Released")
 R("XIC(xCaseOnPalletMem)OTE(PQ_HW_xCaseOnPallet);", "Physical Output - CASE ON PALLET")
-R("XIC(I_xCaseDropped)ONS(Impulsi[5])XIC(I_xBuildSignalsEnable)[OTE(TOFF_CaseDropped.I_xSensor) ,OTL(xAlmCaseDropped) "
+R("XIC(I_xCaseDropped)ONS(Impulsi[20])XIC(I_xBuildSignalsEnable)[ADD(iCaseDroppedPending,1,iCaseDroppedPending) ,OTL(xAlmCaseDropped) "
   ",OTL(iq_xPhaseStopRequest) ];", "Case Dropped: cycle stop, l'operatore rimuove la cassa (par. 8.6)")
+R("XIO(TOFF_CaseDropped.Q_xSensor)OTE(TON_GapCaseDropped.I_xSensor);")
+R("InputFilter(TON_GapCaseDropped,50,0);")
+R("GT(iCaseDroppedPending,0)XIC(TON_GapCaseDropped.Q_xSensor)[OTE(TOFF_CaseDropped.I_xSensor) ,SUB(iCaseDroppedPending,1,iCaseDroppedPending) ];")
 R("InputFilter(TOFF_CaseDropped,0,I_DurationPulse);")
 R("XIC(TOFF_CaseDropped.Q_xSensor)OTE(PQ_HW_xCaseDropped);", "Physical Output - CASE DROPPED")
 R("XIC(I_xRqPartialPallet)ONS(Impulsi[6])XIC(I_xBuildSignalsEnable)OTL(xPartialPalletMem);",
   "Partial Pallet Complete solo da pulsante HMI, poi Pallet Complete (par. 6.2.1.6, 8.10)")
-R("XIC(I_xRqPalletComplete)ONS(Impulsi[7])XIC(I_xBuildSignalsEnable)OTL(xPalletCompleteMem);")
-R("XIC(xPartialPalletMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(TOFF_PartialPalletComplete.Q_xSensor)"
-  "XIO(TOFF_PalletComplete.Q_xSensor)[OTE(TOFF_PartialPalletComplete.I_xSensor) ,OTU(xPartialPalletMem) "
+R("XIC(I_xRqPalletComplete)ONS(Impulsi[7])XIC(I_xBuildSignalsEnable)ADD(iPalletCompletePending,1,iPalletCompletePending);",
+  "Pallet Complete in coda (contatore: due richieste ravvicinate non si perdono)")
+R("XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PalletComplete.Q_xSensor)OTE(TON_GapPalletComplete.I_xSensor);",
+  "Pausa minima fra Partial Pallet Complete e Pallet Complete")
+R("InputFilter(TON_GapPalletComplete,50,0);")
+R("XIC(xPartialPalletMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIC(TON_GapPalletComplete.Q_xSensor)[OTE(TOFF_PartialPalletComplete.I_xSensor) ,OTU(xPartialPalletMem) "
   ",OTL(xPalletCompleteAfterPartial) ];")
 R("InputFilter(TOFF_PartialPalletComplete,0,I_DurationPulse);")
 R("XIC(TOFF_PartialPalletComplete.Q_xSensor)OTE(PQ_HW_xPartialPalletComplete);",
   "Physical Output - PARTIAL PALLET COMPLETE")
 R("XIC(xPalletCompleteAfterPartial)XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PartialPalletComplete.I_xSensor)"
-  "[OTL(xPalletCompleteMem) ,OTU(xPalletCompleteAfterPartial) ];")
-R("XIC(xPalletCompleteMem)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(xPalletCompleteAfterPartial)"
-  "XIO(TOFF_PartialPalletComplete.Q_xSensor)XIO(TOFF_PalletComplete.Q_xSensor)[OTE(TOFF_PalletComplete.I_xSensor) "
-  ",OTU(xPalletCompleteMem) ,OTL(Q_xPalletCompleteSent) ];",
+  "[ADD(iPalletCompletePending,1,iPalletCompletePending) ,OTU(xPalletCompleteAfterPartial) ];")
+R("GT(iPalletCompletePending,0)XIO(I_xPalletCompleteBlocked)XIO(Q_xCommWaitingResult)XIO(xPalletCompleteAfterPartial)"
+  "XIC(TON_GapPalletComplete.Q_xSensor)[OTE(TOFF_PalletComplete.I_xSensor) "
+  ",SUB(iPalletCompletePending,1,iPalletCompletePending) ,OTL(Q_xPalletCompleteSent) ];",
   "Pallet Complete solo dopo il Data Valid del pallet precedente (par. 6.2.1.5)")
 R("InputFilter(TOFF_PalletComplete,0,I_DurationPulse);")
 R("XIC(TOFF_PalletComplete.Q_xSensor)OTE(PQ_HW_xPalletComplete);", "Physical Output - PALLET COMPLETE")
-R("[XIC(xPalletCompleteMem) ,XIC(xPartialPalletMem) ,XIC(xPalletCompleteAfterPartial) ]OTE(Q_xPalletCompletePending);")
+R("[GT(iPalletCompletePending,0) ,XIC(xPartialPalletMem) ,XIC(xPalletCompleteAfterPartial) ]OTE(Q_xPalletCompletePending);")
 R("NOP();", "*** COMMISSIONING PALLET (Pallet Mode 3): tabella 6.2.2.9 ***")
 R("[XIC(I_xFirstScan) ,XIO(I_xCommissioningEnable) ]MOVE(0,iStepCommissioning);")
 R("XIC(I_xCommissioningEnable)XIC(PI_HW_xCommDataValid)ONS(Impulsi[9])NE(iStepCommissioning,1)XIO(I_xFirstScan)"
   "[OTL(xAlmCommDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ];", "\"Data Valid (Commissioned Pallet)\" inatteso")
 R("EQ(iStepCommissioning,0)XIC(I_xCommissioningEnable)XIC(Q_xPalletCompleteSent)MOVE(1,iStepCommissioning);",
   "Pallet Complete inviato: attesa esito commissioning")
-R("EQ(iStepCommissioning,1)XIC(PI_HW_xCommDataValid)ONS(Impulsi[10])[XIC(PI_HW_xCommPassFailResult) XIO(PI_HW_xCommMESFailure) "
-  "OTL(Q_xPalletAccepted) ,XIC(PI_HW_xCommPassFailResult) XIC(PI_HW_xCommMESFailure) OTL(Q_xPalletRejected) "
-  ",XIO(PI_HW_xCommPassFailResult) XIC(PI_HW_xCommMESFailure) [OTL(Q_xPalletRejected) ,OTL(xAlmMESFailure) ,OTL(iq_xRqClearPallet) ] "
-  ",XIO(PI_HW_xCommPassFailResult) XIO(PI_HW_xCommMESFailure) [OTL(Q_xPalletRejected) ,OTL(xAlmAggregationFailure) ] "
-  ",MOVE(2,iStepCommissioning) ];",
+R("EQ(iStepCommissioning,1)XIC(PI_HW_xCommDataValid)[OTU(xCommPassFailSeen) ,OTU(xCommMESFailureSeen) ,MOVE(2,iStepCommissioning) ];",
+  "Fronte di salita di \"Data Valid (Commissioned Pallet)\"")
+R("EQ(iStepCommissioning,2)[XIC(PI_HW_xCommPassFailResult) OTL(xCommPassFailSeen) ,XIC(PI_HW_xCommMESFailure) OTL(xCommMESFailureSeen) ];",
+  "Pass/Fail e MES Failure raccolti per tutta la durata di \"Data Valid\"")
+R("EQ(iStepCommissioning,2)XIO(PI_HW_xCommDataValid)[XIC(xCommPassFailSeen) XIO(xCommMESFailureSeen) "
+  "OTL(Q_xPalletAccepted) ,XIC(xCommPassFailSeen) XIC(xCommMESFailureSeen) OTL(Q_xPalletRejected) "
+  ",XIO(xCommPassFailSeen) XIC(xCommMESFailureSeen) [OTL(Q_xPalletRejected) ,OTL(xAlmMESFailure) ,OTL(iq_xRqClearPallet) ] "
+  ",XIO(xCommPassFailSeen) XIO(xCommMESFailureSeen) [OTL(Q_xPalletRejected) ,OTL(xAlmAggregationFailure) ] "
+  ",MOVE(0,iStepCommissioning) ];",
   "PF alto/MES basso = pallet accettato; PF basso/MES alto = scarto + warning MES + Clear Pallet (par. 8.15); "
   "PF basso/MES basso = scarto + warning aggregazione; PF alto/MES alto = scarto")
-R("EQ(iStepCommissioning,2)XIO(PI_HW_xCommDataValid)MOVE(0,iStepCommissioning);")
 R("EQ(iStepCommissioning,1)XIO(PI_HW_xCommDataValid)OTE(TON_TimeoutCommissioning.I_xSensor);",
   "Pallet Commissioning Timing Fault: scarto pallet e arresto (par. 8.12)")
 R("InputFilter(TON_TimeoutCommissioning,I_DelayTimeoutCommissioning,0);")
 R("XIC(TON_TimeoutCommissioning.Q_xSensor)ONS(Impulsi[11])[OTL(xAlmCommTimingFault) ,OTL(Q_xPalletRejected) "
   ",OTL(iq_xPhaseStopRequest) ,MOVE(0,iStepCommissioning) ];")
-R("EQ(iStepCommissioning,1)OTE(Q_xCommWaitingResult);")
+R("NE(iStepCommissioning,0)OTE(Q_xCommWaitingResult);", "In attesa dell'esito (anche mentre Data Valid e' alto): blocca il Pallet Complete successivo")
 R("XIC(PI_HW_xCommPassFailResult)OTE(TON_StuckHighCommPassFail.I_xSensor);", "Fail Safe: segnali bloccati alti (par. 8.14)")
 R("InputFilter(TON_StuckHighCommPassFail,I_DelayFaultStuckHigh,0);")
 R("XIC(PI_HW_xCommDataValid)OTE(TON_StuckHighCommDataValid.I_xSensor);")
@@ -239,7 +265,7 @@ R("XIC(iq_xRqClearPallet)XIO(I_xCleanPalletZoneNotCompleted)XIC(I_xAlarmReset)XI
 R("InputFilter(TOFF_ClearPallet,0,I_DurationPulse);")
 R("XIC(TOFF_ClearPallet.Q_xSensor)OTE(PQ_HW_xClearPallet);", "Physical Output - CLEAR PALLET")
 R("XIC(xClearPalletSending)XIO(TOFF_ClearPallet.Q_xSensor)XIO(TOFF_ClearPallet.I_xSensor)[OTU(xClearPalletSending) "
-  ",OTU(iq_xRqClearPallet) ,OTU(xPalletCompleteMem) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];")
+  ",OTU(iq_xRqClearPallet) ,MOVE(0,iPalletCompletePending) ,OTU(xPartialPalletMem) ,OTU(xPalletCompleteAfterPartial) ];")
 R("XIO(I_xBuildSignalsEnable)XIO(I_xCommissioningEnable)OTU(iq_xRqClearPallet);")
 R("XIC(I_xAlarmReset)[OTU(xAlmCaseDropped) ,OTU(xAlmCommTimingFault) ,OTU(xAlmMESFailure) ,OTU(xAlmAggregationFailure) "
   ",XIO(TON_StuckHighCommPassFail.Q_xSensor) OTU(xAlmCommPassFailStuckHigh) ,XIO(TON_StuckHighCommDataValid.Q_xSensor) "
@@ -288,7 +314,8 @@ S.out("Q_ALRM_DataValidStuckHigh", "BOOL", "ALRM: Pallet Label Vision System Tim
 S.out("Q_ALRM_SerializationStuckHigh", "BOOL", "ALRM: Pallet Label Vision System Serialization Data Failure Stuck High")
 S.loc("Impulsi", "BOOL", "", 32)
 for n in ["xPassFailSeen", "xSerializationSeen", "xAlmWindowTimeout", "xAlmTimingFault", "xAlmPassFailStuckHigh",
-          "xAlmDataValidStuckHigh", "xAlmSerializationStuckHigh", "xGreenRq", "xOrangeRq", "xRedRq"]:
+          "xAlmDataValidStuckHigh", "xAlmSerializationStuckHigh", "xGreenRq", "xOrangeRq", "xRedRq", "xLastGreen", "xLastOrange",
+          "xLastRed"]:
     S.loc(n, "BOOL", "")
 filters(S, ["TOFF_LightGreen", "TOFF_LightOrange", "TOFF_LightRed", "TON_WindowDataValid", "TON_TimingFault",
             "TON_StuckHighPassFail", "TON_StuckHighDataValid", "TON_StuckHighSerialization"])
@@ -299,11 +326,13 @@ R("[OTU(Q_xLabelGood) ,OTU(Q_xLabelBad) ,OTU(Q_xLabelSerializationFailure) ,OTU(
 R("[XIC(I_xFirstScan) ,XIO(I_xEnable) ][OTU(Q_xLabelPending) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];")
 R("XIC(I_xEnable)XIC(I_xPalletCompleteSent)OTL(Q_xLabelPending);",
   "Pallet Complete: verde lampeggiante fino alla scansione dell'etichetta (par. 8.13.2)")
-R("XIC(I_xEnable)[XIC(PI_HW_xLabelPassFailResult) OTL(xPassFailSeen) ,XIC(PI_HW_xLabelSerializationDataFailure) "
-  "OTL(xSerializationSeen) ];")
-R("XIC(I_xEnable)XIC(PI_HW_xLabelDataValid)ONS(Impulsi[0])[XIC(xPassFailSeen) XIC(xSerializationSeen) [OTL(Q_xLabelGood) "
-  ",OTL(xGreenRq) ] ,XIC(xPassFailSeen) XIO(xSerializationSeen) [OTL(Q_xLabelSerializationFailure) ,OTL(xRedRq) ] "
-  ",XIO(xPassFailSeen) [OTL(Q_xLabelBad) ,OTL(xOrangeRq) ] ,OTU(Q_xLabelPending) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];",
+R("XIC(I_xEnable)[XIC(PI_HW_xLabelPassFailResult) ONS(Impulsi[5]) OTL(xPassFailSeen) ,XIC(PI_HW_xLabelSerializationDataFailure) "
+  "ONS(Impulsi[6]) OTL(xSerializationSeen) ];", "Pass/Fail e SDF memorizzati sul fronte di salita (la coda dell'impulso dopo il Data Valid non conta)")
+R("XIC(PI_HW_xLabelDataValid)OSF(Impulsi[0],Impulsi[1]);", "Esito alla fine di \"Data Valid\" (Pass/Fail e SDF raccolti finche' Data Valid e' alto)")
+R("XIC(I_xEnable)XIC(Impulsi[1])[XIC(xPassFailSeen) XIC(xSerializationSeen) [OTL(Q_xLabelGood) "
+  ",OTL(xGreenRq) ,OTL(xLastGreen) ,OTU(xLastOrange) ,OTU(xLastRed) ] ,XIC(xPassFailSeen) XIO(xSerializationSeen) "
+  "[OTL(Q_xLabelSerializationFailure) ,OTL(xRedRq) ,OTU(xLastGreen) ,OTU(xLastOrange) ,OTL(xLastRed) ] ,XIO(xPassFailSeen) "
+  "[OTL(Q_xLabelBad) ,OTL(xOrangeRq) ,OTU(xLastGreen) ,OTL(xLastOrange) ,OTU(xLastRed) ] ,OTU(Q_xLabelPending) ,OTU(xPassFailSeen) ,OTU(xSerializationSeen) ];",
   "Tabella 6.2.2.6: PF alto + SDF alto = verde; PF alto + SDF basso = rosso; PF basso = arancio")
 R("XIC(xGreenRq)OTE(TOFF_LightGreen.I_xSensor);", "Luci esito per I_DurationLight")
 R("InputFilter(TOFF_LightGreen,0,I_DurationLight);")
@@ -311,9 +340,10 @@ R("XIC(xOrangeRq)OTE(TOFF_LightOrange.I_xSensor);")
 R("InputFilter(TOFF_LightOrange,0,I_DurationLight);")
 R("XIC(xRedRq)OTE(TOFF_LightRed.I_xSensor);")
 R("InputFilter(TOFF_LightRed,0,I_DurationLight);")
-R("[XIC(TOFF_LightGreen.Q_xSensor) ,XIC(Q_xLabelPending) XIC(I_xFlashClock) XIO(TOFF_LightOrange.Q_xSensor) "
-  "XIO(TOFF_LightRed.Q_xSensor) ]OTE(PQ_HW_xLightGreen);", "Stacklight (par. 8.13.1)")
-R("[XIC(TOFF_LightOrange.Q_xSensor) OTE(PQ_HW_xLightOrange) ,XIC(TOFF_LightRed.Q_xSensor) OTE(PQ_HW_xLightRed) ];")
+R("[XIC(TOFF_LightGreen.Q_xSensor) XIC(xLastGreen) XIO(Q_xLabelPending) ,XIC(Q_xLabelPending) XIC(I_xFlashClock) ]"
+  "OTE(PQ_HW_xLightGreen);", "Stacklight (par. 8.13.1): resta accesa solo la luce dell'ultimo esito")
+R("[XIC(TOFF_LightOrange.Q_xSensor) XIC(xLastOrange) XIO(Q_xLabelPending) OTE(PQ_HW_xLightOrange) ,XIC(TOFF_LightRed.Q_xSensor) "
+  "XIC(xLastRed) XIO(Q_xLabelPending) OTE(PQ_HW_xLightRed) ];")
 R("XIC(I_xEnable)[XIC(xPassFailSeen) ,XIC(xSerializationSeen) ]XIO(PI_HW_xLabelDataValid)OTE(TON_TimingFault.I_xSensor);",
   "Pass/Fail o SDF ricevuti senza Data Valid: Pallet Label Vision System Timing Fault")
 R("InputFilter(TON_TimingFault,I_DelayTimingFault,0);")
@@ -333,8 +363,8 @@ R("[XIC(xAlmPassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) ,XIC(xAlmSerializati
 R("XIC(I_xAlarmReset)[OTU(xAlmWindowTimeout) ,OTU(xAlmTimingFault) ,XIO(TON_StuckHighPassFail.Q_xSensor) "
   "OTU(xAlmPassFailStuckHigh) ,XIO(TON_StuckHighDataValid.Q_xSensor) OTU(xAlmDataValidStuckHigh) "
   ",XIO(TON_StuckHighSerialization.Q_xSensor) OTU(xAlmSerializationStuckHigh) ];", "Reset allarmi")
-R("[XIC(Q_xLabelPending) OTE(Q_MSG_WaitingScan) ,XIC(TOFF_LightGreen.Q_xSensor) OTE(Q_MSG_GoodLabel) "
-  ",XIC(TOFF_LightOrange.Q_xSensor) OTE(Q_MSG_InspectionFailed) ,XIC(TOFF_LightRed.Q_xSensor) OTE(Q_MSG_SerializationFailure) "
+R("[XIC(Q_xLabelPending) OTE(Q_MSG_WaitingScan) ,XIC(PQ_HW_xLightGreen) XIO(Q_xLabelPending) OTE(Q_MSG_GoodLabel) "
+  ",XIC(PQ_HW_xLightOrange) OTE(Q_MSG_InspectionFailed) ,XIC(PQ_HW_xLightRed) OTE(Q_MSG_SerializationFailure) "
   ",XIC(xAlmWindowTimeout) OTE(Q_WRNG_WindowTimeout) ,XIC(xAlmTimingFault) OTE(Q_ALRM_TimingFault) "
   ",XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_PassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_DataValidStuckHigh) "
   ",XIC(xAlmSerializationStuckHigh) OTE(Q_ALRM_SerializationStuckHigh) ];", "Messaggi, warning e allarmi")
@@ -522,13 +552,15 @@ ROUT_PALLET = [
     ("Pallet Infeed Vision System (PIVS): foto con robot in posizione di controllo (Cycle_AutoRobot passo 35), "
      "esito su OUT_Pal.xPosProd1CheckOK/NoOK (passi 36-37)", CALL_V),
     ("Etichetta pallet con scanner manuale + stacklight (Pallet Mode 1)", CALL_S),
+    ("Pallet ID: pallet vuoto gia' presente in Pos4 da (ri)verificare (first scan, cambio modo, dopo Clear Pallet)",
+     "[XIC(BB.FirstScan) ,XIC(" + CM + "xWorkingModeChanged) ,XIC(" + Q + "xClearPallet) ONS(" + CM + "axTrig[16]) ]XIC(" + POS4
+     + "St_xPalletPresence)EQ(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0)EQ(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0)XIO("
+     + POS4 + "St_xPalletCompleteFull)XIC(OM_Interface.PalOutfeed_xPalletBPresent)OTE(" + CM + "xRFIDPalToBeChecked);"),
     ("Pallet ID: richiesta lettura RFID all'arrivo del pallet vuoto in Pos4 (Pallet Mode 3 / 4)",
-     "[XIC(" + POS4 + "St_xPalletPresence) ONS(" + CM + "axTrig[15]) XIO(" + POS4 + "St_xUnexpected) ,[XIC(BB.FirstScan) ,XIC(" + CM
-     + "xWorkingModeChanged) ,XIC(" + Q + "xClearPallet) ONS(" + CM + "axTrig[16]) ] XIC(" + POS4 + "St_xPalletPresence) "
-     "EQ(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0) EQ(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0) XIO(" + POS4
-     + "St_xPalletCompleteFull) XIC(OM_Interface.PalOutfeed_xPalletBPresent) OTE(" + CM + "xRFIDPalToBeChecked) ] "
-     "[XIC(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(BB.NoLoadRun_Enable) ][OTL(OM_Interface.xPalChange_RFID_RqBuildingCheckDetection) "
-     ",OTU(" + POS4 + "St_xPalletRFIDGood) ,OTU(" + POS4 + "St_xPalletRFIDBad) ];"),
+     "[XIC(" + POS4 + "St_xPalletPresence) ONS(" + CM + "axTrig[15]) XIO(" + POS4 + "St_xUnexpected) ,XIC(" + CM
+     + "xRFIDPalToBeChecked) ][XIC(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(BB.NoLoadRun_Enable) ]"
+     "[OTL(OM_Interface.xPalChange_RFID_RqBuildingCheckDetection) ,OTU(" + POS4 + "St_xPalletRFIDGood) ,OTU(" + POS4
+     + "St_xPalletRFIDBad) ];"),
     ("Pallet ID da rileggere: azzera LU1 (la routine RFID scarta un ID uguale al precedente)",
      "[XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ,XIC(" + CM + "xRFIDPalToBeChecked) ]COP(PAL_OEMEmptyString,PAL_OEM.Pallet_LC_LU1,1);"),
     ("Lettura RFID fallita (allarmi A810/A820/A822 della routine RFID)",
@@ -541,20 +573,20 @@ ROUT_PALLET = [
      "[XIC(OM_TeT.OUT_Pal.xPalletAccepted) ,XIC(" + CM + "xPalLabelGood) ]OTE(" + CM + "xPalResultGood);"),
     ("", "[XIC(OM_TeT.OUT_Pal.xPalletRejected) ,XIC(" + CM + "xPalLabelBad) ,XIC(" + CM + "xPalLabelSerializationBad) ]OTE("
      + CM + "xPalResultBad);"),
-    ("Esito assegnato al pallet completo piu' vecchio senza esito (Pos8, poi Pos6, poi Pos4)",
-     "[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ][XIC(" + SH + "Pos4_Palletizing.St_xPalletCompleteFull) "
-     + free("Pos6_Outfeed_Barrier") + " " + free("Pos8_AGV_Outfeed") + " " + mark("Pos4_Palletizing") + " ,XIC(" + SH
-     + "Pos6_Outfeed_Barrier.St_xPalletCompleteFull) " + free("Pos8_AGV_Outfeed") + " " + mark("Pos6_Outfeed_Barrier") + " ,XIC("
-     + SH + "Pos8_AGV_Outfeed.St_xPalletCompleteFull) " + mark("Pos8_AGV_Outfeed") + " ];"),
-    ("Luci uscita AGV: verde = pallet buono e Pallet ID buono, rosso = pallet scarto o Pallet ID KO",
-     "XIC(" + SH + "Pos8_AGV_Outfeed.St_xPalletPresence)XIO(" + SH + "Pos8_AGV_Outfeed.St_xPalletInspectionInProgress)[[XIC(" + SH
-     + "Pos8_AGV_Outfeed.St_xPalletGood) XIO(" + SH + "Pos8_AGV_Outfeed.St_xPalletBad) ,XIO(OM_TeT.OUT_Pal.xMode1Active) "
-     "XIO(OM_TeT.OUT_Pal.xMode3Active) XIC(" + SH + "Pos8_AGV_Outfeed.St_xPalletCompleteFull) ] [XIC(" + SH
-     + "Pos8_AGV_Outfeed.St_xPalletRFIDGood) XIO(" + SH + "Pos8_AGV_Outfeed.St_xPalletRFIDBad) ,XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ] "
-     "OTE(" + Q + "xPalletExitLightGreen) ,[[XIO(" + SH + "Pos8_AGV_Outfeed.St_xPalletGood) ,XIC(" + SH + "Pos8_AGV_Outfeed.St_xPalletBad) ] [XIC("
-     "OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ,XIO(" + SH + "Pos8_AGV_Outfeed.St_xPalletCompleteFull) ] ,[XIO("
-     + SH + "Pos8_AGV_Outfeed.St_xPalletRFIDGood) ,XIC(" + SH + "Pos8_AGV_Outfeed.St_xPalletRFIDBad) ] XIC("
-     "OM_TeT.OUT_Machine.xPalletIDEnabled) ] OTE(" + Q + "xPalletExitLightRed) ];"),
+    ("Esito assegnato al pallet completo piu' vecchio senza esito: Pos_Prod_1 (uscito), poi Pos6 (uscita), poi Pos4 "
+     "(il registro pallet scorre Pos4 -> Pos6 -> Pos_Prod_1)",
+     "[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ][XIC(" + SH + "Pos_Prod_1.St_xPalletCompleteFull) "
+     + mark("Pos_Prod_1") + " ,XIC(" + SH + "Pos6_Outfeed_Barrier.St_xPalletCompleteFull) " + free("Pos_Prod_1") + " "
+     + mark("Pos6_Outfeed_Barrier") + " ,XIC(" + SH + "Pos4_Palletizing.St_xPalletCompleteFull) " + free("Pos_Prod_1") + " "
+     + free("Pos6_Outfeed_Barrier") + " " + mark("Pos4_Palletizing") + " ];"),
+    ("Luci uscita pallet (Pos6): verde = pallet buono e Pallet ID buono, rosso = pallet scarto o Pallet ID KO",
+     "XIC(" + SH + "Pos6_Outfeed_Barrier.St_xPalletPresence)XIO(" + SH + "Pos6_Outfeed_Barrier.St_xPalletInspectionInProgress)"
+     "[[XIC(" + SH + "Pos6_Outfeed_Barrier.St_xPalletGood) XIO(" + SH + "Pos6_Outfeed_Barrier.St_xPalletBad) "
+     ",XIO(OM_TeT.OUT_Pal.xMode1Active) XIO(OM_TeT.OUT_Pal.xMode3Active) ] [XIC(" + SH
+     + "Pos6_Outfeed_Barrier.St_xPalletRFIDGood) XIO(" + SH + "Pos6_Outfeed_Barrier.St_xPalletRFIDBad) "
+     ",XIO(OM_TeT.OUT_Machine.xPalletIDEnabled) ] OTE(" + Q + "xPalletExitLightGreen) ,[XIC(" + SH
+     + "Pos6_Outfeed_Barrier.St_xPalletBad) ,XIC(" + SH + "Pos6_Outfeed_Barrier.St_xPalletRFIDBad) ] OTE(" + Q
+     + "xPalletExitLightRed) ];"),
     ("Ultima cassa del pallet non prelevata finche' il pallet precedente e' in attesa dell'esito",
      "XIC(OM_TeT.OUT_Pal.xPalletAggregationInProgress)XIC(OM_Interface.Pal_xLastCaseForPallet)"
      "OTE(OM_TeT.OUT_Pal.xLastPalletCasePickUpByRobotInhibition);"),
@@ -576,6 +608,11 @@ F.STRIP_TAGS += ["VisionSystem_CamRobot", "VisionSystem_Palletizer"]
 
 # modi pallet: abilitazioni per funzione (tolta la copia su OUT_Machine.xMode1..4Active)
 F.ROUT_MODES[:] = [r for r in F.ROUT_MODES if "OUT_Machine.xMode1Active" not in r[1]] + [
+    ("Protezione parametri HMI pallet",
+     "[LT(diPar_PIVS_DataValidWindow,100) MOVE(1000,diPar_PIVS_DataValidWindow) ,LT(diPar_PalletReadyWindow,500) "
+     "MOVE(5000,diPar_PalletReadyWindow) ,LT(diPar_CommissioningWindow,1000) MOVE(30000,diPar_CommissioningWindow) "
+     ",LT(diPar_PalletLabelWindow,1000) MOVE(600000,diPar_PalletLabelWindow) ,LT(diPar_PIVS_TriggerDelay,0) "
+     "MOVE(0,diPar_PIVS_TriggerDelay) ];"),
     ("Pallet: segnali di pallettizzazione (Modo 1 / 3), etichetta + stacklight (Modo 1), commissioning MES (Modo 3), "
      "Pallet ID RFID/OPC (Modo 3 / 4)",
      "[[XIC(OM_TeT.OUT_Pal.xMode1Active) ,XIC(OM_TeT.OUT_Pal.xMode3Active) ] OTE(OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled) "
@@ -685,6 +722,65 @@ F.TEXT_REPLACE += [
     ("CPH2_RP4_OM_Option", "[XIC(OM_TeT.OUT_Machine.xMode1Active) ,XIC(OM_TeT.OUT_Machine.xMode2Active) ]",
      "XIC(OM_TeT.OUT_Machine.xPalletIDEnabled)", None),
 ]
+
+# ---------------------------------------------------------------------------------- cattura veloce ingressi SES
+SES_INPUTS = [
+    ("xCamInfeedPackingCase", "PACKING (Case Infeed Vision System)"),
+    ("xCamInfeedLayerDataValid", "LAYER DATA VALID (Case Infeed Vision System)"),
+    ("xCamInfeedLayerPassed", "LAYER PASSED (Case Infeed Vision System)"),
+    ("xCamInfeedCasePassed", "CASE PASSED (Case Infeed Vision System)"),
+    ("xCaseLabelStationReady", "STATION READY (Case Label Vision System)"),
+    ("xCamLabelDataValid", "DATA VALID (Case Label Vision System)"),
+    ("xCamLabelPassFailResult", "PASS/FAIL RESULT (Case Label Vision System)"),
+    ("xCamLabelSerializationDataFailure", "SERIALIZATION DATA FAILURE (Case Label Vision System)"),
+    ("xCamPalStationReady", "STATION READY (Pallet Infeed Vision System)"),
+    ("xCamPalDataValid", "DATA VALID (Pallet Infeed Vision System)"),
+    ("xCamPalPassFailResult", "PASS/FAIL RESULT (Pallet Infeed Vision System)"),
+    ("xPalLabelPassFailResult", "PASS/FAIL RESULT (Pallet Label Vision System)"),
+    ("xPalLabelDataValid", "DATA VALID (Pallet Label Vision System)"),
+    ("xPalLabelSerializationDataFailure", "SERIALIZATION DATA FAILURE (Pallet Label Vision System)"),
+    ("xCommPalPassFailResult", "PASS/FAIL RESULT (Commissioned Pallet)"),
+    ("xCommPalDataValid", "DATA VALID (Commissioned Pallet)"),
+    ("xCommPalMESFailure", "MES FAILURE (Commissioned Pallet)")]
+FAST_PROG = "CPH2_RP4_OM_TeT_FastInput"
+FAST_MAP = [("Collegare qui gli ingressi di campo del SES ai bit xRaw_ (es. XIC(Local:7:I.Data.0)OTE(xRaw_xCamInfeedPackingCase)). "
+             "OM_TeT.Physical_Input dei segnali SES va scritto SOLO dalla routine Stretch_SES_Inputs.", "NOP();")]
+FAST_STRETCH = [("Allungamento impulsi SES: i segnali possono durare 20 ms (specifica cassa par. 6.2.2, pallet par. 6.2.2); "
+                 "questo task a 5 ms li cattura e li tiene alti almeno diPar_InputStretch, cosi' la MainTask non li perde mai",
+                 "[LT(diPar_InputStretch,30) MOVE(30,diPar_InputStretch) ,GT(diPar_InputStretch,200) MOVE(200,diPar_InputStretch) ];")]
+for n, d in SES_INPUTS:
+    FAST_STRETCH.append((d, "XIC(xRaw_%s)OTE(Stretch_%s.I_xSensor);" % (n, n)))
+    FAST_STRETCH.append(("", "InputFilter(Stretch_%s,0,diPar_InputStretch);" % n))
+    FAST_STRETCH.append(("", "XIC(Stretch_%s.Q_xSensor)OTE(OM_TeT.Physical_Input.%s);" % (n, n)))
+FAST_MAIN = [("Task TeT_FastTask (periodico 5 ms): cattura ingressi dal SES Systech", "JSR(Map_SES_Inputs,0);"),
+             ("", "JSR(Stretch_SES_Inputs,0);")]
+
+
+def _fast(txt):
+    from l5xgen import desc_xml, cdata, routine_xml
+    tags = ('<Tag Name="diPar_InputStretch" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" '
+            'ExternalAccess="Read/Write" OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n'
+            % (desc_xml("Minimum high time of SES input pulses as seen by MainTask [ms] (>= 2 x MainTask max scan)"), cdata("50")))
+    for n, d in SES_INPUTS:
+        tags += ('<Tag Name="xRaw_%s" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" '
+                 'OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n' % (n, desc_xml("Raw field input - " + d), cdata("0")))
+        tags += ('<Tag Name="Stretch_%s" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" '
+                 'OpcUaAccess="None">\n</Tag>\n' % n)
+    prog = ('<Program Name="%s" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">\n'
+            '%s<Tags>\n%s</Tags>\n<Routines>\n%s</Routines>\n</Program>\n'
+            % (FAST_PROG, desc_xml("Cattura veloce degli ingressi dal SES Systech (impulsi da 20 ms)"), tags,
+               routine_xml("Main", FAST_MAIN) + routine_xml("Map_SES_Inputs", FAST_MAP)
+               + routine_xml("Stretch_SES_Inputs", FAST_STRETCH)))
+    s, e = F.find_block(txt, r'<Program Name="CPH2_RP4_OM_TeT"', "Program")
+    txt = txt[:e] + "\r\n" + F.crlf(prog).rstrip("\r\n") + txt[e:]
+    task = ('<Task Name="TeT_FastTask" Type="PERIODIC" Rate="5" Priority="11" Watchdog="50" DisableUpdateOutputs="false" '
+            'InhibitTask="false" Class="Standard">\r\n<ScheduledPrograms>\r\n<ScheduledProgram Name="%s"/>\r\n'
+            '</ScheduledPrograms>\r\n</Task>\r\n' % FAST_PROG)
+    i = txt.index("</Tasks>")
+    return txt[:i] + task + txt[i:]
+
+
+F.POST.append(_fast)
 
 if __name__ == "__main__":
     F.build(sys.argv[1], sys.argv[2])

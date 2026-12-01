@@ -145,7 +145,10 @@ def label(s, pf, sdf):
         good += s.v["Q_xCam_CaseFinal_Ok"]
         bad += s.v["Q_xCam_CaseFinal_NotOk"]
         s.scan()
-    s.run(20, PI_HW_xCamDataValid=False, PI_HW_xCamPassFailResult=False, PI_HW_xCamSerializationDataFailure=False)
+    for _ in range(3):
+        s.scan(PI_HW_xCamDataValid=False, PI_HW_xCamPassFailResult=False, PI_HW_xCamSerializationDataFailure=False)
+        good += s.v["Q_xCam_CaseFinal_Ok"]
+        bad += s.v["Q_xCam_CaseFinal_NotOk"]
     return good, bad
 
 
