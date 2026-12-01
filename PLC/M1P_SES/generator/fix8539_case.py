@@ -512,7 +512,7 @@ CALL_C1 = C1.call("VisionSystem_Cam1", {
     "I_xCleaningCasepackerNotCompleted": CM + "xCasepackerCleanNotCompleted",
     "I_xManualResetRowCountExecuted": "OM_TeT.IN_CaseF.xRowsResetDone", "I_xProcessingLastRow": "OM_TeT.IN_CaseF.xLastRow",
     "I_xFirstScan": "BB.FirstScan", "I_xChangeFormatInProgress": "BB.SizeChange_InProgress",
-    "I_xEmergencyStop": "BB.St_Emergency_ImmediateStop", "I_xAlarmReset": "BB.Alarm_ResetRisingEdge",
+    "I_xEmergencyStop": "BB.Rq_EmergencyImmediateStop", "I_xAlarmReset": "BB.Alarm_ResetRisingEdge",
     "I_iMaxConsecutiveBadChec": "SYS.N[54]", "I_NumberRetry": "iPar_CIVS_NumberRetry",
     "iq_xRqCleanFillingZone": "OM_TeT.IN_CaseF.xRqCleanFillingZone", "iq_MSGRemoveProductsFromFillingZone": "MSG[31]",
     "iq_xRqCleanClosingZone": "OM_TeT.IN_CaseF.xRqCleanFormedCaseZone", "iq_MSGRemoveProductsFromClosingZone": "MSG[31]",

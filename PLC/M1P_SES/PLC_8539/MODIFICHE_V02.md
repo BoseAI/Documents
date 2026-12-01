@@ -152,9 +152,9 @@ Ai tag `OM_TeT`, `CM_VisionSystem` e alle istanze dei tre AOI sono stati tolti i
 
 ## 7. Da fare / da confermare
 
-1. **I/O fisici:** `OM_TeT.Physical_Input` e `Physical_Output` non sono ancora collegati agli I/O reali, come nel progetto originale.
-2. **Emergenza → Clear Casepacker:** oggi usa `BB.St_Emergency_ImmediateStop`, che è attivo su ogni arresto immediato, non solo sul fungo. Da confermare il bit giusto.
-3. **Cassa abortita:** con `OUT_CaseF.xCaseAbortedForwardProcess` la riempitrice deve chiudere la cassa senza altri strati. Oggi questo bit inibisce solo il trigger camera (`xCamRowTriggerInhibition`), quindi la logica della riempitrice va integrata.
+1. **I/O fisici:** `OM_TeT.Physical_Input` e `Physical_Output` vanno collegati agli I/O reali secondo lo schema elettrico, a fine lavoro (li collega Mattia).
+2. **Emergenza → Clear Casepacker:** collegata a `BB.Rq_EmergencyImmediateStop` (fronte di salita), confermato.
+3. **Cassa abortita:** bit `OUT_CaseF.xCaseAbortedForwardProcess` confermato; l'integrazione nella riempitrice (chiudere la cassa senza altri strati) va fatta lato macchina. Oggi il bit inibisce solo il trigger camera.
 4. **Clear verso il SES:** partono solo dopo il reset allarmi dell'operatore con la zona vuota, come chiede la specifica (par. 9.1.2).
 5. **Pallet (fase 2):** la routine `VisionSystem_Pallet` non verifica, come nell'originale. Finché non la correggiamo il progetto non si scarica, a meno di cancellarla.
 6. **Prove:** le prove sono state fatte con un simulatore ladder sugli scenari della specifica (`generator/test_case_sim.py`) e con il controllo degli operandi (`generator/check8539.py`). L'import e la verifica in Studio 5000 vanno fatti sul PC con Studio 5000.
