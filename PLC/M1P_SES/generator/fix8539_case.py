@@ -732,6 +732,13 @@ PAL_MSG_MOVE = {29: 33}
 # righe ST da aggiornare in altri programmi (selettore modi)
 ST_REPLACE = [("(OM_TeT_HMI_PB.iSelSerializationMode = 3)", "OM_TeT.OUT_Machine.xSerializedProduct")]
 
+# --- estensioni usate dalla fase 2 (fix8539_pallet.py)
+MSG_TXT = {}
+NEW_AOIS = []            # AOI nuovi, inseriti dopo VisionSystem_Palletizer
+PALLET_ROUTINE = None    # rung della routine VisionSystem_Pallet (None = rung originali spostati)
+STRIP_TAGS = ["VisionSystem_Cam1", "VisionSystem_Cam2", "VisionSystem_GeneralManagement"]
+TEXT_REPLACE = []        # (nome programma, testo vecchio, testo nuovo, occorrenze attese)
+
 
 # =====================================================================================================
 # Patch del file L5X (chirurgia sul testo per non toccare il resto del progetto)
@@ -840,6 +847,38 @@ def strip_tag_data(txt, tagname, scope_start=0, scope_end=None):
     return txt[:s] + blk + txt[e:]
 
 
+def update_decorated(txt, changes):
+    """Aggiorna i dati Decorated dei tag che contengono le UDT modificate (membri aggiunti / rinominati)
+    e toglie il loro formato L5K (posizionale, non piu' valido). I valori esistenti restano."""
+    pat = re.compile(r'<(Structure|StructureMember)(?: Name="[^"]*")? DataType="(%s)">' % "|".join(map(re.escape, changes)))
+    hits = list(pat.finditer(txt))
+    touched = set()
+    for m in reversed(hits):
+        s, e = find_block(txt, re.escape(m.group(0)), m.group(1), m.start())
+        blk = txt[s:e]
+        adds, ren = changes[m.group(2)]
+        for old, new in ren.items():
+            blk = blk.replace('<DataValueMember Name="%s"' % old, '<DataValueMember Name="%s"' % new)
+        close = "</%s>" % m.group(1)
+        ins = "".join('<DataValueMember Name="%s" DataType="%s"%s Value="0"/>\r\n'
+                      % (n, t, "" if t == "BOOL" else ' Radix="Decimal"') for (n, t, d) in adds)
+        blk = blk[:len(blk) - len(close)] + ins + close
+        txt = txt[:s] + blk + txt[e:]
+        tpos = txt.rfind('<Tag Name="', 0, s)
+        touched.add(re.match(r'<Tag Name="([^"]+)"', txt[tpos:]).group(1))
+    for t in touched:
+        tpos = 0
+        while True:
+            tpos = txt.find('<Tag Name="%s" ' % t, tpos)
+            if tpos < 0:
+                break
+            s, e = find_block(txt, re.escape('<Tag Name="%s" ' % t), "Tag", tpos)
+            blk = re.sub(r'<Data Format="L5K">.*?</Data>\r\n', "", txt[s:e], flags=re.S)
+            txt = txt[:s] + blk + txt[e:]
+            tpos = s + len(blk)
+    return txt, touched
+
+
 def set_comment(txt, tagname, idx, text):
     s, e = find_block(txt, r'<Tag Name="%s" ' % tagname, "Tag")
     blk = txt[s:e]
@@ -860,6 +899,9 @@ def build(src, dst):
     for a in AOIS:
         s, e = find_block(txt, r'<AddOnInstructionDefinition Name="%s"' % a.name, "AddOnInstructionDefinition")
         txt = txt[:s] + crlf(aoi_xml(a)).rstrip("\r\n") + txt[e:]
+    if NEW_AOIS:
+        s, e = find_block(txt, r'<AddOnInstructionDefinition Name="VisionSystem_Palletizer"', "AddOnInstructionDefinition")
+        txt = txt[:e] + "\r\n" + crlf("".join(aoi_xml(a) for a in NEW_AOIS)).rstrip("\r\n") + txt[e:]
 
     # --- UDT
     for u in set(UDT_ADD) | set(UDT_RENAME):
@@ -883,6 +925,8 @@ def build(src, dst):
         for c, t in old_vs[25:]]
     r_pallet[0] = ("*** VISION PALLETIZER *** - FASE 2: da correggere (logica non ancora integrata, vedi rapporto di analisi)",
                    r_pallet[0][1])
+    if PALLET_ROUTINE is not None:
+        r_pallet = PALLET_ROUTINE
     r_main = ROUT_MAIN + old_main[2:]
     routines = [("Main_VisionSystem", r_main), ("VisionSystem_Modes", ROUT_MODES), ("VisionSystem_Infeed", r_infeed),
                 ("VisionSystem_Label", r_label), ("VisionSystem_Pallet", r_pallet)]
@@ -895,23 +939,37 @@ def build(src, dst):
     # tag di programma
     tg = ""
     for (n, t, v, d) in PROG_TAGS:
+        if v is None:   # istanza AOI / struttura: nessun valore, all'import valgono i default
+            tg += ('<Tag Name="%s" TagType="Base" DataType="%s" Constant="false" ExternalAccess="Read/Write" '
+                   'OpcUaAccess="None">\n%s</Tag>\n' % (n, t, desc_xml(d)))
+            continue
         tg += ('<Tag Name="%s" TagType="Base" DataType="%s" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" '
                'OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n' % (n, t, desc_xml(d), cdata(v)))
     prog = prog.replace("<Tags>\r\n", "<Tags>\r\n" + crlf(tg), 1)
-    for t in ("CM_VisionSystem", "VisionSystem_Cam1", "VisionSystem_Cam2", "VisionSystem_GeneralManagement"):
-        prog = strip_tag_data(prog, t)
+    for t in STRIP_TAGS:
+        if re.search(r'<Tag Name="%s" ' % t, prog):
+            prog = strip_tag_data(prog, t)
     txt = txt[:ps] + prog + txt[pe:]
 
-    # --- tag controller con struttura cambiata
-    ts, te = find_block(txt, r"<Tags>", "Tags", txt.find("</AddOnInstructionDefinitions>"))
-    ctrl = strip_tag_data(txt[ts:te], "OM_TeT")
-    txt = txt[:ts] + ctrl + txt[te:]
+    # --- tag con struttura cambiata: dati Decorated aggiornati, valori esistenti mantenuti
+    changes = {u: (UDT_ADD.get(u, []), UDT_RENAME.get(u, {})) for u in set(UDT_ADD) | set(UDT_RENAME)}
+    txt, touched = update_decorated(txt, changes)
+    build.touched = sorted(touched)
+
+    # --- sostituzioni puntuali in altri programmi
+    for prog_name, a, b, n in TEXT_REPLACE:
+        ps, pe = find_block(txt, r'<Program Name="%s"' % prog_name, "Program")
+        blk = txt[ps:pe]
+        assert (n is None and blk.count(a) > 0) or blk.count(a) == n, (prog_name, a, blk.count(a))
+        txt = txt[:ps] + blk.replace(a, b) + txt[pe:]
 
     # --- commenti allarmi / warning
     for i, t in ALRM_TXT.items():
         txt = set_comment(txt, "ALRM", i, t)
     for i, t in WRNG_TXT.items():
         txt = set_comment(txt, "WRNG", i, t)
+    for i, t in MSG_TXT.items():
+        txt = set_comment(txt, "MSG", i, t)
 
     # --- ST in altri programmi
     for a, b in ST_REPLACE:

@@ -149,6 +149,11 @@ class AOISim:
             if c:
                 st(ops[2], g(ops[0]) + g(ops[1]))
             return c
+        if ins == "OSF":
+            mem = g(ops[0])
+            st(ops[0], c)
+            st(ops[1], (not c) and mem)
+            return c
         if ins == "NOP":
             return c
         if ins == "InputFilter":

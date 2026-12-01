@@ -1,0 +1,283 @@
+# PLC 8539 (K0600) – Software visione: modifiche V03 (cartonatrice + pallettizzatore)
+
+File: `_8539_PLC_V03_Visione.L5X` è il progetto completo, generato da `_8539_PLC.L5X` con
+`generator/fix8539_pallet.py`, che include la fase 1 (`fix8539_case.py`).
+Si apre con Studio 5000 v38 tramite **File → Apri**, scegliendo il file .L5X.
+
+- **Fase 1:** zona 1 (Infeed, CIVS), zona 2 (Label, CLVS) e gestione dei modi di cartonatrice e pallet.
+- **Fase 2:** zona 3 (pallettizzatore) secondo la specifica pallet v2.0. Vedi il par. 8.
+
+## 1. Routine del programma `CPH2_RP4_OM_TeT`
+
+La vecchia routine unica `VisionSystem` è stata divisa per zone:
+
+| Routine | Contenuto |
+|---|---|
+| `Main_VisionSystem` | Chiama le routine qui sotto, poi gestisce l'inibizione del ciclo e l'azzeramento `FLL` come prima |
+| `VisionSystem_Modes` | AOI `VisionSystem_GeneralManagement`: selettore modi, bit modi cartonatrice e pallet, Print Data Transfer |
+| `VisionSystem_Infeed` | Ready to Pack / Packing (A451, A452, A480), condizioni di zona, AOI `VisionSystem_Cam1` |
+| `VisionSystem_Label` | Trigger della camera etichetta, condizioni zona etichettatura, A450, AOI `VisionSystem_Cam2`, uscita Clear Formed Case |
+| `VisionSystem_Pallet` | Pulsanti HMI pallet, telecamera ingresso pallet, segnali di pallettizzazione, commissioning, etichetta pallet, Pallet ID / RFID, esito sui pallet (par. 8) |
+| `VisionSystem_CounterSignal` | Invariata |
+
+## 2. Modi di funzionamento (selettore unico `OM_TeT_HMI_PB.iSelSerializationMode`)
+
+| Valore | Cartonatrice | Pallet | Prodotto |
+|---|---|---|---|
+| 0 | Modo 3 (SES disabilitato) | Modo 5 (SES disabilitato) | – |
+| 1 | Modo 1 (CIVS + stampante + CLVS) | Modo 1 (scanner etichetta pallet) | serializzato |
+| 2 | Modo 1 | Modo 3 (RFID + aggregazione MES) | serializzato |
+| 3 | Modo 2 (CIVS + stampante, senza CLVS) | Modo 1 | serializzato |
+| 4 | Modo 2 | Modo 3 | serializzato |
+| 5 | Modo 3 | Modo 2 | non serializzato |
+| 6 | Modo 3 | Modo 4 (RFID) | non serializzato |
+
+- **Cambio modo:**
+  - viene accettato solo a ciclo automatico fermo;
+  - con il SES della cartonatrice attivo genera un Clear Casepacker.
+- **Valore fuori 0..6:** A470 e tutto disabilitato.
+- **Bit prodotti:**
+  - modi della cartonatrice in `OM_TeT.OUT_Machine.xCaseMode1..3Active`;
+  - modi del pallet in `OM_TeT.OUT_Pal.xMode1..5Active` (numerazione della specifica v2.0); i vecchi `OUT_Machine.xMode1..4Active` non sono più usati (vedi par. 8.3);
+  - più `xCaseInfeedVisionEnabled`, `xCaseLabelVisionEnabled`, `xSerializedProduct`, `xPalletSESEnabled` e `iActualWorkingMode`.
+- **Valore 0:** resta "SES disabilitato", quindi le righe HMI che controllano `= 0` funzionano ancora.
+- **Programma `EM_PAL_T102/Config`:** le due righe con `iSelSerializationMode = 3` ora usano `OM_TeT.OUT_Machine.xSerializedProduct`.
+- **HMI:** va aggiornata la pagina di selezione modo con i valori 0..6.
+
+## 3. Correzioni principali
+
+**Cam1 – Case Infeed Vision System**
+- **Timeout e allarmi bloccati alti:** i timeout ora partono davvero, perché scrivono `.I_xSensor` e non più `.Q_xSensor`. Allarmi per segnale bloccato alto su Layer Passed, Layer Data Valid e Case Passed (par. 8.3.3).
+- **Retry (par. 8.1.3–8.1.4):** nuovo trigger senza Layer Confirmed. Un retry riuscito non scarta la cassa. A retry esauriti: Layer Confirmed, poi `OUT_CaseF.xCaseAbortedForwardProcess`, la cassa prosegue senza altri strati.
+- **Case Passed:** letto in una finestra (200 ms) sul fronte di discesa di Packing. Timeout A465 se Packing non scende dopo l'ultimo strato.
+- **Clear Pending Case / Clear Formed Case / Clear Casepacker:**
+  - escono una sola volta, quando la zona è vuota e l'operatore resetta l'allarme (A467, A468, A469);
+  - Clear Casepacker scatta su:
+    - first scan (rete o reboot);
+    - emergenza;
+    - abilitazione camera;
+    - cambio formato;
+    - cambio modo;
+    - caduta di Packing a metà cassa (A480);
+    - caduta di Station Ready della CLVS.
+- **Clear Casepacker:** ora è un'uscita vera, `PQ_HW_xClearCasepacker` → `Physical_Output.xClearCasePacker`.
+- **Uscita "elaborazione in corso":** ora va su `OUT_CaseF.xCameraRowElaborationInProgress`, che è il bit letto dall'inibizione trigger.
+- **Stop di fase:** su `BB.Rq_EmergencyPhaseStop`; prima era sullo stato `St_Emergency_PhaseStop`.
+
+**Cam2 – Case Label Vision System**
+- **Tabella 6.2.2.8:**
+
+  | Pass/Fail | SDF | Esito |
+  |---|---|---|
+  | alto | alto | buona |
+  | alto | basso | stop + A462 + scarto |
+  | basso | qualsiasi | scarto |
+
+- **Data Valid mancante:** warning W026 e scarto, senza stop (par. 8.2.4).
+- **Timeout:** prima scattavano subito, perché il filtro era usato come TOF invece che come TON.
+- **Zona etichettatura:** genera **Clear Formed Case**. Il segnale extra "Clear Labeling Zone" non è più usato. Tolta la doppia bobina su `xClearFormedCaseZone`.
+- **Consecutive faults:** passa ad A464; prima condivideva A462.
+
+**Print Data Transfer Trigger** (`Physical_Output.xCaseLabelDownload`): ora parte 1 s dopo la caduta di Ready to Pack (parametro), cioè prima della chiudicartoni (par. 6.2.1.3). Prima partiva al passaggio verso l'etichettatrice.
+
+**Consenso discesa elevatore:**
+- `OUT_CaseF.xLifterDescentConsent` viene settato al Layer Confirmed e resettato alla richiesta di foto successiva;
+- la riempitrice lo aspetta già quando è attivo `UM_Config.CP.TeTWithFeedbackEachLayer`;
+- prima non lo scriveva nessuno.
+
+## 4. Allarmi (testi in inglese nei commenti di `ALRM` / `WRNG`)
+
+Tutti nel blocco riservato al T&T A449–A504. Nessun indice usato da altre parti della macchina è stato toccato.
+
+| Indice | Testo |
+|---|---|
+| A450 | Vision system: Anomaly presence data inside labeler's data buffer (invariato, ora memorizzato) |
+| A451 | Case Infeed Vision System Station Not Ready ('Packing' not received after 'Ready to Pack') |
+| A452 | Case Infeed Vision System: 'Packing' signal went unexpectedly high |
+| A453 | Case Infeed Vision System Timing Fault ('Layer Data Valid' not received) |
+| A454 | Case Infeed Vision System: 'Layer Data Valid' signal unexpected |
+| A455 | Case Infeed Vision System Layer Passed Result Signal Error (stuck high) |
+| A456 | Case Infeed Vision System Case Passed Signal Error (stuck high) |
+| A457 | Case Infeed Vision System Consecutive Faults |
+| A458 | Case Label Vision System Not Ready |
+| A459 | Case Label Vision System Data Valid Signal Error (stuck high) |
+| A460 | Case Label Vision System: 'Data Valid' signal unexpected |
+| A461 | Case Label Vision System Pass/Fail Result Signal Error (stuck high) |
+| A462 | Case Label Serialization Data Failure |
+| A463 | Case Infeed Vision System Layer Data Valid Signal Error (stuck high) – **nuovo** |
+| A464 | Case Label Vision System Consecutive Faults – **nuovo** |
+| A465 | Case Infeed Vision System: 'Packing' not dropped after last 'Layer Confirmed' – **nuovo** |
+| A466 | Case Label Vision System Serialization Data Failure Signal Error (stuck high) |
+| A467 | Remove Case from Packing Position (Clear Pending Case) – **nuovo** |
+| A468 | Remove Case from Formed Case area (Clear Formed Case) – **nuovo** |
+| A469 | Clear Casepacker: remove all in-process and formed cases – **nuovo** |
+| A470 | Vision system: invalid working mode selection – **nuovo** |
+| A480 | Case Infeed Vision System: 'Packing' signal went unexpectedly low (Clear Casepacker) |
+| W026 | Case Label Vision System Timing Fault ('Data Valid' not received, case ejected) – **nuovo** |
+| W050 | Vision system disabled |
+
+Gli allarmi sono memorizzati negli AOI. Si resettano con `BB.Alarm_ResetRisingEdge` quando la condizione è rientrata.
+
+Gli allarmi del pallettizzatore sono nel par. 8.4.
+
+## 5. Parametri (tag di programma, da HMI come `Program:CPH2_RP4_OM_TeT.<nome>`)
+
+| Tag | Default | Significato |
+|---|---|---|
+| `iPar_CIVS_NumberRetry` | 0 | Case Infeed Retry Input |
+| `diPar_CIVS_TriggerDelay` | 0 ms | Trigger Delay Preset CIVS |
+| `diPar_CIVS_DataValidTimeout` | 3000 ms | Data Valid Timer Preset CIVS |
+| `diPar_CLVS_TriggerDelay` | 0 ms | Trigger Delay Preset CLVS |
+| `diPar_CLVS_DataValidTimeout` | 3000 ms | Data Valid Timer Preset CLVS |
+| `diPar_SignalStuckHighTime` | 3000 ms | Segnale bloccato alto |
+| `diPar_PrintDataTransferDelay` | 1000 ms | Ritardo Print Data Transfer dopo caduta Ready to Pack |
+
+Casse KO consecutive: `SYS.N[54]` (CIVS) e `SYS.N[128]` (CLVS), come prima. Con 0 la funzione è disabilitata.
+
+## 6. Membri UDT aggiunti
+
+- `UDT_OM_TeT_OUT_Machine`:
+  - `xCaseMode1Active`, `xCaseMode2Active`, `xCaseMode3Active`;
+  - `xCaseInfeedVisionEnabled`, `xCaseLabelVisionEnabled`;
+  - `xSerializedProduct`, `xPalletSESEnabled`;
+  - `iActualWorkingMode`.
+- `UDT_OM_TeT_IN_CaseF`: `xRqCleanFormedCaseZone`, `xRqClearCasepacker`.
+- `UDT_OM_TeT_OUT_CaseF`: `xCaseAbortedForwardProcess`.
+- `UDT_CM_VisionSystem`:
+  - rinominati `xFillingClosingZoneProductPresence` → `xFillingZoneProductPresence` e `xFillingClosingZoneCleanNotCompleted` → `xFillingZoneCleanNotCompleted`;
+  - aggiunti alcuni bit interni.
+
+Altri membri aggiunti nella fase 2: vedi par. 8. Per i tag con struttura cambiata i valori salvati sono mantenuti (par. 8.6); solo le istanze degli AOI riscritti partono dai default.
+
+## 7. Da fare / da confermare
+
+1. **I/O fisici:** `OM_TeT.Physical_Input` e `Physical_Output` vanno collegati agli I/O reali secondo lo schema elettrico, a fine lavoro (li collega Mattia).
+2. **Emergenza → Clear Casepacker:** collegata a `BB.Rq_EmergencyImmediateStop` (fronte di salita), confermato.
+3. **Cassa abortita:** bit `OUT_CaseF.xCaseAbortedForwardProcess` confermato. L'integrazione nella riempitrice (chiudere la cassa senza altri strati) va fatta lato macchina. Oggi il bit inibisce solo il trigger camera.
+4. **Clear verso il SES:** Clear Pending, Clear Formed, Clear Casepacker e Clear Pallet partono solo dopo il reset allarmi dell'operatore con la zona vuota, come chiede la specifica (par. 9.1.2).
+5. **Cassa persa dal robot:** `OM_TeT.IN_Pal.xCaseLost` (Case Dropped) va scritto dalla logica robot quando si perde la presa. Oggi nessuno lo scrive.
+6. **HMI:**
+   - pulsanti Clear Pallet, Partial Pallet e Release In Process Pallet;
+   - parametri pallet (par. 8.5);
+   - pagina modi 0..6.
+7. **Prove:** fatte con un simulatore ladder sugli scenari delle due specifiche (`generator/test_case_sim.py`, `generator/test_pallet_sim.py`) e con il controllo degli operandi (`generator/check8539.py`: 0 errori nella parte visione, nessun errore nuovo nel resto del progetto). L'import e la verifica in Studio 5000 vanno fatti sul PC con Studio 5000.
+
+## 8. Fase 2 – Pallettizzatore (specifica pallet v2.0)
+
+### 8.1 Funzioni per modo pallet
+
+| Funzione | Modo 1 | Modo 2 | Modo 3 | Modo 4 | Modo 5 |
+|---|---|---|---|---|---|
+| Telecamera ingresso pallet (PIVS) | sì | sì | sì | sì | – |
+| Segnali di pallettizzazione (Case Picked … Pallet Complete, Clear Pallet) | sì | – | sì | – | – |
+| Etichetta pallet con scanner manuale + stacklight | sì | – | – | – | – |
+| Commissioning MES (Pass/Fail, Data Valid, MES Failure) | – | – | sì | – | – |
+| Pallet ID RFID + Pallet Ready + eco LU1/LU2 + heartbeat | – | – | sì | sì | – |
+
+Bit in `OM_TeT.OUT_Machine`:
+- `xPalletSESEnabled`;
+- `xPalletBuildSignalsEnabled`;
+- `xPalletLabelEnabled`;
+- `xPalletCommissioningEnabled`;
+- `xPalletIDEnabled`.
+
+### 8.2 AOI
+
+| AOI | Contenuto |
+|---|---|
+| `VisionSystem_CamRobot` (riscritto) | PIVS: trigger quando il robot è in posizione di controllo, esito su `OUT_Pal.xPosProd1CheckOK/NoOK`. Data Valid mancante → scarto + W021. Caduta Station Ready a pallet in costruzione → Clear Pallet |
+| `VisionSystem_Palletizer` (riscritto) | Case Picked, Case On Pallet (20 ms prima di Case Released), Case Released, Case Dropped, Partial Pallet Complete → Pallet Complete, Pallet Complete trattenuto finché manca l'esito del pallet precedente, commissioning (tabella 6.2.2.9), Clear Pallet |
+| `VisionSystem_PalletLabel` (nuovo) | Scanner etichetta pallet: verde lampeggiante in attesa di scansione; dopo la scansione, luce fissa per 10 s su `OUT.P8062_02_1/2/3` (tabella 6.2.2.6) |
+| `VisionSystem_PalletID` (nuovo) | Dopo la lettura RFID: Pallet Ready, eco `PAL_OEM.Pallet_LC_LU2` confrontata con LU1. Heartbeat HB1 (PLC) / HB2 (SES) con timeout di 2 s |
+
+### 8.3 Collegamenti con la macchina
+
+**Robot (`EM_PAL_T102/Cycle_AutoRobot_T102`):**
+- il passo 35 (robot in posizione check) alza `IN_Pal.xRqTriggerCam1`: è la foto della camera pallet;
+- i passi 36 e 37 leggono `OUT_Pal.xPosProd1CheckOK/NoOK` per decidere fra deposito e scarto;
+- nei rung 17 e 18 la condizione `OUT_Machine.xTeTEnabled` (T&T cartonatrice) è stata sostituita da `xPalletSESEnabled`.
+
+**`EM_PAL_Infeed_T121/Config`:**
+- `xTeTMode3_Aggregation3Levels` era forzato a 0, quindi il robot non passava mai dalla camera;
+- ora vale `OM_TeT.OUT_Machine.xPalletSESEnabled`.
+
+**Lettori RFID (`OM_Option`, pallettizzazione e uscita):**
+- erano abilitati con `OUT_Machine.xMode1/2Active`, che nessuno scriveva;
+- ora usano `OUT_Machine.xPalletIDEnabled` (Modi 3 e 4, come la specifica);
+- la lettura scrive LU1 come prima;
+- la richiesta di lettura parte all'arrivo del pallet vuoto in Pos4.
+
+**Segnali macchina usati:**
+
+| Segnale verso il SES | Origine in macchina |
+|---|---|
+| Case Picked | Fine prelievo: `OM_Interface.Pal_xProdRdy` resettato con testa occupata |
+| Case On Pallet | `IN_Pal.xCaseOnPallet` |
+| Case Released senza On Pallet | `IN_Pal.xCaseRejected` (che ora viene resettato) e `IN_Pal.xCaseInSampling` |
+| Pallet Complete | `IN_Pal.xPalletComplete` (DO.x81 dal robot, ora resettato) o pulsante Release In Process Pallet |
+
+**Clear Pallet** (`IN_Pal.xRqCleanPalletZone`), su:
+- pulsante HMI;
+- first scan;
+- cambio modo;
+- inizio lotto (`OM_BatchManagement_HMI_PB.St_StartBatch`);
+- caduta di Station Ready;
+- Pallet ID OPC Mismatch;
+- MES Failure.
+
+**Esito pallet:** nel registro pallet ci sono i nuovi `St_xPalletGood`, `St_xPalletBad` e `St_xPalletRFIDGood`. L'esito viene assegnato al pallet completo più vecchio che non ha ancora un esito (Pos8, poi Pos6, poi Pos4), come nella logica originale.
+
+**Luci uscita AGV:** `OUT.P8062_01_x` non esiste fra le uscite, quindi ora vanno su `Physical_Output.xPalletExitLightGreen` e `xPalletExitLightRed`, da collegare.
+
+### 8.4 Allarmi pallet
+
+| Indice | Testo |
+|---|---|
+| A471 | Pallet Infeed Vision System Station Not Ready |
+| A472 | Case Dropped |
+| A473 | Clear Pallet: remove in-process pallet and cases from palletizer (Unexpected product present) |
+| A474 | Pallet ID OPC Mismatch |
+| A475 | Pallet Infeed Vision System Result Stuck High |
+| A476 | Pallet Infeed Vision System Timing Fault Stuck High |
+| A477 | Pallet Commissioning Timing Fault |
+| A478 | Pallet Level Machine to SES Heartbeat Timing Fault |
+| A479 | Commissioned Pallet System Result Stuck High |
+| A481 | Commissioned Pallet System Timing Fault Stuck High |
+| A482 | Pallet Label Vision System Timing Fault |
+| A483 | Pallet Label Vision System Result Stuck High |
+| A484 | Pallet Label Vision System Timing Fault Stuck High |
+| A485 | Pallet Label Vision System Serialization Data Failure Stuck High |
+| A486 | Pallet MES Failure Stuck High |
+| A487 | Pallet Infeed Vision System: 'Data Valid' signal unexpected |
+| A488 | Commissioned Pallet: 'Data Valid' signal unexpected |
+| W021 | Pallet Infeed Vision System Timing Fault ('Data Valid' not received, case ejected) |
+| W022 | Pallet ID Timeout |
+| W023 | MES Failure: Communication/Pallet Inventory Creation |
+| W024 | Pallet Aggregation failure. Remove inventory from MES |
+| W025 | Pallet Label not scanned within the Pallet Label Vision System window |
+| M027 | Remove pallet from palletizing area (vision system working mode changed) |
+| M028 | Good Pallet Label |
+| M030 | Pallet Label - Serialization Data Failure |
+| M032 | Pallet Label - Inspection Failed |
+| M033 | Pallet Label waiting to be scanned |
+
+A489–A492 restano liberi.
+
+### 8.5 Parametri pallet (tag di programma)
+
+| Tag | Default | Significato |
+|---|---|---|
+| `xHMI_RqClearPallet` | – | Pulsante Clear Pallet (solo a macchina ferma, altrimenti MSG12) |
+| `xHMI_RqPartialPallet` | – | Pulsante Partial Pallet |
+| `xHMI_RqReleasePalletInProcess` | – | Pulsante Release In Process Pallet |
+| `diPar_PIVS_TriggerDelay` | 0 ms | Trigger Delay Preset PIVS |
+| `diPar_PIVS_DataValidWindow` | 1000 ms | Data Valid Window PIVS |
+| `diPar_PalletReadyWindow` | 5000 ms | Pallet Ready Window (eco LU2) |
+| `diPar_CommissioningWindow` | 30000 ms | Pallet Commissioning Window Timeout |
+| `diPar_PalletLabelWindow` | 600000 ms | Pallet Label Vision System Window Timeout |
+
+I valori di default vanno concordati con Systech in FAT.
+
+### 8.6 Tag con struttura cambiata
+
+I tag con struttura cambiata sono `OM_TeT`, `CM_VisionSystem` e `OM_ShiftPalChange_HMI`. Nel file i valori sono stati mantenuti: è stato aggiornato il formato Decorated e tolto quello L5K, che è posizionale. Solo le istanze degli AOI riscritti partono dai valori di default.
