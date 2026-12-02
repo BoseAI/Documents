@@ -6791,72 +6791,82 @@ Comment : Startup Base_Flex]]>
 </Member>
 <Member Name="xCasePickedEvent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis30" BitNumber="5" ExternalAccess="Read/Write">
 <Description>
-<![CDATA[Case picked by robot (pulse)]]>
+<![CDATA[Case inspected by Pallet Infeed Vision System -> Case Picked (pulse)]]>
 </Description>
 </Member>
-<Member Name="xCaseReleasedNotOnPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis30" BitNumber="6" ExternalAccess="Read/Write">
+<Member Name="xCaseOnPalletEvent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis30" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case deposited on pallet, known to SES (pulse)]]>
+</Description>
+</Member>
+<Member Name="xCaseKnownToSES" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis30" BitNumber="7" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Case on robot head already signalled to SES with Case Picked]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_CM_Vis31" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xCaseReleasedNotOnPallet" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="0" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Case released to reject/sampling (pulse)]]>
 </Description>
 </Member>
-<Member Name="xRqPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis30" BitNumber="7" ExternalAccess="Read/Write">
+<Member Name="xRqPalletComplete" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="1" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet complete request]]>
 </Description>
 </Member>
-<Member Name="ZZZZZZZZZZUDT_CM_Vis31" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
-<Member Name="xRqPalletCompleteHMI" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="0" ExternalAccess="Read/Write">
+<Member Name="xRqPalletCompleteHMI" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="2" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[HMI Release In Process Pallet]]>
 </Description>
 </Member>
-<Member Name="xRqPartialPalletHMI" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="1" ExternalAccess="Read/Write">
+<Member Name="xRqPartialPalletHMI" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="3" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[HMI Partial Pallet]]>
 </Description>
 </Member>
-<Member Name="xPalletCompleteSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="2" ExternalAccess="Read/Write">
+<Member Name="xPalletCompleteSent" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="4" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet Complete sent (pulse)]]>
 </Description>
 </Member>
-<Member Name="xPalLabelGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="3" ExternalAccess="Read/Write">
+<Member Name="xPalLabelGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="5" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet label good (pulse)]]>
 </Description>
 </Member>
-<Member Name="xPalLabelBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="4" ExternalAccess="Read/Write">
+<Member Name="xPalLabelBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="6" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet label inspection failed (pulse)]]>
 </Description>
 </Member>
-<Member Name="xPalLabelSerializationBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="5" ExternalAccess="Read/Write">
+<Member Name="xPalLabelSerializationBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="7" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet label serialization data failure (pulse)]]>
 </Description>
 </Member>
-<Member Name="xPalResultGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="6" ExternalAccess="Read/Write">
+<Member Name="ZZZZZZZZZZUDT_CM_Vis32" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="xPalResultGood" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="0" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet result good (pulse)]]>
 </Description>
 </Member>
-<Member Name="xPalResultBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis31" BitNumber="7" ExternalAccess="Read/Write">
+<Member Name="xPalResultBad" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="1" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet result bad (pulse)]]>
 </Description>
 </Member>
-<Member Name="ZZZZZZZZZZUDT_CM_Vis32" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
-<Member Name="xRFIDReadFailed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="0" ExternalAccess="Read/Write">
+<Member Name="xRFIDReadFailed" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="2" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[RFID read failed (pulse)]]>
 </Description>
 </Member>
-<Member Name="xRFIDPalToBeChecked" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="1" ExternalAccess="Read/Write">
+<Member Name="xRFIDPalToBeChecked" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="3" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Empty pallet already in Pos4 to be checked]]>
 </Description>
 </Member>
-<Member Name="xPalletIDCheckInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="2" ExternalAccess="Read/Write">
+<Member Name="xPalletIDCheckInProgress" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_CM_Vis32" BitNumber="4" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Pallet ID check in progress]]>
 </Description>
@@ -65883,6 +65893,14 @@ Comment	: Starting Software
 <![CDATA[0]]>
 </DefaultData>
 </Parameter>
+<Parameter Name="Q_xCaseInspected" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
+<Description>
+<![CDATA[Pulse: result received from SES (good or bad) -> Case Picked (par. 8.2-8.4)]]>
+</Description>
+<DefaultData Format="L5K">
+<![CDATA[0]]>
+</DefaultData>
+</Parameter>
 <Parameter Name="Q_ALRM_StationNotReady" TagType="Base" DataType="BOOL" Usage="Output" Radix="Decimal" Required="true" Visible="true" ExternalAccess="Read Only">
 <Description>
 <![CDATA[ALRM: Pallet Infeed Vision System Station Not Ready]]>
@@ -66007,13 +66025,21 @@ Comment	: Starting Software
 </Rung>
 <Rung Number="1" Type="N">
 <Comment>
+<![CDATA[Reset uscita impulsiva]]>
+</Comment>
+<Text>
+<![CDATA[OTU(Q_xCaseInspected);]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
 <![CDATA[Camera non pronta: "Station Ready" basso, macchina ferma (par. 6.2.2.3)]]>
 </Comment>
 <Text>
 <![CDATA[XIC(I_xCameraEnable)XIO(I_xCameraWorking)[OTE(Q_ALRM_StationNotReady) ,OTL(iq_xPhaseStopRequest) ];]]>
 </Text>
 </Rung>
-<Rung Number="2" Type="N">
+<Rung Number="3" Type="N">
 <Comment>
 <![CDATA[Caduta "Station Ready" a pallet in costruzione -> Clear Pallet (par. 8.14)]]>
 </Comment>
@@ -66021,7 +66047,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)XIO(I_xCameraWorking)ONS(Impulsi[0])XIO(I_xFirstScan)XIC(I_xPalletBuildInProgress)OTL(iq_xRqClearPallet);]]>
 </Text>
 </Rung>
-<Rung Number="3" Type="N">
+<Rung Number="4" Type="N">
 <Comment>
 <![CDATA[Rq Reset Camera]]>
 </Comment>
@@ -66029,7 +66055,7 @@ Comment	: Starting Software
 <![CDATA[XIC(iq_xResetCameraRq)[MOVE(0,i_StepInspection) ,OTU(xRqTriggerMem) ,OTU(iq_xResetCameraRq) ];]]>
 </Text>
 </Rung>
-<Rung Number="4" Type="N">
+<Rung Number="5" Type="N">
 <Comment>
 <![CDATA[Richiesta foto dal robot (fronte)]]>
 </Comment>
@@ -66037,7 +66063,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraRqTrigger)ONS(Impulsi[1])XIC(I_xCameraEnable)[OTL(xRqTriggerMem) ,OTU(iq_xInspectionGood) ,OTU(iq_xInspectionBad) ];]]>
 </Text>
 </Rung>
-<Rung Number="5" Type="N">
+<Rung Number="6" Type="N">
 <Comment>
 <![CDATA[Trigger Delay Preset]]>
 </Comment>
@@ -66045,22 +66071,22 @@ Comment	: Starting Software
 <![CDATA[XIC(xRqTriggerMem)EQ(i_StepInspection,0)XIC(I_xCameraEnable)OTE(TON_DelayPhysicalTrigger.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="6" Type="N">
+<Rung Number="7" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_DelayPhysicalTrigger,I_DelayPhysicalTrigger,0);]]>
 </Text>
 </Rung>
-<Rung Number="7" Type="N">
+<Rung Number="8" Type="N">
 <Text>
 <![CDATA[XIC(TON_DelayPhysicalTrigger.Q_xSensor)ONS(Impulsi[2])[OTE(TOFF_PhysicalTrigger.I_xSensor) ,OTU(xRqTriggerMem) ,MOVE(1,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="8" Type="N">
+<Rung Number="9" Type="N">
 <Text>
 <![CDATA[InputFilter(TOFF_PhysicalTrigger,0,I_DurationPhysicalTrigger);]]>
 </Text>
 </Rung>
-<Rung Number="9" Type="N">
+<Rung Number="10" Type="N">
 <Comment>
 <![CDATA[Physical Output - TRIGGER (par. 6.4.1)]]>
 </Comment>
@@ -66068,7 +66094,7 @@ Comment	: Starting Software
 <![CDATA[XIC(TOFF_PhysicalTrigger.Q_xSensor)OTE(PQ_HW_xCamTrigger);]]>
 </Text>
 </Rung>
-<Rung Number="10" Type="N">
+<Rung Number="11" Type="N">
 <Comment>
 <![CDATA[Camera segnale "Data Valid" inaspettato]]>
 </Comment>
@@ -66076,7 +66102,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)XIC(PI_HW_xCamDataValid)ONS(Impulsi[5])NE(i_StepInspection,1)XIO(I_xFirstScan)[OTL(xAlmDataValidUnexpected) ,OTL(iq_xPhaseStopRequest) ];]]>
 </Text>
 </Rung>
-<Rung Number="11" Type="N">
+<Rung Number="12" Type="N">
 <Comment>
 <![CDATA[STEP 1: fronte di salita di "Data Valid" (par. 6.2.2.1-2)]]>
 </Comment>
@@ -66084,7 +66110,7 @@ Comment	: Starting Software
 <![CDATA[EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,MOVE(2,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="12" Type="N">
+<Rung Number="13" Type="N">
 <Comment>
 <![CDATA[STEP 2: Pass/Fail raccolto per tutta la durata di "Data Valid"]]>
 </Comment>
@@ -66092,15 +66118,15 @@ Comment	: Starting Software
 <![CDATA[EQ(i_StepInspection,2)XIC(PI_HW_xCamPassFailResult)OTL(xPassFailSeen);]]>
 </Text>
 </Rung>
-<Rung Number="13" Type="N">
+<Rung Number="14" Type="N">
 <Comment>
-<![CDATA[Esito alla fine di "Data Valid"]]>
+<![CDATA[Esito alla fine di "Data Valid": la cassa e' ispezionata (buona o KO) -> Case Picked verso il SES]]>
 </Comment>
 <Text>
-<![CDATA[EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) OTL(iq_xInspectionGood) ,XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];]]>
+<![CDATA[EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) OTL(iq_xInspectionGood) ,XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,OTL(Q_xCaseInspected) ,MOVE(0,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="15" Type="N">
 <Comment>
 <![CDATA[Data Valid mancante: warning e scarto, nessun arresto (par. 8.5)]]>
 </Comment>
@@ -66108,17 +66134,17 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="16" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="17" Type="N">
 <Text>
 <![CDATA[XIC(TON_TimeoutDataValid.Q_xSensor)ONS(Impulsi[4])[OTL(xAlmTimingFault) ,OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
+<Rung Number="18" Type="N">
 <Comment>
 <![CDATA[Fail Safe: segnali bloccati alti (par. 8.14)]]>
 </Comment>
@@ -66126,22 +66152,22 @@ Comment	: Starting Software
 <![CDATA[XIC(PI_HW_xCamDataValid)OTE(TON_StuckHighDataValid.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="18" Type="N">
+<Rung Number="19" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighDataValid,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="19" Type="N">
+<Rung Number="20" Type="N">
 <Text>
 <![CDATA[XIC(PI_HW_xCamPassFailResult)OTE(TON_StuckHighPassFail.I_xSensor);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="21" Type="N">
 <Text>
 <![CDATA[InputFilter(TON_StuckHighPassFail,I_DelayFaultStuckHigh,0);]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="22" Type="N">
 <Comment>
 <![CDATA[La cassa in ispezione va allo scarto e la macchina si ferma]]>
 </Comment>
@@ -66149,12 +66175,12 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)[XIC(TON_StuckHighDataValid.Q_xSensor) OTL(xAlmDataValidStuckHigh) ,XIC(TON_StuckHighPassFail.Q_xSensor) OTL(xAlmPassFailStuckHigh) ];]]>
 </Text>
 </Rung>
-<Rung Number="22" Type="N">
+<Rung Number="23" Type="N">
 <Text>
 <![CDATA[[XIC(xAlmDataValidStuckHigh) ,XIC(xAlmPassFailStuckHigh) ][OTL(iq_xPhaseStopRequest) ,NE(i_StepInspection,0) [OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ] ];]]>
 </Text>
 </Rung>
-<Rung Number="23" Type="N">
+<Rung Number="24" Type="N">
 <Comment>
 <![CDATA[Reset allarmi]]>
 </Comment>
@@ -66162,7 +66188,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xAlarmReset)[OTU(xAlmTimingFault) ,XIO(TON_StuckHighDataValid.Q_xSensor) OTU(xAlmDataValidStuckHigh) ,XIO(TON_StuckHighPassFail.Q_xSensor) OTU(xAlmPassFailStuckHigh) ,XIO(PI_HW_xCamDataValid) OTU(xAlmDataValidUnexpected) ];]]>
 </Text>
 </Rung>
-<Rung Number="24" Type="N">
+<Rung Number="25" Type="N">
 <Comment>
 <![CDATA[Uscite allarmi e warning]]>
 </Comment>
@@ -66170,7 +66196,7 @@ Comment	: Starting Software
 <![CDATA[[XIC(xAlmTimingFault) OTE(Q_WRNG_CamTimingFault) ,XIC(xAlmPassFailStuckHigh) OTE(Q_ALRM_CamPassFailStuckHigh) ,XIC(xAlmDataValidStuckHigh) OTE(Q_ALRM_CamDataValidStuckHigh) ,XIC(xAlmDataValidUnexpected) OTE(Q_ALRM_CamDataValidUnexpected) ];]]>
 </Text>
 </Rung>
-<Rung Number="25" Type="N">
+<Rung Number="26" Type="N">
 <Comment>
 <![CDATA[Camera abilitata]]>
 </Comment>
@@ -66178,7 +66204,7 @@ Comment	: Starting Software
 <![CDATA[XIC(I_xCameraEnable)OTE(Q_xCameraEnabled);]]>
 </Text>
 </Rung>
-<Rung Number="26" Type="N">
+<Rung Number="27" Type="N">
 <Comment>
 <![CDATA[Ispezione in corso]]>
 </Comment>
@@ -66186,7 +66212,7 @@ Comment	: Starting Software
 <![CDATA[[NE(i_StepInspection,0) ,XIC(xRqTriggerMem) ]OTE(Q_xCamElaborationInProgress);]]>
 </Text>
 </Rung>
-<Rung Number="27" Type="N">
+<Rung Number="28" Type="N">
 <Comment>
 <![CDATA[Rq Reset Camera]]>
 </Comment>
@@ -316932,6 +316958,8 @@ SHIFT POS6 => POS PROD
 <DataValueMember Name="xPalletInBuild" DataType="BOOL" Value="0"/>
 <DataValueMember Name="xPalletZoneCleanNotCompleted" DataType="BOOL" Value="0"/>
 <DataValueMember Name="xCasePickedEvent" DataType="BOOL" Value="0"/>
+<DataValueMember Name="xCaseOnPalletEvent" DataType="BOOL" Value="0"/>
+<DataValueMember Name="xCaseKnownToSES" DataType="BOOL" Value="0"/>
 <DataValueMember Name="xCaseReleasedNotOnPallet" DataType="BOOL" Value="0"/>
 <DataValueMember Name="xRqPalletComplete" DataType="BOOL" Value="0"/>
 <DataValueMember Name="xRqPalletCompleteHMI" DataType="BOOL" Value="0"/>
@@ -317549,21 +317577,13 @@ B4500_01]]>
 </Rung>
 <Rung Number="6" Type="N">
 <Comment>
-<![CDATA[Case Picked: fine prelievo robot (Pal_xProdRdy resettato con testa occupata, Cycle_AutoRobot passo 3)]]>
+<![CDATA[Case Released solo per casse note al SES (Case Picked gia' inviato dopo l'esito della camera ingresso pallet). Una cassa senza esito (Data Valid mancante, campionamento senza ispezione) viene scartata senza segnali al SES (par. 8.5)]]>
 </Comment>
 <Text>
-<![CDATA[XIO(OM_Interface.Pal_xProdRdy)ONS(CM_VisionSystem.axTrig[12])XIC(OM_TeT.IN_Pal.xRbtCasePicked)XIO(BB.FirstScan)OTE(CM_VisionSystem.xCasePickedEvent);]]>
+<![CDATA[[XIC(OM_TeT.IN_Pal.xCaseOnPallet) XIC(CM_VisionSystem.xCaseKnownToSES) OTE(CM_VisionSystem.xCaseOnPalletEvent) ,[XIC(OM_TeT.IN_Pal.xCaseRejected) ,XIC(OM_TeT.IN_Pal.xCaseInSampling) ] ONS(CM_VisionSystem.axTrig[13]) XIC(CM_VisionSystem.xCaseKnownToSES) OTE(CM_VisionSystem.xCaseReleasedNotOnPallet) ];]]>
 </Text>
 </Rung>
 <Rung Number="7" Type="N">
-<Comment>
-<![CDATA[Cassa rilasciata allo scarto o al campionamento (Case Released senza Case On Pallet)]]>
-</Comment>
-<Text>
-<![CDATA[[XIC(OM_TeT.IN_Pal.xCaseRejected) ,XIC(OM_TeT.IN_Pal.xCaseInSampling) ]ONS(CM_VisionSystem.axTrig[13])OTE(CM_VisionSystem.xCaseReleasedNotOnPallet);]]>
-</Text>
-</Rung>
-<Rung Number="8" Type="N">
 <Comment>
 <![CDATA[Pallet completo: dal robot (DO.x81) o da pulsante Release In Process Pallet]]>
 </Comment>
@@ -317571,15 +317591,15 @@ B4500_01]]>
 <![CDATA[[XIC(OM_TeT.IN_Pal.xPalletComplete) ,XIC(CM_VisionSystem.xRqPalletCompleteHMI) ]OTE(CM_VisionSystem.xRqPalletComplete);]]>
 </Text>
 </Rung>
-<Rung Number="9" Type="N">
+<Rung Number="8" Type="N">
 <Comment>
 <![CDATA[Segnali di pallettizzazione + commissioning (Pallet Mode 1 / 3)]]>
 </Comment>
 <Text>
-<![CDATA[VisionSystem_Palletizer(VisionSystem_Palletizer,OM_TeT.Physical_Input.xCommPalPassFailResult,OM_TeT.Physical_Input.xCommPalDataValid,OM_TeT.Physical_Input.xCommPalMESFailure,150,20,diPar_CommissioningWindow,diPar_SignalStuckHighTime,OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled,OM_TeT.OUT_Machine.xPalletCommissioningEnabled,CM_VisionSystem.xCasePickedEvent,OM_TeT.IN_Pal.xCaseOnPallet,CM_VisionSystem.xCaseReleasedNotOnPallet,OM_TeT.IN_Pal.xCaseLost,CM_VisionSystem.xRqPartialPalletHMI,CM_VisionSystem.xRqPalletComplete,OM_TeT.OUT_Pal.xPalletLabelPending,CM_VisionSystem.xPalletZoneCleanNotCompleted,BB.FirstScan,BB.Alarm_ResetRisingEdge,OM_TeT.IN_Pal.xRqCleanPalletZone,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCasePicked,OM_TeT.Physical_Output.xCaseOnPallet,OM_TeT.Physical_Output.xCaseReleased,OM_TeT.Physical_Output.xCaseDropped,OM_TeT.Physical_Output.xPartialPalletComplete,OM_TeT.Physical_Output.xPalletComplete,OM_TeT.Physical_Output.xClearPallet,OM_TeT.OUT_Pal.xPalletCompletePending,CM_VisionSystem.xPalletCompleteSent,OM_TeT.OUT_Pal.xPalletAggregationInProgress,OM_TeT.OUT_Pal.xPalletAccepted,OM_TeT.OUT_Pal.xPalletRejected,ALRM[472],ALRM[473],ALRM[477],WRNG[23],WRNG[24],ALRM[479],ALRM[481],ALRM[486],ALRM[488]);]]>
+<![CDATA[VisionSystem_Palletizer(VisionSystem_Palletizer,OM_TeT.Physical_Input.xCommPalPassFailResult,OM_TeT.Physical_Input.xCommPalDataValid,OM_TeT.Physical_Input.xCommPalMESFailure,150,20,diPar_CommissioningWindow,diPar_SignalStuckHighTime,OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled,OM_TeT.OUT_Machine.xPalletCommissioningEnabled,CM_VisionSystem.xCasePickedEvent,CM_VisionSystem.xCaseOnPalletEvent,CM_VisionSystem.xCaseReleasedNotOnPallet,OM_TeT.IN_Pal.xCaseLost,CM_VisionSystem.xRqPartialPalletHMI,CM_VisionSystem.xRqPalletComplete,OM_TeT.OUT_Pal.xPalletLabelPending,CM_VisionSystem.xPalletZoneCleanNotCompleted,BB.FirstScan,BB.Alarm_ResetRisingEdge,OM_TeT.IN_Pal.xRqCleanPalletZone,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCasePicked,OM_TeT.Physical_Output.xCaseOnPallet,OM_TeT.Physical_Output.xCaseReleased,OM_TeT.Physical_Output.xCaseDropped,OM_TeT.Physical_Output.xPartialPalletComplete,OM_TeT.Physical_Output.xPalletComplete,OM_TeT.Physical_Output.xClearPallet,OM_TeT.OUT_Pal.xPalletCompletePending,CM_VisionSystem.xPalletCompleteSent,OM_TeT.OUT_Pal.xPalletAggregationInProgress,OM_TeT.OUT_Pal.xPalletAccepted,OM_TeT.OUT_Pal.xPalletRejected,ALRM[472],ALRM[473],ALRM[477],WRNG[23],WRNG[24],ALRM[479],ALRM[481],ALRM[486],ALRM[488]);]]>
 </Text>
 </Rung>
-<Rung Number="10" Type="N">
+<Rung Number="9" Type="N">
 <Comment>
 <![CDATA[Richieste consumate]]>
 </Comment>
@@ -317587,12 +317607,20 @@ B4500_01]]>
 <![CDATA[[XIC(CM_VisionSystem.xRqPalletComplete) [OTU(OM_TeT.IN_Pal.xPalletComplete) ,OTU(CM_VisionSystem.xRqPalletCompleteHMI) ] ,XIC(CM_VisionSystem.xCaseReleasedNotOnPallet) OTU(OM_TeT.IN_Pal.xCaseRejected) ,XIC(CM_VisionSystem.xPalletCompleteSent) OTU(CM_VisionSystem.xRqPartialPalletHMI) ];]]>
 </Text>
 </Rung>
-<Rung Number="11" Type="N">
+<Rung Number="10" Type="N">
 <Comment>
 <![CDATA[Pallet Infeed Vision System (PIVS): foto con robot in posizione di controllo (Cycle_AutoRobot passo 35), esito su OUT_Pal.xPosProd1CheckOK/NoOK (passi 36-37)]]>
 </Comment>
 <Text>
-<![CDATA[VisionSystem_CamRobot(VisionSystem_CamRobot,OM_TeT.Physical_Input.xCamPalDataValid,OM_TeT.Physical_Input.xCamPalPassFailResult,diPar_PIVS_TriggerDelay,100,diPar_PIVS_DataValidWindow,diPar_SignalStuckHighTime,CM_VisionSystem.xCamPalEnable,CM_VisionSystem.xCamPalWorking,OM_TeT.IN_Pal.xRqTriggerCam1,CM_VisionSystem.xPalletInBuild,BB.FirstScan,BB.Alarm_ResetRisingEdge,OM_TeT.OUT_Pal.xPosProd1CheckOK,OM_TeT.OUT_Pal.xPosProd1CheckNoOK,OM_TeT.IN_Pal.xRqCleanPalletZone,CM_VisionSystem.xCamPalRqReset,BB.Rq_EmergencyPhaseStop,OM_TeT.Physical_Output.xCamPalTrigger,OM_TeT.OUT_Pal.xCameraEnabled,OM_TeT.OUT_Pal.xCameraInspectionInProgress,ALRM[471],WRNG[21],ALRM[475],ALRM[476],ALRM[487]);]]>
+<![CDATA[VisionSystem_CamRobot(VisionSystem_CamRobot,OM_TeT.Physical_Input.xCamPalDataValid,OM_TeT.Physical_Input.xCamPalPassFailResult,diPar_PIVS_TriggerDelay,100,diPar_PIVS_DataValidWindow,diPar_SignalStuckHighTime,CM_VisionSystem.xCamPalEnable,CM_VisionSystem.xCamPalWorking,OM_TeT.IN_Pal.xRqTriggerCam1,CM_VisionSystem.xPalletInBuild,BB.FirstScan,BB.Alarm_ResetRisingEdge,OM_TeT.OUT_Pal.xPosProd1CheckOK,OM_TeT.OUT_Pal.xPosProd1CheckNoOK,OM_TeT.IN_Pal.xRqCleanPalletZone,CM_VisionSystem.xCamPalRqReset,BB.Rq_EmergencyPhaseStop,OM_TeT.Physical_Output.xCamPalTrigger,OM_TeT.OUT_Pal.xCameraEnabled,OM_TeT.OUT_Pal.xCameraInspectionInProgress,CM_VisionSystem.xCasePickedEvent,ALRM[471],WRNG[21],ALRM[475],ALRM[476],ALRM[487]);]]>
+</Text>
+</Rung>
+<Rung Number="11" Type="N">
+<Comment>
+<![CDATA[Cassa nota al SES: da Case Picked (esito camera) fino a Case Released / Case Dropped]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(CM_VisionSystem.xCasePickedEvent) OTL(CM_VisionSystem.xCaseKnownToSES) ,[XIC(CM_VisionSystem.xCaseOnPalletEvent) ,XIC(CM_VisionSystem.xCaseReleasedNotOnPallet) ,XIC(OM_TeT.IN_Pal.xCaseLost) ,XIO(OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled) ] OTU(CM_VisionSystem.xCaseKnownToSES) ];]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">

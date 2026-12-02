@@ -267,6 +267,44 @@ ok(s["OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletGood"] and not s["OM_Shif
    "commissioning PF alto: pallet in Pos4 marcato buono")
 ok(not p.alarms(PAL_ALRM) and not s["BB.Rq_EmergencyPhaseStop"], "nessun allarme pallet: %s" % p.alarms(PAL_ALRM))
 
+print("== Case Picked dopo l'ispezione: cassa KO e cassa senza Data Valid (par. 8.3, 8.5)")
+def robot_case(dv, pf, end):
+    p.trace.clear()
+    s["OM_TeT.OUT_Pal.xPosProd1CheckOK"] = s["OM_TeT.OUT_Pal.xPosProd1CheckNoOK"] = False     # robot passo 0
+    s["OM_Interface.Pal_xProdRdy"] = True
+    p.run(50, watch=WP)
+    s["OM_TeT.IN_Pal.xRbtCasePicked"] = True
+    s["OM_Interface.Pal_xProdRdy"] = False
+    p.run(300, watch=WP)
+    picked_before = p.pulses("OM_TeT.Physical_Output.xCasePicked")
+    s["OM_TeT.IN_Pal.xRqTriggerCam1"] = True
+    if dv:
+        p.at(300, lambda: (p.set_raw("xCamPalDataValid", True), p.set_raw("xCamPalPassFailResult", pf)))
+        p.at(330, lambda: (p.set_raw("xCamPalDataValid", False), p.set_raw("xCamPalPassFailResult", False)))
+    p.run(1600, watch=WP)
+    s["OM_TeT.IN_Pal.xRqTriggerCam1"] = False
+    s[end] = True                  # robot: deposito (impulso) o scarto (latch)
+    p.run(10, watch=WP)
+    if end == "OM_TeT.IN_Pal.xCaseOnPallet":
+        s[end] = False
+    s["OM_TeT.IN_Pal.xRbtCasePicked"] = False
+    p.run(500, watch=WP)
+    rel = [v for t, w, v in p.trace if w == "OM_TeT.Physical_Output.xCaseReleased"]
+    on_at_rel = [x for (t, w, v), (t2, w2, x) in zip(
+        [e for e in p.trace if e[1] == "OM_TeT.Physical_Output.xCaseReleased"],
+        [e for e in p.trace if e[1] == "OM_TeT.Physical_Output.xCaseOnPallet"]) if v]
+    return picked_before, p.pulses("OM_TeT.Physical_Output.xCasePicked"), p.pulses("OM_TeT.Physical_Output.xCaseReleased"), any(on_at_rel)
+pb, pk, rl, onp = robot_case(True, True, "OM_TeT.IN_Pal.xCaseOnPallet")
+ok(pb == 0 and pk == 1 and rl == 1 and onp, "cassa buona: Case Picked solo dopo l'esito, poi Released con On Pallet")
+pb, pk, rl, onp = robot_case(True, False, "OM_TeT.IN_Pal.xCaseRejected")
+ok(pb == 0 and pk == 1 and rl == 1 and not onp and s["OM_TeT.OUT_Pal.xPosProd1CheckNoOK"],
+   "cassa KO: Case Picked dopo l'esito, poi Released senza On Pallet")
+pb, pk, rl, onp = robot_case(False, False, "OM_TeT.IN_Pal.xCaseRejected")
+ok(pk == 0 and rl == 0 and s["OM_TeT.OUT_Pal.xPosProd1CheckNoOK"] and s["WRNG[21]"],
+   "Data Valid mancante: scarto + W021, nessun Case Picked / Released al SES")
+p.reset()
+p.run(100)
+
 print("== Heartbeat: SES che non risponde")
 p.hb_alive = False
 p.run(4000)

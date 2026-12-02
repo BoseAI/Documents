@@ -47,6 +47,7 @@ V.io("iq_xPhaseStopRequest", "BOOL", "Request emergency with movement phase stop
 V.out("PQ_HW_xCamTrigger", "BOOL", "Physical Output - PALLET INFEED VISION SYSTEM TRIGGER")
 V.out("Q_xCameraEnabled", "BOOL", "Camera Enabled")
 V.out("Q_xCamElaborationInProgress", "BOOL", "Camera inspection In Progress")
+V.out("Q_xCaseInspected", "BOOL", "Pulse: result received from SES (good or bad) -> Case Picked (par. 8.2-8.4)")
 V.out("Q_ALRM_StationNotReady", "BOOL", "ALRM: Pallet Infeed Vision System Station Not Ready")
 V.out("Q_WRNG_CamTimingFault", "BOOL", "WRNG: Pallet Infeed Vision System Timing Fault")
 V.out("Q_ALRM_CamPassFailStuckHigh", "BOOL", "ALRM: Pallet Infeed Vision System Result Stuck High")
@@ -60,6 +61,7 @@ filters(V, ["TON_DelayPhysicalTrigger", "TOFF_PhysicalTrigger", "TON_TimeoutData
             "TON_StuckHighPassFail"])
 R = V.rung
 R("NOP();", REV + REF_P + " - par. 6.2.2.1-3, 6.4.1, 8.5, 8.14")
+R("OTU(Q_xCaseInspected);", "Reset uscita impulsiva")
 R("XIC(I_xCameraEnable)XIO(I_xCameraWorking)[OTE(Q_ALRM_StationNotReady) ,OTL(iq_xPhaseStopRequest) ];",
   "Camera non pronta: \"Station Ready\" basso, macchina ferma (par. 6.2.2.3)")
 R("XIC(I_xCameraEnable)XIO(I_xCameraWorking)ONS(Impulsi[0])XIO(I_xFirstScan)XIC(I_xPalletBuildInProgress)OTL(iq_xRqClearPallet);",
@@ -79,7 +81,8 @@ R("EQ(i_StepInspection,1)XIC(PI_HW_xCamDataValid)[OTU(xPassFailSeen) ,MOVE(2,i_S
   "STEP 1: fronte di salita di \"Data Valid\" (par. 6.2.2.1-2)")
 R("EQ(i_StepInspection,2)XIC(PI_HW_xCamPassFailResult)OTL(xPassFailSeen);", "STEP 2: Pass/Fail raccolto per tutta la durata di \"Data Valid\"")
 R("EQ(i_StepInspection,2)XIO(PI_HW_xCamDataValid)XIO(PQ_HW_xCamTrigger)[XIC(xPassFailSeen) OTL(iq_xInspectionGood) "
-  ",XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,MOVE(0,i_StepInspection) ];", "Esito alla fine di \"Data Valid\"")
+  ",XIO(xPassFailSeen) OTL(iq_xInspectionBad) ,OTL(Q_xCaseInspected) ,MOVE(0,i_StepInspection) ];",
+  "Esito alla fine di \"Data Valid\": la cassa e' ispezionata (buona o KO) -> Case Picked verso il SES")
 R("XIC(I_xCameraEnable)EQ(i_StepInspection,1)XIO(PI_HW_xCamDataValid)OTE(TON_TimeoutDataValid.I_xSensor);",
   "Data Valid mancante: warning e scarto, nessun arresto (par. 8.5)")
 R("InputFilter(TON_TimeoutDataValid,I_DelayTimeoutDataValid,0);")
@@ -451,6 +454,7 @@ CALL_V = V.call("VisionSystem_CamRobot", {
     "iq_xRqClearPallet": "OM_TeT.IN_Pal.xRqCleanPalletZone", "iq_xResetCameraRq": CM + "xCamPalRqReset",
     "iq_xPhaseStopRequest": "BB.Rq_EmergencyPhaseStop", "PQ_HW_xCamTrigger": Q + "xCamPalTrigger",
     "Q_xCameraEnabled": "OM_TeT.OUT_Pal.xCameraEnabled", "Q_xCamElaborationInProgress": "OM_TeT.OUT_Pal.xCameraInspectionInProgress",
+    "Q_xCaseInspected": CM + "xCasePickedEvent",
     "Q_ALRM_StationNotReady": "ALRM[471]", "Q_WRNG_CamTimingFault": "WRNG[21]", "Q_ALRM_CamPassFailStuckHigh": "ALRM[475]",
     "Q_ALRM_CamDataValidStuckHigh": "ALRM[476]", "Q_ALRM_CamDataValidUnexpected": "ALRM[487]"})
 
@@ -460,7 +464,7 @@ CALL_B = B.call("VisionSystem_Palletizer", {
     "I_DelayTimeoutCommissioning": "diPar_CommissioningWindow", "I_DelayFaultStuckHigh": "diPar_SignalStuckHighTime",
     "I_xBuildSignalsEnable": "OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled",
     "I_xCommissioningEnable": "OM_TeT.OUT_Machine.xPalletCommissioningEnabled", "I_xCasePicked": CM + "xCasePickedEvent",
-    "I_xCaseDepositedOnPallet": "OM_TeT.IN_Pal.xCaseOnPallet", "I_xCaseReleasedNotOnPallet": CM + "xCaseReleasedNotOnPallet",
+    "I_xCaseDepositedOnPallet": CM + "xCaseOnPalletEvent", "I_xCaseReleasedNotOnPallet": CM + "xCaseReleasedNotOnPallet",
     "I_xCaseDropped": "OM_TeT.IN_Pal.xCaseLost", "I_xRqPartialPallet": CM + "xRqPartialPalletHMI",
     "I_xRqPalletComplete": CM + "xRqPalletComplete", "I_xPalletCompleteBlocked": "OM_TeT.OUT_Pal.xPalletLabelPending",
     "I_xCleanPalletZoneNotCompleted": CM + "xPalletZoneCleanNotCompleted", "I_xFirstScan": "BB.FirstScan",
@@ -537,12 +541,11 @@ ROUT_PALLET = [
      "[[NE(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0) ,NE(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0) ,XIC(OM_TeT.IN_Pal.xRbtCasePicked) ] "
      "OTE(" + CM + "xPalletInBuild) ,[XIC(" + CM + "xPalletInBuild) ,XIC(OM_ShiftCases_HMI.Pos_Robot.St_xCasePresence) ] OTE("
      + CM + "xPalletZoneCleanNotCompleted) ];"),
-    ("Case Picked: fine prelievo robot (Pal_xProdRdy resettato con testa occupata, Cycle_AutoRobot passo 3)",
-     "XIO(OM_Interface.Pal_xProdRdy)ONS(" + CM + "axTrig[12])XIC(OM_TeT.IN_Pal.xRbtCasePicked)XIO(BB.FirstScan)OTE(" + CM
-     + "xCasePickedEvent);"),
-    ("Cassa rilasciata allo scarto o al campionamento (Case Released senza Case On Pallet)",
-     "[XIC(OM_TeT.IN_Pal.xCaseRejected) ,XIC(OM_TeT.IN_Pal.xCaseInSampling) ]ONS(" + CM + "axTrig[13])OTE(" + CM
-     + "xCaseReleasedNotOnPallet);"),
+    ("Case Released solo per casse note al SES (Case Picked gia' inviato dopo l'esito della camera ingresso pallet). "
+     "Una cassa senza esito (Data Valid mancante, campionamento senza ispezione) viene scartata senza segnali al SES (par. 8.5)",
+     "[XIC(OM_TeT.IN_Pal.xCaseOnPallet) XIC(" + CM + "xCaseKnownToSES) OTE(" + CM + "xCaseOnPalletEvent) ,[XIC(OM_TeT.IN_Pal.xCaseRejected) "
+     ",XIC(OM_TeT.IN_Pal.xCaseInSampling) ] ONS(" + CM + "axTrig[13]) XIC(" + CM + "xCaseKnownToSES) OTE(" + CM
+     + "xCaseReleasedNotOnPallet) ];"),
     ("Pallet completo: dal robot (DO.x81) o da pulsante Release In Process Pallet",
      "[XIC(OM_TeT.IN_Pal.xPalletComplete) ,XIC(" + CM + "xRqPalletCompleteHMI) ]OTE(" + CM + "xRqPalletComplete);"),
     ("Segnali di pallettizzazione + commissioning (Pallet Mode 1 / 3)", CALL_B),
@@ -551,6 +554,10 @@ ROUT_PALLET = [
      + "xPalletCompleteSent) OTU(" + CM + "xRqPartialPalletHMI) ];"),
     ("Pallet Infeed Vision System (PIVS): foto con robot in posizione di controllo (Cycle_AutoRobot passo 35), "
      "esito su OUT_Pal.xPosProd1CheckOK/NoOK (passi 36-37)", CALL_V),
+    ("Cassa nota al SES: da Case Picked (esito camera) fino a Case Released / Case Dropped",
+     "[XIC(" + CM + "xCasePickedEvent) OTL(" + CM + "xCaseKnownToSES) ,[XIC(" + CM + "xCaseOnPalletEvent) ,XIC(" + CM
+     + "xCaseReleasedNotOnPallet) ,XIC(OM_TeT.IN_Pal.xCaseLost) ,XIO(OM_TeT.OUT_Machine.xPalletBuildSignalsEnabled) ] OTU(" + CM
+     + "xCaseKnownToSES) ];"),
     ("Etichetta pallet con scanner manuale + stacklight (Pallet Mode 1)", CALL_S),
     ("Pallet ID: pallet vuoto gia' presente in Pos4 da (ri)verificare (first scan, cambio modo, dopo Clear Pallet)",
      "[XIC(BB.FirstScan) ,XIC(" + CM + "xWorkingModeChanged) ,XIC(" + Q + "xClearPallet) ONS(" + CM + "axTrig[16]) ]XIC(" + POS4
@@ -660,7 +667,9 @@ F.UDT_ADD["UDT_OM_PalChange_SingleStationShift"] = [
 F.UDT_ADD["UDT_CM_VisionSystem"] += [(n, "BOOL", d) for n, d in [
     ("xCamPalRqReset", "Rq reset Pallet Infeed Vision System"), ("xPalletInBuild", "Pallet in build"),
     ("xPalletZoneCleanNotCompleted", "Pallet area not yet cleared (Clear Pallet)"),
-    ("xCasePickedEvent", "Case picked by robot (pulse)"), ("xCaseReleasedNotOnPallet", "Case released to reject/sampling (pulse)"),
+    ("xCasePickedEvent", "Case inspected by Pallet Infeed Vision System -> Case Picked (pulse)"),
+    ("xCaseOnPalletEvent", "Case deposited on pallet, known to SES (pulse)"),
+    ("xCaseKnownToSES", "Case on robot head already signalled to SES with Case Picked"), ("xCaseReleasedNotOnPallet", "Case released to reject/sampling (pulse)"),
     ("xRqPalletComplete", "Pallet complete request"), ("xRqPalletCompleteHMI", "HMI Release In Process Pallet"),
     ("xRqPartialPalletHMI", "HMI Partial Pallet"), ("xPalletCompleteSent", "Pallet Complete sent (pulse)"),
     ("xPalLabelGood", "Pallet label good (pulse)"), ("xPalLabelBad", "Pallet label inspection failed (pulse)"),

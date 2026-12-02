@@ -215,9 +215,10 @@ Bit in `OM_TeT.OUT_Machine`:
 
 | Segnale verso il SES | Origine in macchina |
 |---|---|
-| Case Picked | Fine prelievo: `OM_Interface.Pal_xProdRdy` resettato con testa occupata |
+| Case Picked | Esito della camera ingresso pallet ricevuto (buono o KO), impulso `Q_xCaseInspected` di `VisionSystem_CamRobot` (par. 8.2–8.4). Senza Data Valid nessun Case Picked (par. 8.5) |
 | Case On Pallet | `IN_Pal.xCaseOnPallet` |
 | Case Released senza On Pallet | `IN_Pal.xCaseRejected` (che ora viene resettato) e `IN_Pal.xCaseInSampling` |
+| Consenso ai Case Released | `CM_VisionSystem.xCaseKnownToSES`: si setta con Case Picked e si resetta con Released o Dropped. Una cassa mai ispezionata (Data Valid mancante, campionamento) viene scartata senza segnali al SES |
 | Pallet Complete | `IN_Pal.xPalletComplete` (DO.x81 dal robot, ora resettato) o pulsante Release In Process Pallet |
 
 **Clear Pallet** (`IN_Pal.xRqCleanPalletZone`), su:
@@ -335,3 +336,7 @@ Script in `generator/`. Si lanciano tutte con `run_all_checks.sh <originale.L5X>
 | `CPH2_RP4_OM_TeT_FastInput`: "Invalid name" | `Stretch_xCamLabelSerializationDataFailure` e `Stretch_xPalLabelSerializationDataFailure` avevano 41 caratteri (max 40) | Le istanze si chiamano `Filter_<segnale>` |
 
 Il nuovo controllo `rules5000.py` riproduce esattamente questi errori sul file precedente; sul file corretto non trova problemi.
+
+### 9.5 Case Picked (02-12-2026)
+
+Prima Case Picked veniva dato al prelievo del robot. In tutti gli scenari della specifica (par. 8.2, 8.3, 8.4, 8.6) va invece dato **dopo l'esito della camera ingresso pallet**, sia per la cassa buona sia per quella KO. Corretto; aggiunte le prove d'integrazione per cassa buona, cassa KO e Data Valid mancante.
