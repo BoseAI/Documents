@@ -26630,27 +26630,22 @@ THERMAL OVERLOAD]]>
 <![CDATA[SES: PALLET PASS/FAIL RESULT - commissioned pallet (schema 4500: Local:2:I.Data.3)]]>
 </Description>
 </Member>
-<Member Name="TeT_CP_INFEED_PACKING" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="2" ExternalAccess="Read/Write">
-<Description>
-<![CDATA[SES: PACKING - Case Infeed Vision System (manca sullo schema 4500)]]>
-</Description>
-</Member>
-<Member Name="TeT_CP_INFEED_CASEPASSED" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="3" ExternalAccess="Read/Write">
+<Member Name="TeT_CP_INFEED_CASEPASSED" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="2" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[SES: CASE PASSED - Case Infeed Vision System (manca sullo schema 4500)]]>
 </Description>
 </Member>
-<Member Name="TeT_PAL_LABEL_PASSFAIL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="4" ExternalAccess="Read/Write">
+<Member Name="TeT_PAL_LABEL_PASSFAIL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="3" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[SES: PASS/FAIL RESULT - Pallet Label Vision System (manca sullo schema 4500)]]>
 </Description>
 </Member>
-<Member Name="TeT_PAL_LABEL_DATAVALID" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="5" ExternalAccess="Read/Write">
+<Member Name="TeT_PAL_LABEL_DATAVALID" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="4" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[SES: DATA VALID - Pallet Label Vision System (manca sullo schema 4500)]]>
 </Description>
 </Member>
-<Member Name="TeT_PAL_LABEL_SER_DATAFAILURE" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="6" ExternalAccess="Read/Write">
+<Member Name="TeT_PAL_LABEL_SER_DATAFAILURE" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="5" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[SES: SERIALIZATION DATA FAILURE - Pallet Label Vision System (manca sullo schema 4500)]]>
 </Description>
@@ -129308,7 +129303,6 @@ Pneumatic brake dual channel safety instance]]>
 <DataValueMember Name="_TeTReserved" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_INFEED_READY" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_COMMIS_PASSFAIL" DataType="BOOL" Value="0"/>
-<DataValueMember Name="TeT_CP_INFEED_PACKING" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_CP_INFEED_CASEPASSED" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_LABEL_PASSFAIL" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_LABEL_DATAVALID" DataType="BOOL" Value="0"/>
@@ -129747,7 +129741,6 @@ Pneumatic brake dual channel safety instance]]>
 <DataValueMember Name="_TeTReserved" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_INFEED_READY" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_COMMIS_PASSFAIL" DataType="BOOL" Value="0"/>
-<DataValueMember Name="TeT_CP_INFEED_PACKING" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_CP_INFEED_CASEPASSED" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_LABEL_PASSFAIL" DataType="BOOL" Value="0"/>
 <DataValueMember Name="TeT_PAL_LABEL_DATAVALID" DataType="BOOL" Value="0"/>

@@ -836,7 +836,10 @@ def add_udt_members(txt, udt, members, renames, descs):
     prefix = hosts[0][0] if hosts else "ZZZZZZZZZZ" + udt[:10]
     idx = max(int(h[1]) for h in hosts) + 1 if hosts else 0
     new, bit, host = [], 8, None
+    esistenti = set(re.findall(r'<Member Name="([^"]+)"', blk))
     for (n, t, d) in members:
+        assert n not in esistenti, "%s: il membro %s esiste gia'" % (udt, n)
+        esistenti.add(n)
         if t == "BOOL":
             if bit >= 8:
                 host = "%s%d" % (prefix, idx)

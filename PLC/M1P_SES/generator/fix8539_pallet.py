@@ -842,7 +842,6 @@ F.ROUT_MAIN.append(("", "JSR(VisionSystem_Outputs,0);"))
 F.UDT_ADD["UDT_UM_IN"] = [
     ("TeT_PAL_INFEED_READY", "BOOL", "SES: PALLET INFEED STATION READY (schema 4500: Local:1:I.Data.24)"),
     ("TeT_PAL_COMMIS_PASSFAIL", "BOOL", "SES: PALLET PASS/FAIL RESULT - commissioned pallet (schema 4500: Local:2:I.Data.3)"),
-    ("TeT_CP_INFEED_PACKING", "BOOL", "SES: PACKING - Case Infeed Vision System (manca sullo schema 4500)"),
     ("TeT_CP_INFEED_CASEPASSED", "BOOL", "SES: CASE PASSED - Case Infeed Vision System (manca sullo schema 4500)"),
     ("TeT_PAL_LABEL_PASSFAIL", "BOOL", "SES: PASS/FAIL RESULT - Pallet Label Vision System (manca sullo schema 4500)"),
     ("TeT_PAL_LABEL_DATAVALID", "BOOL", "SES: DATA VALID - Pallet Label Vision System (manca sullo schema 4500)"),

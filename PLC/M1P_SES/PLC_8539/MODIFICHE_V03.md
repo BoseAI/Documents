@@ -351,7 +351,7 @@ Gli ingressi SES vanno associati nella routine `CPH2_RP4_OM_TeT_FastInput/Map_SE
 
 | Segnale SES | Tag | Schema 4500 |
 |---|---|---|
-| Packing (cassa ingresso) | IN.TeT_CP_INFEED_PACKING | **manca** |
+| Packing (cassa ingresso) | IN.TeT_CP_INFEED_PACKING (già esistente) | **manca** |
 | Layer Data Valid | IN.TeT_CP_INFEED_DATAVALID | Local:1:I.Data.21 |
 | Layer Passed | IN.TeT_CP_INFEED_PASSFAIL | Local:1:I.Data.25 |
 | Case Passed | IN.TeT_CP_INFEED_CASEPASSED | **manca** |
@@ -386,3 +386,7 @@ In più sullo schema, non usati dalla specifica: CIVS Station Ready (IN.TeT_CP_I
 | Luci uscita pallet verde / rossa | OUT.TeT_PAL_EXIT_LIGHT_GREEN / _RED (nuovi) | **mancano** |
 
 In più sullo schema, non usate dalla specifica: Item In Row, Row Complete, Layer In Case, Layer Complete, Layer Release, Clear Case, Case Complete, Clear Row, Clear Layer, Pick Set Qty 2–4, Clear Accumulator, Clear Pallet In-Progress.
+
+### 10.3 Correzione import (02-12-2026)
+
+`TeT_CP_INFEED_PACKING` esisteva già in UDT_UM_IN ed era stato aggiunto una seconda volta: il membro duplicato faceva fallire UDT_UM_IN, quindi il tag `IN` e tutte le routine che lo usano (circa 800 errori). Tolto il duplicato; il generatore ora si ferma se un membro esiste già e `rules5000.py` controlla i nomi duplicati (UDT, AOI, tag, routine, dati dei tag). Verificato che i dati di IN, IN_Clear, OUT, OUT_Clear corrispondono ai rispettivi UDT e che MemInput/MemOutput sono identiche all'originale.

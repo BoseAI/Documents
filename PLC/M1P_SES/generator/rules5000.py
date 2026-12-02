@@ -95,6 +95,31 @@ def check(path):
                     out.add("%s/%s rung %s: %s" % (p.get("Name"), rt.get("Name"), g.get("Number"), e))
     for t in c.find("Tasks"):
         name(t.get("Name"), "task")
+
+    def dup(names, where):
+        seen = set()
+        for n in names:
+            if n is None:
+                continue
+            if n.lower() in seen:
+                out.add("nome duplicato: %s [%s]" % (n, where))
+            seen.add(n.lower())
+
+    dup([d.get("Name") for d in c.find("DataTypes")] + [a.get("Name") for a in c.find("AddOnInstructionDefinitions")], "tipi")
+    for d in c.find("DataTypes"):
+        dup([m.get("Name") for m in d.find("Members")], "UDT " + d.get("Name"))
+    for a in c.find("AddOnInstructionDefinitions"):
+        dup([x.get("Name") for x in a.iter("Parameter")] + [x.get("Name") for x in a.iter("LocalTag")], "AOI " + a.get("Name"))
+    dup([t.get("Name") for t in c.find("Tags")], "tag controller")
+    dup([p.get("Name") for p in c.find("Programs")], "programmi")
+    dup([t.get("Name") for t in c.find("Tasks")], "task")
+    for p in c.find("Programs"):
+        dup([t.get("Name") for t in p.find("Tags")], "tag programma " + p.get("Name"))
+        dup([r.get("Name") for r in p.find("Routines")], "routine " + p.get("Name"))
+    # dati decorati dei tag: membri ripetuti nella stessa struttura
+    for st in c.iter("Structure"):
+        dup([m.get("Name") for m in st if m.tag in ("DataValueMember", "StructureMember", "ArrayMember")],
+            "dati tag, struttura " + str(st.get("DataType")))
     return out
 
 
