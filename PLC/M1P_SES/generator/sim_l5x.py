@@ -13,6 +13,21 @@ import xml.etree.ElementTree as ET
 from sim_ladder import tokenize, parse
 
 
+def _clear(v):
+    """FLL(0,...): azzera una struttura (stringhe vuote, numeri 0, bit 0)."""
+    if isinstance(v, dict):
+        if set(v) == {"LEN", "DATA"}:
+            return {"LEN": 0, "DATA": ""}
+        return {k: _clear(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_clear(x) for x in v]
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return 0
+    return v
+
+
 class Timer:
     def __init__(self):
         self.PRE = 0
@@ -47,6 +62,8 @@ class Ctx:
 
     # -------------------------------------------------------------- risoluzione operandi
     def _walk(self, op, create=True):
+        # indici indiretti: Size[diIdx] -> Size[5]
+        op = re.sub(r"\[([A-Za-z_][\w.]*)\]", lambda m: "[%d]" % int(self.get(m.group(1))), op)
         parts = re.findall(r"[^.\[\]]+|\[\d+\]", op)
         cur, key_owner, key = None, self.v, None
         # chiave piatta piu' lunga presente
@@ -150,7 +167,28 @@ class Ctx:
             if c:
                 st(ops[1], copy.deepcopy(g(ops[0])))
             return c
-        if ins in ("FLL", "NOP", "JSR"):
+        if ins == "FLL":
+            if c:
+                st(ops[1], _clear(g(ops[1])))
+            return c
+        if ins == "STOD":
+            if c:
+                v = g(ops[0])
+                m = re.match(r"\s*([-+]?\d+)", v["DATA"][:v["LEN"]] if isinstance(v, dict) else str(v))
+                st(ops[1], int(m.group(1)) if m else 0)
+            return c
+        if ins == "DTOS":
+            if c:
+                st(ops[1], new_string(str(int(g(ops[0])))))
+            return c
+        if ins in ("MUL", "DIV"):
+            if c:
+                a, b = int(g(ops[0])), int(g(ops[1]))
+                st(ops[2], a * b if ins == "MUL" else int(a / b))
+            return c
+        if ins == "GSV":
+            return c
+        if ins in ("NOP", "JSR"):
             if ins == "JSR" and c:
                 self.sim.jsr(self, ops[0])
             return c

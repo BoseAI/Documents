@@ -15,7 +15,7 @@ BUILTIN = {"TIMER": {"PRE": "DINT", "ACC": "DINT", "EN": "BOOL", "TT": "BOOL", "
 INTEGER = {"SINT", "INT", "DINT", "LINT", "USINT", "UINT", "UDINT"}
 INSTR = {"XIC", "XIO", "OTE", "OTL", "OTU", "ONS", "OSF", "OSR", "TON", "TOF", "RTO", "RES", "MOVE", "MOV", "ADD", "SUB",
          "MUL", "DIV", "EQ", "EQU", "NE", "NEQ", "GE", "GEQ", "LE", "LEQ", "GT", "GRT", "LT", "LES", "COP", "CPS", "NOP",
-         "JSR", "CLR", "FLL", "LIM"}
+         "JSR", "CLR", "FLL", "LIM", "STOD", "DTOS", "GSV"}
 
 
 class Project:
@@ -55,6 +55,8 @@ class Project:
     def resolve(self, op, scope):
         """scope: dict nome -> (tipo, dim)."""
         op = op.strip()
+        if (op.startswith("'") and op.endswith("'")) or op in ("WallClockTime", "LocalDateTime"):
+            return True
         if op.startswith("S:") or re.fullmatch(r"-?\d+(\.\d+)?", op) or re.fullmatch(r"Local:\d+:[IO]\.Data\.\d+", op):
             return True
         parts = re.split(r"\.(?![^\[]*\])", op)
