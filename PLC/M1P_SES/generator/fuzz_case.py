@@ -58,7 +58,7 @@ def run_cam1(seed, n_cases, stretch, smin, smax, retries):
     rnd = random.Random(seed)
     sim = Sim(sys.argv[1] if len(sys.argv) > 1 else "../PLC_8539/_8539_PLC_V03_Visione.L5X")
     a = AOIRunner(sim, "VisionSystem_Cam1")
-    base = dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DurationLayerConfirmSignal=150,
+    base = dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DurationLayerConfirmSignal=150,
                 I_DelayFaultTimeoutLayerDataValid=3000, I_DelayFaultTimeoutPackingCase=3000, I_DurationCasePassedWindow=200,
                 I_DelayFaultStuckHigh=3000, I_DurationClearPendingCase=150, I_DurationClearFormedCase=150,
                 I_DurationClearCasepacker=150, I_xCameraEnable=True, I_xTeTActive=True, I_xZoneManagementActive=True,
@@ -163,7 +163,7 @@ def run_cam2(seed, n_cases, stretch, smin, smax):
     rnd = random.Random(seed)
     sim = Sim(sys.argv[1] if len(sys.argv) > 1 else "../PLC_8539/_8539_PLC_V03_Visione.L5X")
     a = AOIRunner(sim, "VisionSystem_Cam2")
-    base = dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DelayTimeoutDataValid=3000, I_DelayFaultStuckHigh=3000,
+    base = dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DelayTimeoutDataValid=3000, I_DelayFaultStuckHigh=3000,
                 I_DurationClearFormedCase=150, I_xCameraEnable=True, I_xTeTActive=True, I_xZoneManagementActive=True,
                 I_iMaxConsecutiveBadChec=0)
     pl = Plant(["PI_HW_xCamDataValid", "PI_HW_xCamPassFailResult", "PI_HW_xCamSerializationDataFailure", "I_xCameraWorking"],

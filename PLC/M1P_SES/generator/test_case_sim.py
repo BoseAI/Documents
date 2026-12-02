@@ -14,7 +14,7 @@ def ok(cond, msg):
 
 def cam1(retry=0):
     s = AOISim(F.C1, {})
-    s.v.update(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DurationLayerConfirmSignal=150,
+    s.v.update(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DurationLayerConfirmSignal=150,
                I_DelayFaultTimeoutLayerDataValid=3000, I_DelayFaultTimeoutPackingCase=3000, I_DurationCasePassedWindow=200,
                I_DelayFaultStuckHigh=3000, I_DurationClearPendingCase=150, I_DurationClearFormedCase=150,
                I_DurationClearCasepacker=150, I_xCameraEnable=True, I_xTeTActive=True, I_xZoneManagementActive=True,
@@ -129,7 +129,7 @@ ok(s.v["Q_ALRM_CamTooMuchErrors"], "Consecutive Faults")
 # ------------------------------------------------------------------ Cam2
 def cam2():
     s = AOISim(F.C2, {})
-    s.v.update(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DelayTimeoutDataValid=3000,
+    s.v.update(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DelayTimeoutDataValid=3000,
                I_DelayFaultStuckHigh=3000, I_DurationClearFormedCase=150, I_xCameraEnable=True, I_xCameraWorking=True,
                I_xTeTActive=True, I_xZoneManagementActive=True, I_iMaxConsecutiveBadChec=3)
     s.run(50)

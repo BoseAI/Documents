@@ -504,7 +504,7 @@ CALL_G = G.call("VisionSystem_GeneralManagement", {
 CALL_C1 = C1.call("VisionSystem_Cam1", {
     "PI_HW_xCamLayerDataValid": P + "xCamInfeedLayerDataValid", "PI_HW_xCamLayerPassed": P + "xCamInfeedLayerPassed",
     "PI_HW_xPackingCase": P + "xCamInfeedPackingCase", "PI_HW_xCasePassed": P + "xCamInfeedCasePassed",
-    "I_DelayPhysicalTrigger": "diPar_CIVS_TriggerDelay", "I_DurationPhysicalTrigger": "50",
+    "I_DelayPhysicalTrigger": "diPar_CIVS_TriggerDelay", "I_DurationPhysicalTrigger": "diPar_CIVS_TriggerDuration",
     "I_DurationLayerConfirmSignal": "150", "I_DelayFaultTimeoutLayerDataValid": "diPar_CIVS_DataValidTimeout",
     "I_DelayFaultTimeoutPackingCase": "3000", "I_DurationCasePassedWindow": "200",
     "I_DelayFaultStuckHigh": "diPar_SignalStuckHighTime", "I_DurationClearPendingCase": "150",
@@ -542,7 +542,7 @@ CALL_C1 = C1.call("VisionSystem_Cam1", {
 CALL_C2 = C2.call("VisionSystem_Cam2", {
     "PI_HW_xCamDataValid": P + "xCamLabelDataValid", "PI_HW_xCamPassFailResult": P + "xCamLabelPassFailResult",
     "PI_HW_xCamSerializationDataFailure": P + "xCamLabelSerializationDataFailure",
-    "I_DelayPhysicalTrigger": "diPar_CLVS_TriggerDelay", "I_DurationPhysicalTrigger": "50",
+    "I_DelayPhysicalTrigger": "diPar_CLVS_TriggerDelay", "I_DurationPhysicalTrigger": "diPar_CLVS_TriggerDuration",
     "I_DelayTimeoutDataValid": "diPar_CLVS_DataValidTimeout", "I_DelayFaultStuckHigh": "diPar_SignalStuckHighTime",
     "I_DurationClearFormedCase": "150", "I_xCameraEnable": CM + "xCamLabelEnable", "I_xCameraWorking": CM + "xCamLabelWorking",
     "I_xTeTActive": "OM_TeT.OUT_Machine.xTeTEnabled", "I_xZoneManagementActive": "OM_TeT.OUT_Machine.xZonesManagementActive",
@@ -570,7 +570,8 @@ ROUT_MODES = [
      "MOVE(3000,diPar_CLVS_DataValidTimeout) ,LT(diPar_SignalStuckHighTime,500) MOVE(3000,diPar_SignalStuckHighTime) "
      ",LT(diPar_PrintDataTransferDelay,1000) MOVE(1000,diPar_PrintDataTransferDelay) ,LT(diPar_CIVS_TriggerDelay,0) "
      "MOVE(0,diPar_CIVS_TriggerDelay) ,LT(diPar_CLVS_TriggerDelay,0) MOVE(0,diPar_CLVS_TriggerDelay) ,LT(iPar_CIVS_NumberRetry,0) "
-     "MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ];"),
+     "MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ,LT(diPar_CIVS_TriggerDuration,20) "
+     "MOVE(100,diPar_CIVS_TriggerDuration) ,LT(diPar_CLVS_TriggerDuration,20) MOVE(100,diPar_CLVS_TriggerDuration) ];"),
     ("*** VISION SYSTEM - MODI DI FUNZIONAMENTO ***  " + MODE_TABLE,
      "XIO(" + Q + "xReadyToPackCase)ONS(" + CM + "axTrig[10])XIO(BB.FirstScan)XIO(OM_TeT.IN_CaseF.xRqCleanFillingZone)"
      "XIO(OM_TeT.IN_CaseF.xRqClearCasepacker)OTE(" + CM + "xRqPrintDataTransfer);"),
@@ -703,8 +704,10 @@ UDT_DESC = {"UDT_CM_VisionSystem": {"xFillingZoneProductPresence": "Product pres
 PROG_TAGS = [
     ("iPar_CIVS_NumberRetry", "INT", "0", "Case Infeed Retry Input (par. 9.1.2): retries on a failed layer, 0 = no retry"),
     ("diPar_CIVS_TriggerDelay", "DINT", "0", "Trigger Delay Preset Case Infeed Vision System [ms]"),
+    ("diPar_CIVS_TriggerDuration", "DINT", "100", "Case Infeed Vision System trigger pulse duration (TOFF) [ms] - spec 20-100"),
     ("diPar_CIVS_DataValidTimeout", "DINT", "3000", "Data Valid Timer Preset Case Infeed Vision System [ms]"),
     ("diPar_CLVS_TriggerDelay", "DINT", "0", "Trigger Delay Preset Case Label Vision System [ms]"),
+    ("diPar_CLVS_TriggerDuration", "DINT", "100", "Case Label Vision System trigger pulse duration (TOFF) [ms] - spec 20-100"),
     ("diPar_CLVS_DataValidTimeout", "DINT", "3000", "Data Valid Timer Preset Case Label Vision System [ms]"),
     ("diPar_SignalStuckHighTime", "DINT", "3000", "Time for SES signal stuck high alarm (Fail Safe, par. 8.3.3) [ms]"),
     ("diPar_PrintDataTransferDelay", "DINT", "1000", "Delay Print Data Transfer Trigger after Ready to Pack drop (>=1000) [ms]"),

@@ -126,8 +126,10 @@ Gli allarmi del pallettizzatore sono nel par. 8.4.
 |---|---|---|
 | `iPar_CIVS_NumberRetry` | 0 | Case Infeed Retry Input |
 | `diPar_CIVS_TriggerDelay` | 0 ms | Trigger Delay Preset CIVS |
+| `diPar_CIVS_TriggerDuration` | 100 ms | Durata impulso trigger CIVS (TOFF, specifica 20–100 ms) |
 | `diPar_CIVS_DataValidTimeout` | 3000 ms | Data Valid Timer Preset CIVS |
 | `diPar_CLVS_TriggerDelay` | 0 ms | Trigger Delay Preset CLVS |
+| `diPar_CLVS_TriggerDuration` | 100 ms | Durata impulso trigger CLVS (TOFF, specifica 20–100 ms) |
 | `diPar_CLVS_DataValidTimeout` | 3000 ms | Data Valid Timer Preset CLVS |
 | `diPar_SignalStuckHighTime` | 3000 ms | Segnale bloccato alto |
 | `diPar_PrintDataTransferDelay` | 1000 ms | Ritardo Print Data Transfer dopo caduta Ready to Pack |

@@ -316674,6 +316674,14 @@ SHIFT POS6 => POS PROD
 <![CDATA[0]]>
 </Data>
 </Tag>
+<Tag Name="diPar_CIVS_TriggerDuration" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Case Infeed Vision System trigger pulse duration (TOFF) [ms] - spec 20-100]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[100]]>
+</Data>
+</Tag>
 <Tag Name="diPar_CIVS_DataValidTimeout" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
 <![CDATA[Data Valid Timer Preset Case Infeed Vision System [ms]]]>
@@ -316688,6 +316696,14 @@ SHIFT POS6 => POS PROD
 </Description>
 <Data Format="L5K">
 <![CDATA[0]]>
+</Data>
+</Tag>
+<Tag Name="diPar_CLVS_TriggerDuration" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Description>
+<![CDATA[Case Label Vision System trigger pulse duration (TOFF) [ms] - spec 20-100]]>
+</Description>
+<Data Format="L5K">
+<![CDATA[100]]>
 </Data>
 </Tag>
 <Tag Name="diPar_CLVS_DataValidTimeout" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
@@ -317183,7 +317199,7 @@ B4500_01]]>
 <![CDATA[Protezione parametri HMI: un timeout a 0 farebbe scattare subito l'allarme/scarto]]>
 </Comment>
 <Text>
-<![CDATA[[LT(diPar_CIVS_DataValidTimeout,100) MOVE(3000,diPar_CIVS_DataValidTimeout) ,LT(diPar_CLVS_DataValidTimeout,100) MOVE(3000,diPar_CLVS_DataValidTimeout) ,LT(diPar_SignalStuckHighTime,500) MOVE(3000,diPar_SignalStuckHighTime) ,LT(diPar_PrintDataTransferDelay,1000) MOVE(1000,diPar_PrintDataTransferDelay) ,LT(diPar_CIVS_TriggerDelay,0) MOVE(0,diPar_CIVS_TriggerDelay) ,LT(diPar_CLVS_TriggerDelay,0) MOVE(0,diPar_CLVS_TriggerDelay) ,LT(iPar_CIVS_NumberRetry,0) MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ];]]>
+<![CDATA[[LT(diPar_CIVS_DataValidTimeout,100) MOVE(3000,diPar_CIVS_DataValidTimeout) ,LT(diPar_CLVS_DataValidTimeout,100) MOVE(3000,diPar_CLVS_DataValidTimeout) ,LT(diPar_SignalStuckHighTime,500) MOVE(3000,diPar_SignalStuckHighTime) ,LT(diPar_PrintDataTransferDelay,1000) MOVE(1000,diPar_PrintDataTransferDelay) ,LT(diPar_CIVS_TriggerDelay,0) MOVE(0,diPar_CIVS_TriggerDelay) ,LT(diPar_CLVS_TriggerDelay,0) MOVE(0,diPar_CLVS_TriggerDelay) ,LT(iPar_CIVS_NumberRetry,0) MOVE(0,iPar_CIVS_NumberRetry) ,GT(iPar_CIVS_NumberRetry,10) MOVE(10,iPar_CIVS_NumberRetry) ,LT(diPar_CIVS_TriggerDuration,20) MOVE(100,diPar_CIVS_TriggerDuration) ,LT(diPar_CLVS_TriggerDuration,20) MOVE(100,diPar_CLVS_TriggerDuration) ];]]>
 </Text>
 </Rung>
 <Rung Number="1" Type="N">
@@ -317360,7 +317376,7 @@ B4500_01]]>
 <![CDATA[Case Infeed Vision System (CIVS)]]>
 </Comment>
 <Text>
-<![CDATA[VisionSystem_Cam1(VisionSystem_Cam1,OM_TeT.Physical_Input.xCamInfeedLayerDataValid,OM_TeT.Physical_Input.xCamInfeedLayerPassed,OM_TeT.Physical_Input.xCamInfeedPackingCase,OM_TeT.Physical_Input.xCamInfeedCasePassed,diPar_CIVS_TriggerDelay,50,150,diPar_CIVS_DataValidTimeout,3000,200,diPar_SignalStuckHighTime,150,150,150,CM_VisionSystem.xCamRowEnable,OM_TeT.OUT_Machine.xTeTEnabled,OM_TeT.OUT_Machine.xZonesManagementActive,OM_TeT.IN_CaseF.xRqTriggerCamRow,xCaseFilled,CM_VisionSystem.xFillingClosingZoneGuardsOpen,CM_VisionSystem.xFillingZoneProductPresence,CM_VisionSystem.xFillingZoneCleanNotCompleted,CM_VisionSystem.xClosingZoneProductPresence,CM_VisionSystem.xClosingZoneCleanNotCompleted,CM_VisionSystem.xCasepackerCleanNotCompleted,OM_TeT.IN_CaseF.xRowsResetDone,OM_TeT.IN_CaseF.xLastRow,BB.FirstScan,BB.SizeChange_InProgress,BB.Rq_EmergencyImmediateStop,BB.Alarm_ResetRisingEdge,SYS.N[54],iPar_CIVS_NumberRetry,OM_TeT.IN_CaseF.xRqCleanFillingZone,MSG[31],OM_TeT.IN_CaseF.xRqCleanFormedCaseZone,MSG[31],OM_TeT.IN_CaseF.xRqClearCasepacker,CM_VisionSystem.xCam1RqReset,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCamRowTrigger,OM_TeT.Physical_Output.xLayerConfirm,OM_TeT.Physical_Output.xClearPendingCaseZone,CM_VisionSystem.xCam1ClearFormedCase,OM_TeT.Physical_Output.xClearCasePacker,OM_TeT.OUT_CaseP.xPos1Enabled,OM_TeT.OUT_CaseF.xCameraRowElaborationInProgress,CM_VisionSystem.xCaseReadyForResultCollection,OM_TeT.OUT_CaseP.xPos1CheckOK,OM_TeT.OUT_CaseP.xPos1CheckNoOK,OM_TeT.IN_CaseF.xExpectingPackingCaseSignalToDrop,OM_TeT.OUT_CaseF.xCaseAbortedForwardProcess,ALRM[453],ALRM[454],ALRM[455],ALRM[463],ALRM[456],ALRM[465],ALRM[457],ALRM[467],CM_VisionSystem.xAuxALRMRemoveFormedCase1,ALRM[469]);]]>
+<![CDATA[VisionSystem_Cam1(VisionSystem_Cam1,OM_TeT.Physical_Input.xCamInfeedLayerDataValid,OM_TeT.Physical_Input.xCamInfeedLayerPassed,OM_TeT.Physical_Input.xCamInfeedPackingCase,OM_TeT.Physical_Input.xCamInfeedCasePassed,diPar_CIVS_TriggerDelay,diPar_CIVS_TriggerDuration,150,diPar_CIVS_DataValidTimeout,3000,200,diPar_SignalStuckHighTime,150,150,150,CM_VisionSystem.xCamRowEnable,OM_TeT.OUT_Machine.xTeTEnabled,OM_TeT.OUT_Machine.xZonesManagementActive,OM_TeT.IN_CaseF.xRqTriggerCamRow,xCaseFilled,CM_VisionSystem.xFillingClosingZoneGuardsOpen,CM_VisionSystem.xFillingZoneProductPresence,CM_VisionSystem.xFillingZoneCleanNotCompleted,CM_VisionSystem.xClosingZoneProductPresence,CM_VisionSystem.xClosingZoneCleanNotCompleted,CM_VisionSystem.xCasepackerCleanNotCompleted,OM_TeT.IN_CaseF.xRowsResetDone,OM_TeT.IN_CaseF.xLastRow,BB.FirstScan,BB.SizeChange_InProgress,BB.Rq_EmergencyImmediateStop,BB.Alarm_ResetRisingEdge,SYS.N[54],iPar_CIVS_NumberRetry,OM_TeT.IN_CaseF.xRqCleanFillingZone,MSG[31],OM_TeT.IN_CaseF.xRqCleanFormedCaseZone,MSG[31],OM_TeT.IN_CaseF.xRqClearCasepacker,CM_VisionSystem.xCam1RqReset,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCamRowTrigger,OM_TeT.Physical_Output.xLayerConfirm,OM_TeT.Physical_Output.xClearPendingCaseZone,CM_VisionSystem.xCam1ClearFormedCase,OM_TeT.Physical_Output.xClearCasePacker,OM_TeT.OUT_CaseP.xPos1Enabled,OM_TeT.OUT_CaseF.xCameraRowElaborationInProgress,CM_VisionSystem.xCaseReadyForResultCollection,OM_TeT.OUT_CaseP.xPos1CheckOK,OM_TeT.OUT_CaseP.xPos1CheckNoOK,OM_TeT.IN_CaseF.xExpectingPackingCaseSignalToDrop,OM_TeT.OUT_CaseF.xCaseAbortedForwardProcess,ALRM[453],ALRM[454],ALRM[455],ALRM[463],ALRM[456],ALRM[465],ALRM[457],ALRM[467],CM_VisionSystem.xAuxALRMRemoveFormedCase1,ALRM[469]);]]>
 </Text>
 </Rung>
 <Rung Number="17" Type="N">
@@ -317455,7 +317471,7 @@ B4500_01]]>
 <![CDATA[Case Label Vision System (CLVS)]]>
 </Comment>
 <Text>
-<![CDATA[VisionSystem_Cam2(VisionSystem_Cam2,OM_TeT.Physical_Input.xCamLabelDataValid,OM_TeT.Physical_Input.xCamLabelPassFailResult,OM_TeT.Physical_Input.xCamLabelSerializationDataFailure,diPar_CLVS_TriggerDelay,50,diPar_CLVS_DataValidTimeout,diPar_SignalStuckHighTime,150,CM_VisionSystem.xCamLabelEnable,CM_VisionSystem.xCamLabelWorking,OM_TeT.OUT_Machine.xTeTEnabled,OM_TeT.OUT_Machine.xZonesManagementActive,CM_VisionSystem.xCameraLabelRqTrigger,CM_VisionSystem.xLabelingZoneGuardsOpen,CM_VisionSystem.xConditionCleaningLabelingArea,CM_VisionSystem.xLabelingZoneCleanNotCompleted,CM_VisionSystem.xCasesInCaseMachine,BB.FirstScan,BB.Alarm_ResetRisingEdge,SYS.N[128],OM_TeT.IN_Outfeed.xRqCleanLabellerZone,MSG[29],OM_TeT.IN_CaseF.xRqClearCasepacker,CM_VisionSystem.xCam2RqReset,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCamLabelTrigger,CM_VisionSystem.xCam2ClearFormedCase,OM_TeT.OUT_Outfeed.xPos4Enabled,OM_TeT.OUT_Outfeed.xCameraLabelElaborationInProgress,OM_TeT.OUT_Outfeed.xPos4CheckOK,OM_TeT.OUT_Outfeed.xPos4CheckNoOK,ALRM[458],WRNG[26],ALRM[459],ALRM[460],ALRM[461],ALRM[462],ALRM[466],ALRM[464],CM_VisionSystem.xAuxALRMRemoveFormedCase2);]]>
+<![CDATA[VisionSystem_Cam2(VisionSystem_Cam2,OM_TeT.Physical_Input.xCamLabelDataValid,OM_TeT.Physical_Input.xCamLabelPassFailResult,OM_TeT.Physical_Input.xCamLabelSerializationDataFailure,diPar_CLVS_TriggerDelay,diPar_CLVS_TriggerDuration,diPar_CLVS_DataValidTimeout,diPar_SignalStuckHighTime,150,CM_VisionSystem.xCamLabelEnable,CM_VisionSystem.xCamLabelWorking,OM_TeT.OUT_Machine.xTeTEnabled,OM_TeT.OUT_Machine.xZonesManagementActive,CM_VisionSystem.xCameraLabelRqTrigger,CM_VisionSystem.xLabelingZoneGuardsOpen,CM_VisionSystem.xConditionCleaningLabelingArea,CM_VisionSystem.xLabelingZoneCleanNotCompleted,CM_VisionSystem.xCasesInCaseMachine,BB.FirstScan,BB.Alarm_ResetRisingEdge,SYS.N[128],OM_TeT.IN_Outfeed.xRqCleanLabellerZone,MSG[29],OM_TeT.IN_CaseF.xRqClearCasepacker,CM_VisionSystem.xCam2RqReset,BB.Rq_EmergencyPhaseStop,CM_VisionSystem.xRqAutomaticCycleInhibition,OM_TeT.Physical_Output.xCamLabelTrigger,CM_VisionSystem.xCam2ClearFormedCase,OM_TeT.OUT_Outfeed.xPos4Enabled,OM_TeT.OUT_Outfeed.xCameraLabelElaborationInProgress,OM_TeT.OUT_Outfeed.xPos4CheckOK,OM_TeT.OUT_Outfeed.xPos4CheckNoOK,ALRM[458],WRNG[26],ALRM[459],ALRM[460],ALRM[461],ALRM[462],ALRM[466],ALRM[464],CM_VisionSystem.xAuxALRMRemoveFormedCase2);]]>
 </Text>
 </Rung>
 <Rung Number="10" Type="N">

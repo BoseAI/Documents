@@ -12,18 +12,18 @@ SIM = Sim(L5X)
 
 CFG = {
     "VisionSystem_Cam1": dict(
-        par=dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DurationLayerConfirmSignal=150,
+        par=dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DurationLayerConfirmSignal=150,
                  I_DelayFaultTimeoutLayerDataValid=3000, I_DelayFaultTimeoutPackingCase=3000, I_DurationCasePassedWindow=200,
                  I_DelayFaultStuckHigh=3000, I_DurationClearPendingCase=150, I_DurationClearFormedCase=150,
                  I_DurationClearCasepacker=150, I_iMaxConsecutiveBadChec=3, I_NumberRetry=2),
-        pulses={"PQ_HW_xCamTrigger": 50, "PQ_HW_xRowConfirm": 150, "PQ_HW_xClearPendingCaseZone": 150,
+        pulses={"PQ_HW_xCamTrigger": 100, "PQ_HW_xRowConfirm": 150, "PQ_HW_xClearPendingCaseZone": 150,
                 "PQ_HW_xClearFormedCaseZone": 150, "PQ_HW_xClearCasepacker": 150},
         step="iStepInspection", steps={0, 1, 2, 3, 4, 5, 6, 10}, enable="I_xCameraEnable",
         idle_inputs=dict(I_xCameraEnable=True, I_xTeTActive=True, I_xZoneManagementActive=True)),
     "VisionSystem_Cam2": dict(
-        par=dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=50, I_DelayTimeoutDataValid=3000, I_DelayFaultStuckHigh=3000,
+        par=dict(I_DelayPhysicalTrigger=0, I_DurationPhysicalTrigger=100, I_DelayTimeoutDataValid=3000, I_DelayFaultStuckHigh=3000,
                  I_DurationClearFormedCase=150, I_iMaxConsecutiveBadChec=3),
-        pulses={"PQ_HW_xCamTrigger": 50, "PQ_HW_xClearFormedCase": 150}, step="i_StepInspection", steps={0, 1, 2},
+        pulses={"PQ_HW_xCamTrigger": 100, "PQ_HW_xClearFormedCase": 150}, step="i_StepInspection", steps={0, 1, 2},
         enable="I_xCameraEnable", idle_inputs=dict(I_xCameraEnable=True, I_xCameraWorking=True, I_xTeTActive=True,
                                                    I_xZoneManagementActive=True)),
     "VisionSystem_CamRobot": dict(
