@@ -755,6 +755,7 @@ PALLET_ROUTINE = None    # rung della routine VisionSystem_Pallet (None = rung o
 STRIP_TAGS = ["VisionSystem_Cam1", "VisionSystem_Cam2", "VisionSystem_GeneralManagement"]
 TEXT_REPLACE = []        # (nome programma, testo vecchio, testo nuovo, occorrenze attese)
 POST = []                # funzioni txt -> txt applicate prima di scrivere il file
+EXTRA_ROUTINES = []      # (nome, rung) routine aggiuntive del programma CPH2_RP4_OM_TeT
 
 
 # =====================================================================================================
@@ -946,7 +947,7 @@ def build(src, dst):
         r_pallet = PALLET_ROUTINE
     r_main = ROUT_MAIN + old_main[2:]
     routines = [("Main_VisionSystem", r_main), ("VisionSystem_Modes", ROUT_MODES), ("VisionSystem_Infeed", r_infeed),
-                ("VisionSystem_Label", r_label), ("VisionSystem_Pallet", r_pallet)]
+                ("VisionSystem_Label", r_label), ("VisionSystem_Pallet", r_pallet)] + EXTRA_ROUTINES
     new_rt = "".join(routine_xml(n, r) for n, r in routines)
     rs, re_ = find_block(prog, r"<Routines>", "Routines")
     rblk = prog[rs:re_]

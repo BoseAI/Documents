@@ -55,7 +55,7 @@ class Project:
     def resolve(self, op, scope):
         """scope: dict nome -> (tipo, dim)."""
         op = op.strip()
-        if op.startswith("S:") or re.fullmatch(r"-?\d+(\.\d+)?", op):
+        if op.startswith("S:") or re.fullmatch(r"-?\d+(\.\d+)?", op) or re.fullmatch(r"Local:\d+:[IO]\.Data\.\d+", op):
             return True
         parts = re.split(r"\.(?![^\[]*\])", op)
         root = re.sub(r"\[.*\]$", "", parts[0])

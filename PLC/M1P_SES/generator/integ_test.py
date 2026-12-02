@@ -3,7 +3,13 @@
 programma CPH2_RP4_OM_TeT_FastInput (task 5 ms) dal progetto L5X generato, con un modello di macchina e SES sui tag."""
 import sys
 
+import contextlib
+import io
+
 from sim_l5x import Sim, new_string
+
+with contextlib.redirect_stdout(io.StringIO()):
+    from fix8539_pallet import SES_IO_IN
 
 L5X = sys.argv[1] if len(sys.argv) > 1 else "../PLC_8539/_8539_PLC_V03_Visione.L5X"
 FAIL = []
@@ -31,7 +37,8 @@ class Plant:
         self.hb_alive, self.hb_at = True, None
 
     def set_raw(self, n, v):
-        self.s["xRaw_" + n] = v
+        """Segnale dal SES: sull'indirizzo di campo dello schema 4500 se cablato, il segnale arriva sul suo IN.TeT_*."""
+        self.s[SES_IO_IN[n][0]] = v          # il segnale arriva sul suo IN.TeT_*
 
     def at(self, dt, fn):
         self.events.append((self.t + dt, fn))
@@ -50,7 +57,8 @@ class Plant:
                 if self.t >= self.hb_at:
                     oem["HB2_PLC"], self.hb_at = oem["HB1_PLC"], None
             if self.t % 5 == 0:
-                self.s.scan_routine("Main", dt=5) if False else self.s.g.run(self.s.routines["Stretch_SES_Inputs"])
+                self.s.dt = 5
+                self.s.g.run(self.s.routines["Main"])          # task TeT_FastTask: Map_SES_Inputs + Stretch_SES_Inputs
             if self.t % scan == 0:
                 self.s.dt = scan
                 self.s["BB.FirstScan"] = first
@@ -125,7 +133,7 @@ p.s["OM_TeT.IN_Pal.xRqCleanPalletZone"] = False
 print("== Ciclo cassa completo con routine (2 strati, Ready to Pack, Case Passed, Print Data Transfer)")
 W = ["OM_TeT.Physical_Output.xReadyToPackCase", "OM_TeT.Physical_Output.xCamRowTrigger", "OM_TeT.Physical_Output.xLayerConfirm",
      "OM_TeT.OUT_CaseP.xPos1CheckOK", "OM_TeT.OUT_CaseP.xPos1CheckNoOK", "OM_TeT.Physical_Output.xCaseLabelDownload",
-     "OM_TeT.OUT_CaseF.xLifterDescentConsent"]
+     "OM_TeT.OUT_CaseF.xLifterDescentConsent", "OUT.K4500_02", "OUT.TeT_PRINT_DATATRANSF_TRIGGER"]
 s = p.s
 s["OM_TeT.IN_CaseF.xPusherWaitingForPackingCaseSignal"] = True
 p.run(300, watch=W)
@@ -167,6 +175,8 @@ pdt = [t for t, w, v in p.trace if w == "OM_TeT.Physical_Output.xCaseLabelDownlo
 ok(t_rtp is not None and pdt and pdt[0] - t_rtp >= 1000, "Print Data Transfer %s ms dopo la caduta di Ready to Pack" % (
     (pdt[0] - t_rtp) if pdt and t_rtp else None))
 ok(not p.alarms(CASE_ALRM) and not s["BB.Rq_EmergencyPhaseStop"], "nessun allarme cartonatrice nel ciclo: %s" % p.alarms(CASE_ALRM))
+ok(p.pulses("OUT.K4500_02") == 2 and p.pulses("OUT.TeT_PRINT_DATATRANSF_TRIGGER") == 1,
+   "uscite schema 4500: rele' K4500.02 (trigger CIVS) 2 impulsi, Print Data Transfer Trigger 1 impulso")
 
 print("== Caduta di Packing a meta' cassa -> A480 + Clear Casepacker (par. 8.3.1.1)")
 s["OM_TeT.IN_CaseF.xPusherWaitingForPackingCaseSignal"] = True
@@ -216,7 +226,8 @@ p.run(300)
 ok(not s["OM_TeT.IN_Pal.xRqCleanPalletZone"], "Clear Pallet di avvio inviato a pallettizzatore vuoto")
 WP = ["OM_TeT.Physical_Output.xPalletReady", "OM_TeT.Physical_Output.xCamPalTrigger", "OM_TeT.Physical_Output.xCasePicked",
       "OM_TeT.Physical_Output.xCaseOnPallet", "OM_TeT.Physical_Output.xCaseReleased", "OM_TeT.Physical_Output.xPalletComplete",
-      "OM_Interface.xPalChange_RFID_RqBuildingCheckDetection"]
+      "OM_Interface.xPalChange_RFID_RqBuildingCheckDetection", "OUT.K4500_04", "OUT.TeT_PICK_SET_QTY1", "OUT.TeT_PICK_SET_RELEASED",
+      "OUT.TeT_PALLET_READY"]
 # pallet vuoto in Pos4 -> RFID
 s["OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletPresence"] = True
 s["OM_Interface.PalOutfeed_xPalletBPresent"] = True
@@ -254,6 +265,8 @@ s["UM_HMI.PalWorkData.St_iActualCasesPerLayer"] = 1
 p.run(500, watch=WP)
 ok(p.pulses("OM_TeT.Physical_Output.xCasePicked") == 1 and p.pulses("OM_TeT.Physical_Output.xCaseReleased") == 1,
    "Case Picked e Case Released (con Case On Pallet)")
+ok(p.pulses("OUT.K4500_04") == 1 and p.pulses("OUT.TeT_PICK_SET_QTY1") == 1 and p.pulses("OUT.TeT_PICK_SET_RELEASED") == 1
+   and p.pulses("OUT.TeT_PALLET_READY") == 1, "uscite schema 4500: K4500.04, Pick Set Qty1, Pick Set Released, Pallet Ready")
 # pallet completo dal robot
 s["OM_TeT.IN_Pal.xPalletComplete"] = True
 s["OM_ShiftPalChange_HMI.Pos4_Palletizing.St_xPalletCompleteFull"] = True

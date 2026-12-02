@@ -26619,6 +26619,42 @@ THERMAL OVERLOAD]]>
 <Member Name="ZZZZZZZZZZUDT_UM_IN225" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
 <Member Name="_SpareIN" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN225" BitNumber="0" ExternalAccess="Read/Write"/>
 <Member Name="_TeTReserved" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN225" BitNumber="1" ExternalAccess="Read/Write"/>
+<Member Name="ZZZZZZZZZZUDT_UM_IN226" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="TeT_PAL_INFEED_READY" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: PALLET INFEED STATION READY (schema 4500: Local:1:I.Data.24)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_COMMIS_PASSFAIL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: PALLET PASS/FAIL RESULT - commissioned pallet (schema 4500: Local:2:I.Data.3)]]>
+</Description>
+</Member>
+<Member Name="TeT_CP_INFEED_PACKING" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: PACKING - Case Infeed Vision System (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_CP_INFEED_CASEPASSED" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: CASE PASSED - Case Infeed Vision System (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_LABEL_PASSFAIL" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: PASS/FAIL RESULT - Pallet Label Vision System (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_LABEL_DATAVALID" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: DATA VALID - Pallet Label Vision System (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_LABEL_SER_DATAFAILURE" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_IN226" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: SERIALIZATION DATA FAILURE - Pallet Label Vision System (manca sullo schema 4500)]]>
+</Description>
+</Member>
 </Members>
 </DataType>
 <DataType Name="UDT_UM_IN_CRS" Family="NoFamily" Class="User">
@@ -27986,6 +28022,42 @@ LABELLING]]>
 <Member Name="_SpareOUT_TeT" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT162" BitNumber="0" ExternalAccess="Read/Write">
 <Description>
 <![CDATA[Spare OUT used to fill empty Output]]>
+</Description>
+</Member>
+<Member Name="ZZZZZZZZZZUDT_UM_OUT163" DataType="SINT" Dimension="0" Radix="Decimal" Hidden="true" ExternalAccess="Read/Write"/>
+<Member Name="TeT_READY_TO_PACK" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="0" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: READY TO PACK (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_LAYER_CONFIRMED" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="1" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: LAYER CONFIRMED (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_CLEAR_PENDING_CASE" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="2" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: CLEAR PENDING CASE (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_CLEAR_FORMED_CASE" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="3" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: CLEAR FORMED CASE (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_CLEAR_CASEPACKER" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="4" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[SES: CLEAR CASEPACKER (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_EXIT_LIGHT_GREEN" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="5" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Luce verde uscita pallet (manca sullo schema 4500)]]>
+</Description>
+</Member>
+<Member Name="TeT_PAL_EXIT_LIGHT_RED" DataType="BIT" Dimension="0" Radix="Decimal" Hidden="false" Target="ZZZZZZZZZZUDT_UM_OUT163" BitNumber="6" ExternalAccess="Read/Write">
+<Description>
+<![CDATA[Luce rossa uscita pallet (manca sullo schema 4500)]]>
 </Description>
 </Member>
 </Members>
@@ -129030,9 +129102,6 @@ Pneumatic brake dual channel safety instance]]>
 <Description>
 <![CDATA[-]]>
 </Description>
-<Data Format="L5K">
-<![CDATA[[-128,-81,66,0,-92,-86,117,-1,39,26,10,-124,-92,4,-128,-64,70,127,7,0,32,-71,1,6,0,0]]]>
-</Data>
 <Data Format="Decorated">
 <Structure DataType="UDT_UM_IN">
 <DataValueMember Name="AR5_FAULT" DataType="BOOL" Value="0"/>
@@ -129237,6 +129306,13 @@ Pneumatic brake dual channel safety instance]]>
 <DataValueMember Name="TeT_PAL_INFEED_PASSFAIL" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareIN" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_TeTReserved" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_INFEED_READY" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_COMMIS_PASSFAIL" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CP_INFEED_PACKING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CP_INFEED_CASEPASSED" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_PASSFAIL" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_DATAVALID" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_SER_DATAFAILURE" DataType="BOOL" Value="0"/>
 </Structure>
 </Data>
 </Tag>
@@ -129465,9 +129541,6 @@ Pneumatic brake dual channel safety instance]]>
 <Description>
 <![CDATA[-]]>
 </Description>
-<Data Format="L5K">
-<![CDATA[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]]>
-</Data>
 <Data Format="Decorated">
 <Structure DataType="UDT_UM_IN">
 <DataValueMember Name="AR5_FAULT" DataType="BOOL" Value="0"/>
@@ -129672,6 +129745,13 @@ Pneumatic brake dual channel safety instance]]>
 <DataValueMember Name="TeT_PAL_INFEED_PASSFAIL" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareIN" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_TeTReserved" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_INFEED_READY" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_COMMIS_PASSFAIL" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CP_INFEED_PACKING" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CP_INFEED_CASEPASSED" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_PASSFAIL" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_DATAVALID" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_LABEL_SER_DATAFAILURE" DataType="BOOL" Value="0"/>
 </Structure>
 </Data>
 </Tag>
@@ -150402,9 +150482,6 @@ Labeler not ready for label manual printing]]>
 <Description>
 <![CDATA[-]]>
 </Description>
-<Data Format="L5K">
-<![CDATA[[53,64,0,32,16,17,64,0,52,3,36,0,0,0,0,0,0,0,0]]]>
-</Data>
 <Data Format="Decorated">
 <Structure DataType="UDT_UM_OUT">
 <DataValueMember Name="K0520_01" DataType="BOOL" Value="1"/>
@@ -150552,6 +150629,13 @@ Labeler not ready for label manual printing]]>
 <DataValueMember Name="_SpareOUT28" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareOUT29" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareOUT_TeT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_READY_TO_PACK" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_LAYER_CONFIRMED" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_PENDING_CASE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_FORMED_CASE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_CASEPACKER" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_EXIT_LIGHT_GREEN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_EXIT_LIGHT_RED" DataType="BOOL" Value="0"/>
 </Structure>
 </Data>
 </Tag>
@@ -150559,9 +150643,6 @@ Labeler not ready for label manual printing]]>
 <Description>
 <![CDATA[-]]>
 </Description>
-<Data Format="L5K">
-<![CDATA[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]]>
-</Data>
 <Data Format="Decorated">
 <Structure DataType="UDT_UM_OUT">
 <DataValueMember Name="K0520_01" DataType="BOOL" Value="0"/>
@@ -150709,6 +150790,13 @@ Labeler not ready for label manual printing]]>
 <DataValueMember Name="_SpareOUT28" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareOUT29" DataType="BOOL" Value="0"/>
 <DataValueMember Name="_SpareOUT_TeT" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_READY_TO_PACK" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_LAYER_CONFIRMED" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_PENDING_CASE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_FORMED_CASE" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_CLEAR_CASEPACKER" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_EXIT_LIGHT_GREEN" DataType="BOOL" Value="0"/>
+<DataValueMember Name="TeT_PAL_EXIT_LIGHT_RED" DataType="BOOL" Value="0"/>
 </Structure>
 </Data>
 </Tag>
@@ -317195,6 +317283,11 @@ B4500_01]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
+<Text>
+<![CDATA[JSR(VisionSystem_Outputs,0);]]>
+</Text>
+</Rung>
+<Rung Number="6" Type="N">
 <Comment>
 <![CDATA[Network 3:]]>
 </Comment>
@@ -317202,7 +317295,7 @@ B4500_01]]>
 <![CDATA[NOP();]]>
 </Text>
 </Rung>
-<Rung Number="6" Type="N">
+<Rung Number="7" Type="N">
 <Comment>
 <![CDATA[Network 4: m2.7]]>
 </Comment>
@@ -317210,7 +317303,7 @@ B4500_01]]>
 <![CDATA[XIC(CM_VisionSystem.xRqAutomaticCycleInhibition)[OTL(BaseBit[0].23) ,OTU(CM_VisionSystem.xRqAutomaticCycleInhibition) ];]]>
 </Text>
 </Rung>
-<Rung Number="7" Type="N">
+<Rung Number="8" Type="N">
 <Comment>
 <![CDATA[Network 3:]]>
 </Comment>
@@ -317736,6 +317829,50 @@ B4500_01]]>
 </Rung>
 </RLLContent>
 </Routine>
+<Routine Name="VisionSystem_Outputs" Type="RLL">
+<RLLContent>
+<Rung Number="0" Type="N">
+<Comment>
+<![CDATA[*** VISION SYSTEM - USCITE VERSO OUT.* (schema elettrico 4500 rev. 0.3; UM_Machine/MemOutput le porta sulle schede) ***]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_TeT.Physical_Output.xCaseLabelDownload) OTE(OUT.TeT_PRINT_DATATRANSF_TRIGGER) ,XIC(OM_TeT.Physical_Output.xCamRowTrigger) OTE(OUT.K4500_02) ,XIC(OM_TeT.Physical_Output.xCamLabelTrigger) OTE(OUT.K4500_03) ];]]>
+</Text>
+</Rung>
+<Rung Number="1" Type="N">
+<Comment>
+<![CDATA[Cartonatrice - uscite che MANCANO sullo schema 4500 (spec. cassa 6.2.1): Ready to Pack, Layer Confirmed, Clear Pending Case, Clear Formed Case, Clear Casepacker. OUT.TeT_* da associare a un'uscita (libere: Local:5:O.Data.16, .18, .21)]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_TeT.Physical_Output.xReadyToPackCase) OTE(OUT.TeT_READY_TO_PACK) ,XIC(OM_TeT.Physical_Output.xLayerConfirm) OTE(OUT.TeT_LAYER_CONFIRMED) ,XIC(OM_TeT.Physical_Output.xClearPendingCaseZone) OTE(OUT.TeT_CLEAR_PENDING_CASE) ,XIC(OM_TeT.Physical_Output.xClearFormedCaseZone) OTE(OUT.TeT_CLEAR_FORMED_CASE) ,XIC(OM_TeT.Physical_Output.xClearCasePacker) OTE(OUT.TeT_CLEAR_CASEPACKER) ];]]>
+</Text>
+</Rung>
+<Rung Number="2" Type="N">
+<Comment>
+<![CDATA[Pallettizzatore: trigger camera ingresso pallet sul rele' K4500.04 (Local:4:O.Data.0), Pallet Ready, Pallet Complete, Partial Pallet Complete, Clear Pallet]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_TeT.Physical_Output.xCamPalTrigger) OTE(OUT.K4500_04) ,XIC(OM_TeT.Physical_Output.xPalletReady) OTE(OUT.TeT_PALLET_READY) ,XIC(OM_TeT.Physical_Output.xPalletComplete) OTE(OUT.TeT_PICK_SET_PALLETCOMPLETE) ,XIC(OM_TeT.Physical_Output.xPartialPalletComplete) OTE(OUT.TeT_PICK_SET_PARTIALPALLETCOMPLETE) ,XIC(OM_TeT.Physical_Output.xClearPallet) OTE(OUT.TeT_CLEAR_PALLET) ];]]>
+</Text>
+</Rung>
+<Rung Number="3" Type="N">
+<Comment>
+<![CDATA[Segnali spec. v2.0 sui fili 'Pick Set' dello schema: Case Picked -> PICK SET QTY1 (una cassa per presa), Case On Pallet -> PICK SET ON PALLET, Case Released -> PICK SET RELEASED, Case Dropped -> PICK SET DROPPED. Da confermare con Systech la configurazione dei VIK]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_TeT.Physical_Output.xCasePicked) OTE(OUT.TeT_PICK_SET_QTY1) ,XIC(OM_TeT.Physical_Output.xCaseOnPallet) OTE(OUT.TeT_PICK_SET_ONPALLET) ,XIC(OM_TeT.Physical_Output.xCaseReleased) OTE(OUT.TeT_PICK_SET_RELEASED) ,XIC(OM_TeT.Physical_Output.xCaseDropped) OTE(OUT.TeT_PICK_SET_DROPPED) ];]]>
+</Text>
+</Rung>
+<Rung Number="4" Type="N">
+<Comment>
+<![CDATA[Luci uscita pallet (Pos6): MANCANO sullo schema 4500 - OUT.TeT_* da associare a un'uscita]]>
+</Comment>
+<Text>
+<![CDATA[[XIC(OM_TeT.Physical_Output.xPalletExitLightGreen) OTE(OUT.TeT_PAL_EXIT_LIGHT_GREEN) ,XIC(OM_TeT.Physical_Output.xPalletExitLightRed) OTE(OUT.TeT_PAL_EXIT_LIGHT_RED) ];]]>
+</Text>
+</Rung>
+</RLLContent>
+</Routine>
 <Routine Name="VisionSystem_CounterSignal" Type="RLL">
 <Description>
 <![CDATA[FC8923]]>
@@ -317907,173 +318044,37 @@ COUNT INPUT SIGNAL
 <![CDATA[50]]>
 </Data>
 </Tag>
-<Tag Name="xRaw_xCamInfeedPackingCase" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - PACKING (Case Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCamInfeedPackingCase" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCamInfeedLayerDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - LAYER DATA VALID (Case Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCamInfeedLayerDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCamInfeedLayerPassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - LAYER PASSED (Case Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCamInfeedLayerPassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCamInfeedCasePassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - CASE PASSED (Case Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCamInfeedCasePassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCaseLabelStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - STATION READY (Case Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCaseLabelStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCamLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - DATA VALID (Case Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCamLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCamLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - PASS/FAIL RESULT (Case Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCamLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCamLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - SERIALIZATION DATA FAILURE (Case Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCamLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCamPalStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - STATION READY (Pallet Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCamPalStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCamPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - DATA VALID (Pallet Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCamPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCamPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - PASS/FAIL RESULT (Pallet Infeed Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCamPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xPalLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - PASS/FAIL RESULT (Pallet Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xPalLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xPalLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - DATA VALID (Pallet Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xPalLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xPalLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - SERIALIZATION DATA FAILURE (Pallet Label Vision System)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xPalLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCommPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - PASS/FAIL RESULT (Commissioned Pallet)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCommPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
-<Tag Name="xRaw_xCommPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - DATA VALID (Commissioned Pallet)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="Filter_xCommPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-</Tag>
-<Tag Name="xRaw_xCommPalMESFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Raw field input - MES FAILURE (Commissioned Pallet)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
 </Tag>
 <Tag Name="Filter_xCommPalMESFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
@@ -318100,7 +318101,7 @@ COUNT INPUT SIGNAL
 <RLLContent>
 <Rung Number="0" Type="N">
 <Comment>
-<![CDATA[Collegare qui gli ingressi di campo del SES ai bit xRaw_ (es. XIC(Local:7:I.Data.0)OTE(xRaw_xCamInfeedPackingCase)). OM_TeT.Physical_Input dei segnali SES va scritto SOLO dalla routine Stretch_SES_Inputs.]]>
+<![CDATA[Associazione ingressi SES: scrivere qui IN.TeT_* := Local:x:I.Data.n (o XIC(Local...)OTE(IN.TeT_...)) per i segnali letti da Stretch_SES_Inputs, e toglierli da UM_Machine/MemInput: cosi' sono campionati ogni 5 ms e gli impulsi da 20 ms non si perdono. Elenco segnali e indirizzi schema 4500 nei commenti di Stretch_SES_Inputs]]>
 </Comment>
 <Text>
 <![CDATA[NOP();]]>
@@ -318120,10 +318121,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="1" Type="N">
 <Comment>
-<![CDATA[PACKING (Case Infeed Vision System)]]>
+<![CDATA[PACKING (Case Infeed Vision System) - MANCA sullo schema]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedPackingCase)OTE(Filter_xCamInfeedPackingCase.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_INFEED_PACKING)OTE(Filter_xCamInfeedPackingCase.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="2" Type="N">
@@ -318138,10 +318139,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="4" Type="N">
 <Comment>
-<![CDATA[LAYER DATA VALID (Case Infeed Vision System)]]>
+<![CDATA[LAYER DATA VALID (Case Infeed Vision System) - schema: CASEPACKER INFEED VISION SYSTEM DATA VALID - Local:1:I.Data.21]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedLayerDataValid)OTE(Filter_xCamInfeedLayerDataValid.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_INFEED_DATAVALID)OTE(Filter_xCamInfeedLayerDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
@@ -318156,10 +318157,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="7" Type="N">
 <Comment>
-<![CDATA[LAYER PASSED (Case Infeed Vision System)]]>
+<![CDATA[LAYER PASSED (Case Infeed Vision System) - schema: CASEPACKER INFEED VISION PASS/FAIL RESULT - Local:1:I.Data.25]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedLayerPassed)OTE(Filter_xCamInfeedLayerPassed.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_INFEED_PASSFAIL)OTE(Filter_xCamInfeedLayerPassed.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="8" Type="N">
@@ -318174,10 +318175,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="10" Type="N">
 <Comment>
-<![CDATA[CASE PASSED (Case Infeed Vision System)]]>
+<![CDATA[CASE PASSED (Case Infeed Vision System) - MANCA sullo schema]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedCasePassed)OTE(Filter_xCamInfeedCasePassed.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_INFEED_CASEPASSED)OTE(Filter_xCamInfeedCasePassed.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="11" Type="N">
@@ -318192,10 +318193,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="13" Type="N">
 <Comment>
-<![CDATA[STATION READY (Case Label Vision System)]]>
+<![CDATA[STATION READY (Case Label Vision System) - schema: CASE LABEL STATION READY - Local:3:I.Data.10]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCaseLabelStationReady)OTE(Filter_xCaseLabelStationReady.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_LABEL_READY)OTE(Filter_xCaseLabelStationReady.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="14" Type="N">
@@ -318210,10 +318211,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="16" Type="N">
 <Comment>
-<![CDATA[DATA VALID (Case Label Vision System)]]>
+<![CDATA[DATA VALID (Case Label Vision System) - schema: CASE LABEL DATA VALID - Local:3:I.Data.9]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelDataValid)OTE(Filter_xCamLabelDataValid.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_LABEL_DATAVALID)OTE(Filter_xCamLabelDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="17" Type="N">
@@ -318228,10 +318229,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="19" Type="N">
 <Comment>
-<![CDATA[PASS/FAIL RESULT (Case Label Vision System)]]>
+<![CDATA[PASS/FAIL RESULT (Case Label Vision System) - schema: CASE LABEL PASS/FAIL RESULT - Local:1:I.Data.2]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelPassFailResult)OTE(Filter_xCamLabelPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_LABEL_PASSFAIL)OTE(Filter_xCamLabelPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="20" Type="N">
@@ -318246,10 +318247,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="22" Type="N">
 <Comment>
-<![CDATA[SERIALIZATION DATA FAILURE (Case Label Vision System)]]>
+<![CDATA[SERIALIZATION DATA FAILURE (Case Label Vision System) - schema: CASE LABEL SERIALIZATION DATA FAILURE - Local:3:I.Data.12]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelSerializationDataFailure)OTE(Filter_xCamLabelSerializationDataFailure.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_CP_LABEL_SER_DATAFAILURE)OTE(Filter_xCamLabelSerializationDataFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="23" Type="N">
@@ -318264,10 +318265,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="25" Type="N">
 <Comment>
-<![CDATA[STATION READY (Pallet Infeed Vision System)]]>
+<![CDATA[STATION READY (Pallet Infeed Vision System) - schema: PALLET INFEED STATION READY - Local:1:I.Data.24 (in MemInput oggi su _TeTReserved)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalStationReady)OTE(Filter_xCamPalStationReady.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_INFEED_READY)OTE(Filter_xCamPalStationReady.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="26" Type="N">
@@ -318282,10 +318283,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="28" Type="N">
 <Comment>
-<![CDATA[DATA VALID (Pallet Infeed Vision System)]]>
+<![CDATA[DATA VALID (Pallet Infeed Vision System) - schema: PALLET INFEED DATA VALID - Local:1:I.Data.22]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalDataValid)OTE(Filter_xCamPalDataValid.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_INFEED_DATAVALID)OTE(Filter_xCamPalDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="29" Type="N">
@@ -318300,10 +318301,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="31" Type="N">
 <Comment>
-<![CDATA[PASS/FAIL RESULT (Pallet Infeed Vision System)]]>
+<![CDATA[PASS/FAIL RESULT (Pallet Infeed Vision System) - schema: PALLET INFEED PASS/FAIL RESULT - Local:1:I.Data.26]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalPassFailResult)OTE(Filter_xCamPalPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_INFEED_PASSFAIL)OTE(Filter_xCamPalPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="32" Type="N">
@@ -318318,10 +318319,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="34" Type="N">
 <Comment>
-<![CDATA[PASS/FAIL RESULT (Pallet Label Vision System)]]>
+<![CDATA[PASS/FAIL RESULT (Pallet Label Vision System) - MANCA sullo schema (scanner etichetta pallet, Modo 1)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelPassFailResult)OTE(Filter_xPalLabelPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_LABEL_PASSFAIL)OTE(Filter_xPalLabelPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="35" Type="N">
@@ -318336,10 +318337,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="37" Type="N">
 <Comment>
-<![CDATA[DATA VALID (Pallet Label Vision System)]]>
+<![CDATA[DATA VALID (Pallet Label Vision System) - MANCA sullo schema (scanner etichetta pallet, Modo 1)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelDataValid)OTE(Filter_xPalLabelDataValid.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_LABEL_DATAVALID)OTE(Filter_xPalLabelDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="38" Type="N">
@@ -318354,10 +318355,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="40" Type="N">
 <Comment>
-<![CDATA[SERIALIZATION DATA FAILURE (Pallet Label Vision System)]]>
+<![CDATA[SERIALIZATION DATA FAILURE (Pallet Label Vision System) - MANCA sullo schema (scanner etichetta pallet, Modo 1)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelSerializationDataFailure)OTE(Filter_xPalLabelSerializationDataFailure.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_LABEL_SER_DATAFAILURE)OTE(Filter_xPalLabelSerializationDataFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="41" Type="N">
@@ -318372,10 +318373,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="43" Type="N">
 <Comment>
-<![CDATA[PASS/FAIL RESULT (Commissioned Pallet)]]>
+<![CDATA[PASS/FAIL RESULT (Commissioned Pallet) - schema: PALLET PASS/FAIL RESULT - Local:2:I.Data.3 (in MemInput oggi su _TeTReserved)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalPassFailResult)OTE(Filter_xCommPalPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_COMMIS_PASSFAIL)OTE(Filter_xCommPalPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="44" Type="N">
@@ -318390,10 +318391,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="46" Type="N">
 <Comment>
-<![CDATA[DATA VALID (Commissioned Pallet)]]>
+<![CDATA[DATA VALID (Commissioned Pallet) - schema: COMMISSIONED PALLET - DATA VALID - Local:1:I.Data.28]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalDataValid)OTE(Filter_xCommPalDataValid.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_COMMIS_DATAVALID)OTE(Filter_xCommPalDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="47" Type="N">
@@ -318408,10 +318409,10 @@ COUNT INPUT SIGNAL
 </Rung>
 <Rung Number="49" Type="N">
 <Comment>
-<![CDATA[MES FAILURE (Commissioned Pallet)]]>
+<![CDATA[MES FAILURE (Commissioned Pallet) - schema: COMMISSIONED PALLET - MES FAILURE - Local:2:I.Data.5]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalMESFailure)OTE(Filter_xCommPalMESFailure.I_xSensor);]]>
+<![CDATA[XIC(IN.TeT_PAL_COMMIS_MESFAILURE)OTE(Filter_xCommPalMESFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="50" Type="N">

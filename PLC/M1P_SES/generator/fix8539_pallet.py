@@ -752,13 +752,36 @@ SES_INPUTS = [
     ("xCommPalDataValid", "DATA VALID (Commissioned Pallet)"),
     ("xCommPalMESFailure", "MES FAILURE (Commissioned Pallet)")]
 FAST_PROG = "CPH2_RP4_OM_TeT_FastInput"
-FAST_MAP = [("Collegare qui gli ingressi di campo del SES ai bit xRaw_ (es. XIC(Local:7:I.Data.0)OTE(xRaw_xCamInfeedPackingCase)). "
-             "OM_TeT.Physical_Input dei segnali SES va scritto SOLO dalla routine Stretch_SES_Inputs.", "NOP();")]
+# Ingressi SES: segnale -> (tag IN.*, situazione sullo schema elettrico 4500 rev. 0.3 del 04/11/2026)
+# L'associazione IN.* <- Local:x:I.Data.n la fa Mattia (UM_Machine/MemInput o, meglio, nel task veloce)
+SES_IO_IN = {
+    "xCamInfeedPackingCase": ("IN.TeT_CP_INFEED_PACKING", "MANCA sullo schema"),
+    "xCamInfeedLayerDataValid": ("IN.TeT_CP_INFEED_DATAVALID", "schema: CASEPACKER INFEED VISION SYSTEM DATA VALID - Local:1:I.Data.21"),
+    "xCamInfeedLayerPassed": ("IN.TeT_CP_INFEED_PASSFAIL", "schema: CASEPACKER INFEED VISION PASS/FAIL RESULT - Local:1:I.Data.25"),
+    "xCamInfeedCasePassed": ("IN.TeT_CP_INFEED_CASEPASSED", "MANCA sullo schema"),
+    "xCaseLabelStationReady": ("IN.TeT_CP_LABEL_READY", "schema: CASE LABEL STATION READY - Local:3:I.Data.10"),
+    "xCamLabelDataValid": ("IN.TeT_CP_LABEL_DATAVALID", "schema: CASE LABEL DATA VALID - Local:3:I.Data.9"),
+    "xCamLabelPassFailResult": ("IN.TeT_CP_LABEL_PASSFAIL", "schema: CASE LABEL PASS/FAIL RESULT - Local:1:I.Data.2"),
+    "xCamLabelSerializationDataFailure": ("IN.TeT_CP_LABEL_SER_DATAFAILURE", "schema: CASE LABEL SERIALIZATION DATA FAILURE - Local:3:I.Data.12"),
+    "xCamPalStationReady": ("IN.TeT_PAL_INFEED_READY", "schema: PALLET INFEED STATION READY - Local:1:I.Data.24 (in MemInput oggi su _TeTReserved)"),
+    "xCamPalDataValid": ("IN.TeT_PAL_INFEED_DATAVALID", "schema: PALLET INFEED DATA VALID - Local:1:I.Data.22"),
+    "xCamPalPassFailResult": ("IN.TeT_PAL_INFEED_PASSFAIL", "schema: PALLET INFEED PASS/FAIL RESULT - Local:1:I.Data.26"),
+    "xCommPalDataValid": ("IN.TeT_PAL_COMMIS_DATAVALID", "schema: COMMISSIONED PALLET - DATA VALID - Local:1:I.Data.28"),
+    "xCommPalPassFailResult": ("IN.TeT_PAL_COMMIS_PASSFAIL", "schema: PALLET PASS/FAIL RESULT - Local:2:I.Data.3 (in MemInput oggi su _TeTReserved)"),
+    "xCommPalMESFailure": ("IN.TeT_PAL_COMMIS_MESFAILURE", "schema: COMMISSIONED PALLET - MES FAILURE - Local:2:I.Data.5"),
+    "xPalLabelPassFailResult": ("IN.TeT_PAL_LABEL_PASSFAIL", "MANCA sullo schema (scanner etichetta pallet, Modo 1)"),
+    "xPalLabelDataValid": ("IN.TeT_PAL_LABEL_DATAVALID", "MANCA sullo schema (scanner etichetta pallet, Modo 1)"),
+    "xPalLabelSerializationDataFailure": ("IN.TeT_PAL_LABEL_SER_DATAFAILURE", "MANCA sullo schema (scanner etichetta pallet, Modo 1)"),
+}
+FAST_MAP = [("Associazione ingressi SES: scrivere qui IN.TeT_* := Local:x:I.Data.n (o XIC(Local...)OTE(IN.TeT_...)) per i segnali "
+             "letti da Stretch_SES_Inputs, e toglierli da UM_Machine/MemInput: cosi' sono campionati ogni 5 ms e gli impulsi "
+             "da 20 ms non si perdono. Elenco segnali e indirizzi schema 4500 nei commenti di Stretch_SES_Inputs", "NOP();")]
 FAST_STRETCH = [("Allungamento impulsi SES: i segnali possono durare 20 ms (specifica cassa par. 6.2.2, pallet par. 6.2.2); "
                  "questo task a 5 ms li cattura e li tiene alti almeno diPar_InputStretch, cosi' la MainTask non li perde mai",
                  "[LT(diPar_InputStretch,30) MOVE(30,diPar_InputStretch) ,GT(diPar_InputStretch,200) MOVE(200,diPar_InputStretch) ];")]
 for n, d in SES_INPUTS:
-    FAST_STRETCH.append((d, "XIC(xRaw_%s)OTE(Filter_%s.I_xSensor);" % (n, n)))
+    tag, where = SES_IO_IN[n]
+    FAST_STRETCH.append((d + " - " + where, "XIC(%s)OTE(Filter_%s.I_xSensor);" % (tag, n)))
     FAST_STRETCH.append(("", "InputFilter(Filter_%s,0,diPar_InputStretch);" % n))
     FAST_STRETCH.append(("", "XIC(Filter_%s.Q_xSensor)OTE(OM_TeT.Physical_Input.%s);" % (n, n)))
 FAST_MAIN = [("Task TeT_FastTask (periodico 5 ms): cattura ingressi dal SES Systech", "JSR(Map_SES_Inputs,0);"),
@@ -771,8 +794,6 @@ def _fast(txt):
             'ExternalAccess="Read/Write" OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n'
             % (desc_xml("Minimum high time of SES input pulses as seen by MainTask [ms] (>= 2 x MainTask max scan)"), cdata("50")))
     for n, d in SES_INPUTS:
-        tags += ('<Tag Name="xRaw_%s" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" '
-                 'OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n' % (n, desc_xml("Raw field input - " + d), cdata("0")))
         tags += ('<Tag Name="Filter_%s" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" '
                  'OpcUaAccess="None">\n</Tag>\n' % n)
     prog = ('<Program Name="%s" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">\n'
@@ -790,6 +811,65 @@ def _fast(txt):
 
 
 F.POST.append(_fast)
+
+# ---------------------------------------------------------------------------------- uscite verso OUT.* (schema 4500)
+QO = "OM_TeT.Physical_Output."
+ROUT_OUTPUTS = [
+    ("*** VISION SYSTEM - USCITE VERSO OUT.* (schema elettrico 4500 rev. 0.3; UM_Machine/MemOutput le porta sulle schede) ***",
+     "[XIC(" + QO + "xCaseLabelDownload) OTE(OUT.TeT_PRINT_DATATRANSF_TRIGGER) ,XIC(" + QO + "xCamRowTrigger) OTE(OUT.K4500_02) "
+     ",XIC(" + QO + "xCamLabelTrigger) OTE(OUT.K4500_03) ];"),
+    ("Cartonatrice - uscite che MANCANO sullo schema 4500 (spec. cassa 6.2.1): Ready to Pack, Layer Confirmed, Clear Pending Case, "
+     "Clear Formed Case, Clear Casepacker. OUT.TeT_* da associare a un'uscita (libere: Local:5:O.Data.16, .18, .21)",
+     "[XIC(" + QO + "xReadyToPackCase) OTE(OUT.TeT_READY_TO_PACK) ,XIC(" + QO + "xLayerConfirm) OTE(OUT.TeT_LAYER_CONFIRMED) ,XIC(" + QO
+     + "xClearPendingCaseZone) OTE(OUT.TeT_CLEAR_PENDING_CASE) ,XIC(" + QO + "xClearFormedCaseZone) OTE(OUT.TeT_CLEAR_FORMED_CASE) "
+     ",XIC(" + QO + "xClearCasePacker) OTE(OUT.TeT_CLEAR_CASEPACKER) ];"),
+    ("Pallettizzatore: trigger camera ingresso pallet sul rele' K4500.04 (Local:4:O.Data.0), Pallet Ready, Pallet Complete, "
+     "Partial Pallet Complete, Clear Pallet",
+     "[XIC(" + QO + "xCamPalTrigger) OTE(OUT.K4500_04) ,XIC(" + QO + "xPalletReady) OTE(OUT.TeT_PALLET_READY) ,XIC(" + QO
+     + "xPalletComplete) OTE(OUT.TeT_PICK_SET_PALLETCOMPLETE) ,XIC(" + QO + "xPartialPalletComplete) "
+     "OTE(OUT.TeT_PICK_SET_PARTIALPALLETCOMPLETE) ,XIC(" + QO + "xClearPallet) OTE(OUT.TeT_CLEAR_PALLET) ];"),
+    ("Segnali spec. v2.0 sui fili 'Pick Set' dello schema: Case Picked -> PICK SET QTY1 (una cassa per presa), "
+     "Case On Pallet -> PICK SET ON PALLET, Case Released -> PICK SET RELEASED, Case Dropped -> PICK SET DROPPED. "
+     "Da confermare con Systech la configurazione dei VIK",
+     "[XIC(" + QO + "xCasePicked) OTE(OUT.TeT_PICK_SET_QTY1) ,XIC(" + QO + "xCaseOnPallet) OTE(OUT.TeT_PICK_SET_ONPALLET) "
+     ",XIC(" + QO + "xCaseReleased) OTE(OUT.TeT_PICK_SET_RELEASED) ,XIC(" + QO + "xCaseDropped) OTE(OUT.TeT_PICK_SET_DROPPED) ];"),
+    ("Luci uscita pallet (Pos6): MANCANO sullo schema 4500 - OUT.TeT_* da associare a un'uscita",
+     "[XIC(" + QO + "xPalletExitLightGreen) OTE(OUT.TeT_PAL_EXIT_LIGHT_GREEN) ,XIC(" + QO + "xPalletExitLightRed) "
+     "OTE(OUT.TeT_PAL_EXIT_LIGHT_RED) ];"),
+]
+F.EXTRA_ROUTINES.append(("VisionSystem_Outputs", ROUT_OUTPUTS))
+F.ROUT_MAIN.append(("", "JSR(VisionSystem_Outputs,0);"))
+F.UDT_ADD["UDT_UM_IN"] = [
+    ("TeT_PAL_INFEED_READY", "BOOL", "SES: PALLET INFEED STATION READY (schema 4500: Local:1:I.Data.24)"),
+    ("TeT_PAL_COMMIS_PASSFAIL", "BOOL", "SES: PALLET PASS/FAIL RESULT - commissioned pallet (schema 4500: Local:2:I.Data.3)"),
+    ("TeT_CP_INFEED_PACKING", "BOOL", "SES: PACKING - Case Infeed Vision System (manca sullo schema 4500)"),
+    ("TeT_CP_INFEED_CASEPASSED", "BOOL", "SES: CASE PASSED - Case Infeed Vision System (manca sullo schema 4500)"),
+    ("TeT_PAL_LABEL_PASSFAIL", "BOOL", "SES: PASS/FAIL RESULT - Pallet Label Vision System (manca sullo schema 4500)"),
+    ("TeT_PAL_LABEL_DATAVALID", "BOOL", "SES: DATA VALID - Pallet Label Vision System (manca sullo schema 4500)"),
+    ("TeT_PAL_LABEL_SER_DATAFAILURE", "BOOL", "SES: SERIALIZATION DATA FAILURE - Pallet Label Vision System (manca sullo schema 4500)")]
+F.UDT_ADD["UDT_UM_OUT"] = [
+    ("TeT_READY_TO_PACK", "BOOL", "SES: READY TO PACK (manca sullo schema 4500)"),
+    ("TeT_LAYER_CONFIRMED", "BOOL", "SES: LAYER CONFIRMED (manca sullo schema 4500)"),
+    ("TeT_CLEAR_PENDING_CASE", "BOOL", "SES: CLEAR PENDING CASE (manca sullo schema 4500)"),
+    ("TeT_CLEAR_FORMED_CASE", "BOOL", "SES: CLEAR FORMED CASE (manca sullo schema 4500)"),
+    ("TeT_CLEAR_CASEPACKER", "BOOL", "SES: CLEAR CASEPACKER (manca sullo schema 4500)"),
+    ("TeT_PAL_EXIT_LIGHT_GREEN", "BOOL", "Luce verde uscita pallet (manca sullo schema 4500)"),
+    ("TeT_PAL_EXIT_LIGHT_RED", "BOOL", "Luce rossa uscita pallet (manca sullo schema 4500)")]
+
+
+def _io_fix(txt):
+    """MemInput / MemOutput allineati allo schema 4500 rev. 0.3."""
+    s, e = F.find_block(txt, r'<Program Name="CPH2_RP4_UM_Machine"', "Program")
+    blk = txt[s:e]
+    for a, b in [("IN._TeTReserved\t\t            := Local:1:I.Data.24;", "IN.TeT_PAL_INFEED_READY\t        := Local:1:I.Data.24;"),
+                 ("IN._TeTReserved\t \t            := Local:2:I.Data.3;", "IN.TeT_PAL_COMMIS_PASSFAIL\t    := Local:2:I.Data.3;"),
+                 ("Local:4:O.Data.5 \t:= OUT.TeT_PICK_SET_QTY4;", "Local:4:O.Data.5 \t:= OUT.TeT_PICK_SET_ONPALLET;\t// schema 4500: DO05"),
+                 ("Local:4:O.Data.9 \t:= OUT.TeT_PICK_SET_ONPALLET;", "Local:4:O.Data.9 \t:= OUT.TeT_PICK_SET_QTY4;\t\t// schema 4500: DO09")]:
+        assert blk.count(a) == 1, a
+        blk = blk.replace(a, b)
+    return txt[:s] + blk + txt[e:]
+
+
 
 if __name__ == "__main__":
     F.build(sys.argv[1], sys.argv[2])

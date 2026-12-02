@@ -340,3 +340,49 @@ Il nuovo controllo `rules5000.py` riproduce esattamente questi errori sul file p
 ### 9.5 Case Picked (02-12-2026)
 
 Prima Case Picked veniva dato al prelievo del robot. In tutti gli scenari della specifica (par. 8.2, 8.3, 8.4, 8.6) va invece dato **dopo l'esito della camera ingresso pallet**, sia per la cassa buona sia per quella KO. Corretto; aggiunte le prove d'integrazione per cassa buona, cassa KO e Data Valid mancante.
+
+## 10. Ingressi e uscite SES (schema elettrico 4500 rev. 0.3)
+
+I segnali del SES sono letti e scritti direttamente sui tag `IN.TeT_*` / `OUT.TeT_*`; i bit `xRaw_` non esistono più.
+L'associazione `IN.TeT_* := Local:x:I.Data.n` e `Local:x:O.Data.n := OUT.TeT_*` è da fare a mano (MemInput/MemOutput non sono stati toccati).
+Gli ingressi SES vanno associati nella routine `CPH2_RP4_OM_TeT_FastInput/Map_SES_Inputs` (task 5 ms), togliendoli da `UM_Machine/MemInput` che gira nella MainTask, altrimenti gli impulsi da 20 ms possono andare persi.
+
+### 10.1 Ingressi
+
+| Segnale SES | Tag | Schema 4500 |
+|---|---|---|
+| Packing (cassa ingresso) | IN.TeT_CP_INFEED_PACKING | **manca** |
+| Layer Data Valid | IN.TeT_CP_INFEED_DATAVALID | Local:1:I.Data.21 |
+| Layer Passed | IN.TeT_CP_INFEED_PASSFAIL | Local:1:I.Data.25 |
+| Case Passed | IN.TeT_CP_INFEED_CASEPASSED | **manca** |
+| Case Label Station Ready | IN.TeT_CP_LABEL_READY | Local:3:I.Data.10 |
+| Case Label Data Valid | IN.TeT_CP_LABEL_DATAVALID | Local:3:I.Data.9 |
+| Case Label Pass/Fail | IN.TeT_CP_LABEL_PASSFAIL | Local:1:I.Data.2 |
+| Case Label Serialization Data Failure | IN.TeT_CP_LABEL_SER_DATAFAILURE | Local:3:I.Data.12 |
+| Pallet Infeed Station Ready | IN.TeT_PAL_INFEED_READY (nuovo) | Local:1:I.Data.24 (oggi in MemInput su `_TeTReserved`) |
+| Pallet Infeed Data Valid | IN.TeT_PAL_INFEED_DATAVALID | Local:1:I.Data.22 |
+| Pallet Infeed Pass/Fail | IN.TeT_PAL_INFEED_PASSFAIL | Local:1:I.Data.26 |
+| Commissioned Pallet Data Valid | IN.TeT_PAL_COMMIS_DATAVALID | Local:1:I.Data.28 |
+| Commissioned Pallet Pass/Fail | IN.TeT_PAL_COMMIS_PASSFAIL (nuovo) | Local:2:I.Data.3 (oggi in MemInput su `_TeTReserved`) |
+| Commissioned Pallet MES Failure | IN.TeT_PAL_COMMIS_MESFAILURE | Local:2:I.Data.5 |
+| Pallet Label Pass/Fail | IN.TeT_PAL_LABEL_PASSFAIL (nuovo) | **manca** |
+| Pallet Label Data Valid | IN.TeT_PAL_LABEL_DATAVALID (nuovo) | **manca** |
+| Pallet Label Serialization Data Failure | IN.TeT_PAL_LABEL_SER_DATAFAILURE (nuovo) | **manca** |
+
+In più sullo schema, non usati dalla specifica: CIVS Station Ready (IN.TeT_CP_INFEED_READY), Clear Accumulator ACK.
+
+### 10.2 Uscite (routine VisionSystem_Outputs)
+
+| Segnale SES | Tag | Schema 4500 |
+|---|---|---|
+| Print Data Transfer | OUT.TeT_PRINT_DATATRANSF_TRIGGER | sì |
+| Trigger CIVS / CLVS / PIVS | OUT.K4500_02 / K4500_03 / K4500_04 | relè K4500.02/03/04 |
+| Pallet Ready | OUT.TeT_PALLET_READY | sì |
+| Pallet Complete / Partial Pallet Complete | OUT.TeT_PICK_SET_PALLETCOMPLETE / _PARTIALPALLETCOMPLETE | sì |
+| Clear Pallet | OUT.TeT_CLEAR_PALLET | sì |
+| Case Picked | OUT.TeT_PICK_SET_QTY1 | Pick Set Qty 1 |
+| Case On Pallet / Released / Dropped | OUT.TeT_PICK_SET_ONPALLET / _RELEASED / _DROPPED | sì (in MemOutput 4:O.5 e 4:O.9 sono invertiti rispetto allo schema) |
+| Ready to Pack, Layer Confirmed, Clear Pending Case, Clear Formed Case, Clear Casepacker | OUT.TeT_READY_TO_PACK, _LAYER_CONFIRMED, _CLEAR_PENDING_CASE, _CLEAR_FORMED_CASE, _CLEAR_CASEPACKER (nuovi) | **mancano** (libere: Local:5:O.Data.16, .18, .21) |
+| Luci uscita pallet verde / rossa | OUT.TeT_PAL_EXIT_LIGHT_GREEN / _RED (nuovi) | **mancano** |
+
+In più sullo schema, non usate dalla specifica: Item In Row, Row Complete, Layer In Case, Layer Complete, Layer Release, Clear Case, Case Complete, Clear Row, Clear Layer, Pick Set Qty 2–4, Clear Accumulator, Clear Pallet In-Progress.
