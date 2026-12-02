@@ -83839,7 +83839,7 @@ Logic
 <AddOnInstructionDefinition Name="VisionSystem_GeneralManagement" Class="Standard" Revision="1.0" ExecutePrescan="false" ExecutePostscan="false" ExecuteEnableInFalse="false" CreatedDate="2026-12-01T16:00:00.000Z" CreatedBy="DESKTOP-UQ3E5KA\admin" EditedDate="2026-12-01T16:00:00.000Z" EditedBy="DESKTOP-UQ3E5KA\admin" SoftwareRevision="v38.02"
 >
 <Description>
-<![CDATA[Gestione modi di funzionamento SES (cartonatrice + pallettizzatore) e Print Data Transfer Trigger. Selettore unico OM_TeT_HMI_PB.iSelSerializationMode: 0 = SES disabilitato (Cassa Modo 3 + Pallet Modo 5); 1 = Cassa Modo 1 + Pallet Modo 1; 2 = Cassa Modo 1 + Pallet Modo 3; 3 = Cassa Modo 2 + Pallet Modo 1; 4 = Cassa Modo 2 + Pallet Modo 3; 5 = prodotto non serializzato: Cassa Modo 3 + Pallet Modo 2; 6 = prodotto non serializzato: Cassa Modo 3 + Pallet Modo 4. Cassa: Modo 1 = CIVS + stampante + CLVS, Modo 2 = CIVS + stampante senza CLVS, Modo 3 = SES disabilitato. Pallet: Modo 1 = serializzato + scanner etichetta, Modo 2 = non serializzato, Modo 3 = serializzato + RFID/aggregazione MES, Modo 4 = non serializzato + RFID, Modo 5 = SES disabilitato.]]>
+<![CDATA[Gestione modi di funzionamento SES (cartonatrice 3 modi + pallettizzatore 5 modi, selettore unico 0..6 - tabella nel commento del rung 0) e Print Data Transfer Trigger.]]>
 </Description>
 <Parameters>
 <Parameter Name="EnableIn" TagType="Base" DataType="BOOL" Usage="Input" Radix="Decimal" Required="false" Visible="false" ExternalAccess="Read Only">
@@ -317240,7 +317240,7 @@ B4500_01]]>
 <![CDATA[*** VISION SYSTEM - ZONA 1: INFEED (Case Infeed Vision System) ***]]>
 </Comment>
 <Text>
-<![CDATA[[MOVE(Timers.N[75].PRE,TON_DelaySignalReadyToPackCase.PRE) MOVE(Timers.N[76].PRE,TON_TimeoutSignalPackingCase.PRE) ];]]>
+<![CDATA[MOVE(Timers.N[75].PRE,TON_DelaySignalReadyToPackCase.PRE)MOVE(Timers.N[76].PRE,TON_TimeoutSignalPackingCase.PRE);]]>
 </Text>
 </Rung>
 <Rung Number="1" Type="N">
@@ -317871,7 +317871,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamInfeedPackingCase" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamInfeedPackingCase" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamInfeedLayerDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317881,7 +317881,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamInfeedLayerDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamInfeedLayerDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamInfeedLayerPassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317891,7 +317891,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamInfeedLayerPassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamInfeedLayerPassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamInfeedCasePassed" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317901,7 +317901,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamInfeedCasePassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamInfeedCasePassed" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCaseLabelStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317911,7 +317911,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCaseLabelStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCaseLabelStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317921,7 +317921,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317931,7 +317931,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317941,7 +317941,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamPalStationReady" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317951,7 +317951,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamPalStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamPalStationReady" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317961,7 +317961,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCamPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317971,7 +317971,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCamPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCamPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xPalLabelPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317981,7 +317981,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xPalLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xPalLabelPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xPalLabelDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -317991,7 +317991,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xPalLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xPalLabelDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xPalLabelSerializationDataFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -318001,7 +318001,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xPalLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xPalLabelSerializationDataFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCommPalPassFailResult" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -318011,7 +318011,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCommPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCommPalPassFailResult" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCommPalDataValid" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -318021,7 +318021,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCommPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCommPalDataValid" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 <Tag Name="xRaw_xCommPalMESFailure" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
@@ -318031,7 +318031,7 @@ COUNT INPUT SIGNAL
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="Stretch_xCommPalMESFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
+<Tag Name="Filter_xCommPalMESFailure" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 </Tag>
 </Tags>
 <Routines>
@@ -318079,17 +318079,17 @@ COUNT INPUT SIGNAL
 <![CDATA[PACKING (Case Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedPackingCase)OTE(Stretch_xCamInfeedPackingCase.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamInfeedPackingCase)OTE(Filter_xCamInfeedPackingCase.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="2" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamInfeedPackingCase,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamInfeedPackingCase,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="3" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamInfeedPackingCase.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedPackingCase);]]>
+<![CDATA[XIC(Filter_xCamInfeedPackingCase.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedPackingCase);]]>
 </Text>
 </Rung>
 <Rung Number="4" Type="N">
@@ -318097,17 +318097,17 @@ COUNT INPUT SIGNAL
 <![CDATA[LAYER DATA VALID (Case Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedLayerDataValid)OTE(Stretch_xCamInfeedLayerDataValid.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamInfeedLayerDataValid)OTE(Filter_xCamInfeedLayerDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamInfeedLayerDataValid,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamInfeedLayerDataValid,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="6" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamInfeedLayerDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerDataValid);]]>
+<![CDATA[XIC(Filter_xCamInfeedLayerDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerDataValid);]]>
 </Text>
 </Rung>
 <Rung Number="7" Type="N">
@@ -318115,17 +318115,17 @@ COUNT INPUT SIGNAL
 <![CDATA[LAYER PASSED (Case Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedLayerPassed)OTE(Stretch_xCamInfeedLayerPassed.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamInfeedLayerPassed)OTE(Filter_xCamInfeedLayerPassed.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="8" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamInfeedLayerPassed,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamInfeedLayerPassed,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="9" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamInfeedLayerPassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerPassed);]]>
+<![CDATA[XIC(Filter_xCamInfeedLayerPassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedLayerPassed);]]>
 </Text>
 </Rung>
 <Rung Number="10" Type="N">
@@ -318133,17 +318133,17 @@ COUNT INPUT SIGNAL
 <![CDATA[CASE PASSED (Case Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamInfeedCasePassed)OTE(Stretch_xCamInfeedCasePassed.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamInfeedCasePassed)OTE(Filter_xCamInfeedCasePassed.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="11" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamInfeedCasePassed,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamInfeedCasePassed,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamInfeedCasePassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedCasePassed);]]>
+<![CDATA[XIC(Filter_xCamInfeedCasePassed.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamInfeedCasePassed);]]>
 </Text>
 </Rung>
 <Rung Number="13" Type="N">
@@ -318151,17 +318151,17 @@ COUNT INPUT SIGNAL
 <![CDATA[STATION READY (Case Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCaseLabelStationReady)OTE(Stretch_xCaseLabelStationReady.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCaseLabelStationReady)OTE(Filter_xCaseLabelStationReady.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="14" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCaseLabelStationReady,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCaseLabelStationReady,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="15" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCaseLabelStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCaseLabelStationReady);]]>
+<![CDATA[XIC(Filter_xCaseLabelStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCaseLabelStationReady);]]>
 </Text>
 </Rung>
 <Rung Number="16" Type="N">
@@ -318169,17 +318169,17 @@ COUNT INPUT SIGNAL
 <![CDATA[DATA VALID (Case Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelDataValid)OTE(Stretch_xCamLabelDataValid.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamLabelDataValid)OTE(Filter_xCamLabelDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="17" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamLabelDataValid,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamLabelDataValid,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="18" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelDataValid);]]>
+<![CDATA[XIC(Filter_xCamLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelDataValid);]]>
 </Text>
 </Rung>
 <Rung Number="19" Type="N">
@@ -318187,17 +318187,17 @@ COUNT INPUT SIGNAL
 <![CDATA[PASS/FAIL RESULT (Case Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelPassFailResult)OTE(Stretch_xCamLabelPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamLabelPassFailResult)OTE(Filter_xCamLabelPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="20" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamLabelPassFailResult,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamLabelPassFailResult,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="21" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelPassFailResult);]]>
+<![CDATA[XIC(Filter_xCamLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelPassFailResult);]]>
 </Text>
 </Rung>
 <Rung Number="22" Type="N">
@@ -318205,17 +318205,17 @@ COUNT INPUT SIGNAL
 <![CDATA[SERIALIZATION DATA FAILURE (Case Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamLabelSerializationDataFailure)OTE(Stretch_xCamLabelSerializationDataFailure.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamLabelSerializationDataFailure)OTE(Filter_xCamLabelSerializationDataFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="23" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamLabelSerializationDataFailure,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamLabelSerializationDataFailure,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="24" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelSerializationDataFailure);]]>
+<![CDATA[XIC(Filter_xCamLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamLabelSerializationDataFailure);]]>
 </Text>
 </Rung>
 <Rung Number="25" Type="N">
@@ -318223,17 +318223,17 @@ COUNT INPUT SIGNAL
 <![CDATA[STATION READY (Pallet Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalStationReady)OTE(Stretch_xCamPalStationReady.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamPalStationReady)OTE(Filter_xCamPalStationReady.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="26" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamPalStationReady,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamPalStationReady,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="27" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamPalStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalStationReady);]]>
+<![CDATA[XIC(Filter_xCamPalStationReady.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalStationReady);]]>
 </Text>
 </Rung>
 <Rung Number="28" Type="N">
@@ -318241,17 +318241,17 @@ COUNT INPUT SIGNAL
 <![CDATA[DATA VALID (Pallet Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalDataValid)OTE(Stretch_xCamPalDataValid.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamPalDataValid)OTE(Filter_xCamPalDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="29" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamPalDataValid,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamPalDataValid,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="30" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalDataValid);]]>
+<![CDATA[XIC(Filter_xCamPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalDataValid);]]>
 </Text>
 </Rung>
 <Rung Number="31" Type="N">
@@ -318259,17 +318259,17 @@ COUNT INPUT SIGNAL
 <![CDATA[PASS/FAIL RESULT (Pallet Infeed Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCamPalPassFailResult)OTE(Stretch_xCamPalPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCamPalPassFailResult)OTE(Filter_xCamPalPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="32" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCamPalPassFailResult,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCamPalPassFailResult,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="33" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCamPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalPassFailResult);]]>
+<![CDATA[XIC(Filter_xCamPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCamPalPassFailResult);]]>
 </Text>
 </Rung>
 <Rung Number="34" Type="N">
@@ -318277,17 +318277,17 @@ COUNT INPUT SIGNAL
 <![CDATA[PASS/FAIL RESULT (Pallet Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelPassFailResult)OTE(Stretch_xPalLabelPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xPalLabelPassFailResult)OTE(Filter_xPalLabelPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="35" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xPalLabelPassFailResult,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xPalLabelPassFailResult,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="36" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xPalLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelPassFailResult);]]>
+<![CDATA[XIC(Filter_xPalLabelPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelPassFailResult);]]>
 </Text>
 </Rung>
 <Rung Number="37" Type="N">
@@ -318295,17 +318295,17 @@ COUNT INPUT SIGNAL
 <![CDATA[DATA VALID (Pallet Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelDataValid)OTE(Stretch_xPalLabelDataValid.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xPalLabelDataValid)OTE(Filter_xPalLabelDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="38" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xPalLabelDataValid,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xPalLabelDataValid,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="39" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xPalLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelDataValid);]]>
+<![CDATA[XIC(Filter_xPalLabelDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelDataValid);]]>
 </Text>
 </Rung>
 <Rung Number="40" Type="N">
@@ -318313,17 +318313,17 @@ COUNT INPUT SIGNAL
 <![CDATA[SERIALIZATION DATA FAILURE (Pallet Label Vision System)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xPalLabelSerializationDataFailure)OTE(Stretch_xPalLabelSerializationDataFailure.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xPalLabelSerializationDataFailure)OTE(Filter_xPalLabelSerializationDataFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="41" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xPalLabelSerializationDataFailure,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xPalLabelSerializationDataFailure,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="42" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xPalLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelSerializationDataFailure);]]>
+<![CDATA[XIC(Filter_xPalLabelSerializationDataFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xPalLabelSerializationDataFailure);]]>
 </Text>
 </Rung>
 <Rung Number="43" Type="N">
@@ -318331,17 +318331,17 @@ COUNT INPUT SIGNAL
 <![CDATA[PASS/FAIL RESULT (Commissioned Pallet)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalPassFailResult)OTE(Stretch_xCommPalPassFailResult.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCommPalPassFailResult)OTE(Filter_xCommPalPassFailResult.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="44" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCommPalPassFailResult,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCommPalPassFailResult,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="45" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCommPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalPassFailResult);]]>
+<![CDATA[XIC(Filter_xCommPalPassFailResult.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalPassFailResult);]]>
 </Text>
 </Rung>
 <Rung Number="46" Type="N">
@@ -318349,17 +318349,17 @@ COUNT INPUT SIGNAL
 <![CDATA[DATA VALID (Commissioned Pallet)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalDataValid)OTE(Stretch_xCommPalDataValid.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCommPalDataValid)OTE(Filter_xCommPalDataValid.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="47" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCommPalDataValid,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCommPalDataValid,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="48" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCommPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalDataValid);]]>
+<![CDATA[XIC(Filter_xCommPalDataValid.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalDataValid);]]>
 </Text>
 </Rung>
 <Rung Number="49" Type="N">
@@ -318367,17 +318367,17 @@ COUNT INPUT SIGNAL
 <![CDATA[MES FAILURE (Commissioned Pallet)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(xRaw_xCommPalMESFailure)OTE(Stretch_xCommPalMESFailure.I_xSensor);]]>
+<![CDATA[XIC(xRaw_xCommPalMESFailure)OTE(Filter_xCommPalMESFailure.I_xSensor);]]>
 </Text>
 </Rung>
 <Rung Number="50" Type="N">
 <Text>
-<![CDATA[InputFilter(Stretch_xCommPalMESFailure,0,diPar_InputStretch);]]>
+<![CDATA[InputFilter(Filter_xCommPalMESFailure,0,diPar_InputStretch);]]>
 </Text>
 </Rung>
 <Rung Number="51" Type="N">
 <Text>
-<![CDATA[XIC(Stretch_xCommPalMESFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalMESFailure);]]>
+<![CDATA[XIC(Filter_xCommPalMESFailure.Q_xSensor)OTE(OM_TeT.Physical_Input.xCommPalMESFailure);]]>
 </Text>
 </Rung>
 </RLLContent>

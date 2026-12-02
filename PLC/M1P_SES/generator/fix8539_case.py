@@ -406,8 +406,8 @@ MODE_TABLE = ("Selettore unico OM_TeT_HMI_PB.iSelSerializationMode: "
               "Cassa: Modo 1 = CIVS + stampante + CLVS, Modo 2 = CIVS + stampante senza CLVS, Modo 3 = SES disabilitato. "
               "Pallet: Modo 1 = serializzato + scanner etichetta, Modo 2 = non serializzato, Modo 3 = serializzato + RFID/aggregazione MES, "
               "Modo 4 = non serializzato + RFID, Modo 5 = SES disabilitato.")
-G = AOI("VisionSystem_GeneralManagement", "Gestione modi di funzionamento SES (cartonatrice + pallettizzatore) e "
-        "Print Data Transfer Trigger. " + MODE_TABLE)
+G = AOI("VisionSystem_GeneralManagement", "Gestione modi di funzionamento SES (cartonatrice 3 modi + pallettizzatore 5 modi, "
+        "selettore unico 0..6 - tabella nel commento del rung 0) e Print Data Transfer Trigger.")
 G.inp("I_iSelectedWorkingMode", "INT", "Working mode selected from HMI (0..6)")
 G.inp("I_xAutomaticCycleActive", "BOOL", "Machine Automatic cycle active (mode change accepted only with cycle not active)")
 G.inp("I_xRqPrintDataTransfer", "BOOL", "Rq Print Data Transfer: case left the packing position (Ready to Pack dropped)")
@@ -586,7 +586,7 @@ ROUT_MODES = [
 
 ROUT_INFEED = [
     ("*** VISION SYSTEM - ZONA 1: INFEED (Case Infeed Vision System) ***",
-     "[MOVE(Timers.N[75].PRE,TON_DelaySignalReadyToPackCase.PRE) MOVE(Timers.N[76].PRE,TON_TimeoutSignalPackingCase.PRE) ];"),
+     "MOVE(Timers.N[75].PRE,TON_DelaySignalReadyToPackCase.PRE)MOVE(Timers.N[76].PRE,TON_TimeoutSignalPackingCase.PRE);"),
     ("A480-Case Infeed Vision System: 'Packing' signal unexpectedly low -> Clear Casepacker (par. 8.3.1.1)",
      "XIO(" + P + "xCamInfeedPackingCase)ONS(OM_TeT.axPTrig[9])XIO(BB.FirstScan)XIC(OM_TeT.IN_Machine.xRqSignalReadyToPackCase)"
      "XIO(OM_TeT.IN_CaseF.xExpectingPackingCaseSignalToDrop)XIC(OM_TeT.OUT_Machine.xTeTEnabled)[OTL(" + CM + "xAlmPackingDropUnexpected) "

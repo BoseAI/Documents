@@ -749,9 +749,9 @@ FAST_STRETCH = [("Allungamento impulsi SES: i segnali possono durare 20 ms (spec
                  "questo task a 5 ms li cattura e li tiene alti almeno diPar_InputStretch, cosi' la MainTask non li perde mai",
                  "[LT(diPar_InputStretch,30) MOVE(30,diPar_InputStretch) ,GT(diPar_InputStretch,200) MOVE(200,diPar_InputStretch) ];")]
 for n, d in SES_INPUTS:
-    FAST_STRETCH.append((d, "XIC(xRaw_%s)OTE(Stretch_%s.I_xSensor);" % (n, n)))
-    FAST_STRETCH.append(("", "InputFilter(Stretch_%s,0,diPar_InputStretch);" % n))
-    FAST_STRETCH.append(("", "XIC(Stretch_%s.Q_xSensor)OTE(OM_TeT.Physical_Input.%s);" % (n, n)))
+    FAST_STRETCH.append((d, "XIC(xRaw_%s)OTE(Filter_%s.I_xSensor);" % (n, n)))
+    FAST_STRETCH.append(("", "InputFilter(Filter_%s,0,diPar_InputStretch);" % n))
+    FAST_STRETCH.append(("", "XIC(Filter_%s.Q_xSensor)OTE(OM_TeT.Physical_Input.%s);" % (n, n)))
 FAST_MAIN = [("Task TeT_FastTask (periodico 5 ms): cattura ingressi dal SES Systech", "JSR(Map_SES_Inputs,0);"),
              ("", "JSR(Stretch_SES_Inputs,0);")]
 
@@ -764,7 +764,7 @@ def _fast(txt):
     for n, d in SES_INPUTS:
         tags += ('<Tag Name="xRaw_%s" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" '
                  'OpcUaAccess="None">\n%s<Data Format="L5K">\n%s\n</Data>\n</Tag>\n' % (n, desc_xml("Raw field input - " + d), cdata("0")))
-        tags += ('<Tag Name="Stretch_%s" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" '
+        tags += ('<Tag Name="Filter_%s" TagType="Base" DataType="InputFilter" Constant="false" ExternalAccess="Read/Write" '
                  'OpcUaAccess="None">\n</Tag>\n' % n)
     prog = ('<Program Name="%s" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">\n'
             '%s<Tags>\n%s</Tags>\n<Routines>\n%s</Routines>\n</Program>\n'

@@ -3,6 +3,7 @@
 set -e
 SRC=$1; OUT=$2
 python3 fix8539_pallet.py "$SRC" "$OUT"
+echo "== regole Studio 5000"; python3 rules5000.py "$OUT" "$SRC" | head -10
 echo "== lint";        python3 lint8539.py | head -1
 echo "== operandi";    python3 - "$OUT" <<'PY'
 import sys, check8539

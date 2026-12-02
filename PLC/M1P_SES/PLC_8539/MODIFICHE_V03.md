@@ -307,6 +307,7 @@ Script in `generator/`. Si lanciano tutte con `run_all_checks.sh <originale.L5X>
 
 | Prova | Contenuto | Esito |
 |---|---|---|
+| `rules5000.py` | Regole di import di Studio 5000: nomi di al massimo 40 caratteri e validi, descrizioni sotto i 512 caratteri, rami con almeno due gambe, parentesi, `;` | 0 problemi nuovi |
 | `check8539.py` | Esistenza di ogni operando, numero di operandi delle chiamate AOI, parentesi, OTE doppi. Il confronto sul resto del progetto dà 0 errori nuovi | 0 errori |
 | `lint8539.py` | Rami che non finiscono con un'uscita, bit di fronte riusati, istanze timer/AOI chiamate due volte, OTE+OTL sullo stesso bit | 0 errori |
 | `test_case_sim.py`, `test_pallet_sim.py` | Scenari della specifica uno per uno | tutti OK |
@@ -322,3 +323,13 @@ Script in `generator/`. Si lanciano tutte con `run_all_checks.sh <originale.L5X>
   - TON con preset 0 che va in DN nella prima scansione (lo usa già `InputFilter` nel progetto originale);
   - confronto `EQ`/`NE` fra STRING (già usato nel progetto originale per LU1/LU2).
 - La scansione massima reale della MainTask: va letta dalle proprietà del task e `diPar_InputStretch` va impostato almeno al doppio.
+
+### 9.4 Correzioni dopo il primo import in Studio 5000 (02-12-2026)
+
+| Errore di import | Causa | Correzione |
+|---|---|---|
+| `Description` di `VisionSystem_GeneralManagement` troppo lunga (e quindi "Data type does not exist" sulla sua istanza) | La descrizione era di 754 caratteri, il limite è 512 | Descrizione corta; la tabella dei modi resta nel commento del rung 0 |
+| `VisionSystem_Infeed` rung 0: "Syntax error" (e a catena "Rung number is 0 or greater…" sui rung successivi) | Ramo `[ ... ]` con una sola gamba | Tolte le parentesi |
+| `CPH2_RP4_OM_TeT_FastInput`: "Invalid name" | `Stretch_xCamLabelSerializationDataFailure` e `Stretch_xPalLabelSerializationDataFailure` avevano 41 caratteri (max 40) | Le istanze si chiamano `Filter_<segnale>` |
+
+Il nuovo controllo `rules5000.py` riproduce esattamente questi errori sul file precedente; sul file corretto non trova problemi.
