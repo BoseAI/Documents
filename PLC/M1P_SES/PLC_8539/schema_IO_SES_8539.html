@@ -1,0 +1,242 @@
+<title>I/O SES 8539</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: testata con riepilogo e filtri, flusso del segnale, poi una "morsettiera" per stazione SES (ingressi | uscite) */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --line:#d7dee8; --fg:#17212e; --muted:#5b6777;
+  --accent:#1F4E79; --accent-soft:#e3ecf5;
+  --ok:#1d7a46; --ok-bg:#e2f3e8; --miss:#b42318; --miss-bg:#fbe4e1;
+  --fix:#9a5b00; --fix-bg:#fdf0d5; --extra:#5b6777; --extra-bg:#eceff3;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1620; --surface:#16202c; --line:#2a3747; --fg:#e3e9f1; --muted:#97a4b5;
+  --accent:#7fb0e0; --accent-soft:#1c2f45;
+  --ok:#5fcf8d; --ok-bg:#163826; --miss:#ff8a7a; --miss-bg:#3d1a17;
+  --fix:#f2b54f; --fix-bg:#3a2a0c; --extra:#a3afbf; --extra-bg:#232e3b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1620; --surface:#16202c; --line:#2a3747; --fg:#e3e9f1; --muted:#97a4b5;
+  --accent:#7fb0e0; --accent-soft:#1c2f45;
+  --ok:#5fcf8d; --ok-bg:#163826; --miss:#ff8a7a; --miss-bg:#3d1a17;
+  --fix:#f2b54f; --fix-bg:#3a2a0c; --extra:#a3afbf; --extra-bg:#232e3b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-size:1.75rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:0;text-wrap:balance}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600}
+.sub{color:var(--muted);margin:6px 0 0;max-width:70ch}
+code,.mono{font-family:var(--mono);font-size:.86em}
+
+/* riepilogo */
+.summary{display:flex;flex-wrap:wrap;gap:10px}
+.fbtn{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;text-align:left}
+.fbtn:hover{border-color:var(--accent)}
+.fbtn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fbtn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.fbtn b{font-size:1.35rem;font-variant-numeric:tabular-nums;min-width:1.6ch}
+.fbtn span{font-size:.85rem;color:var(--muted);line-height:1.25}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.d-ok{background:var(--ok)}.d-miss{background:var(--miss)}.d-fix{background:var(--fix)}.d-extra{background:var(--extra)}.d-all{background:var(--accent)}
+.search{flex:1 1 220px;min-width:0;display:flex}
+.search input{width:100%;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:10px 12px}
+
+/* flusso */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.lane{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.lane .tag{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg);padding:0 8px 0 0;flex:none}
+.node{flex:none;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);min-width:128px;max-width:200px}
+.node .t{font-family:var(--mono);font-size:.8rem;font-weight:500}
+.node .w{font-size:.75rem;color:var(--muted)}
+.node.todo{border-style:dashed;border-color:var(--fix);background:var(--fix-bg)}
+.node.mine{border-color:var(--accent);background:var(--accent-soft)}
+.arr{flex:none;align-self:center;color:var(--muted);padding:0 6px;font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* stazioni */
+.station{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.st-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.st-head .abbr{font-family:var(--mono);font-size:.8rem;color:#fff;background:#1F4E79;padding:2px 7px;border-radius:4px}
+.st-head .what{color:var(--muted);font-size:.88rem}
+.cols{display:grid;grid-template-columns:1fr 1fr}
+.col{min-width:0;padding:6px 0 10px}
+.col+.col{border-left:1px solid var(--line)}
+.col h3{margin:0;padding:8px 18px 6px;font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.col h3 em{font-style:normal;font-family:var(--mono);text-transform:none;letter-spacing:0;color:var(--accent)}
+.row{display:grid;grid-template-columns:92px 1fr auto;gap:2px 12px;padding:8px 18px;border-top:1px solid var(--line);align-items:start}
+.row:first-of-type{border-top:0}
+.addr{font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums;padding-top:1px}
+.addr.none{color:var(--miss)}
+.sig{min-width:0}
+.sig .n{font-weight:600}
+.sig .tg{font-family:var(--mono);font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.sig .note{font-size:.8rem;margin-top:3px}
+.chip{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.c-ok{color:var(--ok);background:var(--ok-bg)}.c-miss{color:var(--miss);background:var(--miss-bg)}
+.c-fix{color:var(--fix);background:var(--fix-bg)}.c-extra{color:var(--extra);background:var(--extra-bg)}
+.row.extra .n{color:var(--muted);font-weight:500}
+.empty{padding:10px 18px;color:var(--muted);font-size:.85rem}
+.station[hidden]{display:none}
+
+.foot{font-size:.85rem;color:var(--muted);display:grid;gap:6px;max-width:80ch}
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}
+  .col+.col{border-left:0;border-top:1px solid var(--line)}
+  .row{grid-template-columns:1fr auto}
+  .addr{grid-column:1/-1;order:-1}
+}
+@media (prefers-reduced-motion:no-preference){.fbtn{transition:border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Macchina 8539 · Systech Sentri 2 · schema elettrico 4500 rev. 0.3</div>
+    <h1>Segnali SES ↔ PLC per stazione</h1>
+    <p class="sub">Per ogni stazione: indirizzo sul modulo, segnale della specifica, tag <code>IN.TeT_*</code> / <code>OUT.TeT_*</code> usato dal programma, e stato rispetto allo schema. Le associazioni con i <code>Local</code> restano da fare a mano.</p>
+  </header>
+
+  <div class="summary" id="summary">
+    <button class="fbtn" data-f="all" aria-pressed="true"><i class="dot d-all"></i><b id="n-all">0</b><span>Tutti i<br>segnali</span></button>
+    <button class="fbtn" data-f="ok" aria-pressed="false"><i class="dot d-ok"></i><b id="n-ok">0</b><span>Vanno bene<br>(schema = specifica)</span></button>
+    <button class="fbtn" data-f="fix" aria-pressed="false"><i class="dot d-fix"></i><b id="n-fix">0</b><span>Sullo schema, ma<br>MemInput/Output da correggere</span></button>
+    <button class="fbtn" data-f="miss" aria-pressed="false"><i class="dot d-miss"></i><b id="n-miss">0</b><span>Mancano<br>sullo schema</span></button>
+    <button class="fbtn" data-f="extra" aria-pressed="false"><i class="dot d-extra"></i><b id="n-extra">0</b><span>In più sullo schema<br>(non usati)</span></button>
+    <label class="search"><input id="q" type="search" placeholder="Cerca segnale, tag o indirizzo (es. 1:I.24)" aria-label="Cerca"></label>
+  </div>
+
+  <section class="flow" aria-label="Percorso dei segnali">
+    <h2>Percorso dei segnali</h2>
+    <div class="lane"><span class="tag">Ingressi</span>
+      <div class="node"><div class="t">Local:x:I.Data.n</div><div class="w">modulo 1756-IB32 (slot 1-3)</div></div><span class="arr">→</span>
+      <div class="node todo"><div class="t">Map_SES_Inputs</div><div class="w">task veloce 5 ms · da compilare: IN.TeT_* := Local…</div></div><span class="arr">→</span>
+      <div class="node"><div class="t">IN.TeT_*</div><div class="w">tag controller</div></div><span class="arr">→</span>
+      <div class="node mine"><div class="t">Filter_* (InputFilter)</div><div class="w">Stretch_SES_Inputs · impulso tenuto ≥ diPar_InputStretch (50 ms)</div></div><span class="arr">→</span>
+      <div class="node mine"><div class="t">OM_TeT.Physical_Input</div><div class="w">letto dagli AOI VisionSystem_*</div></div>
+    </div>
+    <div class="lane"><span class="tag">Uscite</span>
+      <div class="node mine"><div class="t">OM_TeT.Physical_Output</div><div class="w">scritto dagli AOI</div></div><span class="arr">→</span>
+      <div class="node mine"><div class="t">VisionSystem_Outputs</div><div class="w">routine OM_TeT</div></div><span class="arr">→</span>
+      <div class="node"><div class="t">OUT.TeT_* / OUT.K4500_0x</div><div class="w">tag controller</div></div><span class="arr">→</span>
+      <div class="node todo"><div class="t">UM_Machine/MemOutput</div><div class="w">Local:x:O.Data.n := OUT… · da verificare</div></div><span class="arr">→</span>
+      <div class="node"><div class="t">Local:x:O.Data.n</div><div class="w">modulo 1756-OB32 (slot 4-6)</div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>generato nel progetto V03</span><span><i style="background:var(--fix-bg);border:1px dashed var(--fix)"></i>da fare a mano</span><span><i style="background:var(--bg);border:1px solid var(--line)"></i>già esistente</span></div>
+  </section>
+
+  <div id="stations"></div>
+
+  <div class="foot">
+    <div><b>Uscite libere sullo schema</b> (oggi su <code>OUT._SpareOUT_TeT</code>): Local:5:O.Data.16, .18, .21 e Local:4:O.Data.18, .19, .22.</div>
+    <div><b>Ingressi SES</b>: l'assegnazione <code>IN.TeT_* := Local…</code> va spostata da UM_Machine/MemInput (MainTask) a Map_SES_Inputs (5 ms), altrimenti gli impulsi da 20 ms possono andare persi.</div>
+    <div>Indirizzi abbreviati: <span class="mono">1:I.21</span> = <span class="mono">Local:1:I.Data.21</span>, <span class="mono">4:O.5</span> = <span class="mono">Local:4:O.Data.5</span>.</div>
+  </div>
+</div>
+
+<script>
+// st: stazione, d: i=ingresso (SES→PLC) o o=uscita (PLC→SES), s: stato ok|miss|fix|extra
+const S = [
+ {id:"civs", abbr:"CIVS", name:"Camera ingresso cassa", what:"Case Infeed Vision System · AOI VisionSystem_Cam1 · trigger su relè K4500.02"},
+ {id:"clvs", abbr:"CLVS", name:"Camera etichetta cassa", what:"Case Label Vision System · AOI VisionSystem_Cam2 · trigger su relè K4500.03"},
+ {id:"pivs", abbr:"PIVS", name:"Camera ingresso pallet", what:"Pallet Infeed Vision System · AOI VisionSystem_CamRobot · trigger dal robot (passo 35) su relè K4500.04"},
+ {id:"build", abbr:"BUILD", name:"Pallettizzatore – costruzione pallet", what:"Eventi cassa e pallet · AOI VisionSystem_Palletizer / PalletID"},
+ {id:"comm", abbr:"COMM", name:"Pallet commissionato", what:"Esito del pallet completo · AOI VisionSystem_Palletizer"},
+ {id:"plvs", abbr:"PLVS", name:"Etichetta pallet", what:"Pallet Label Vision System (Modo 1) · AOI VisionSystem_PalletLabel · luci uscita su Pos6"}
+];
+const R = [
+ // CIVS
+ ["civs","i","Packing","IN.TeT_CP_INFEED_PACKING","","miss","Tag nuovo"],
+ ["civs","i","Layer Data Valid","IN.TeT_CP_INFEED_DATAVALID","1:I.21","ok","Schema: CASEPACKER INFEED VISION SYSTEM DATA VALID"],
+ ["civs","i","Layer Passed","IN.TeT_CP_INFEED_PASSFAIL","1:I.25","ok","Schema: CASEPACKER INFEED VISION PASS/FAIL RESULT"],
+ ["civs","i","Case Passed","IN.TeT_CP_INFEED_CASEPASSED","","miss","Tag nuovo"],
+ ["civs","i","Station Ready","IN.TeT_CP_INFEED_READY","1:I.23","extra","Non previsto dalla specifica cassa"],
+ ["civs","o","Trigger camera","OUT.K4500_02","6:O.11","ok","Relè K4500.02 · impulso 100 ms (diPar_CIVS_TriggerDuration)"],
+ ["civs","o","Ready to Pack","OUT.TeT_READY_TO_PACK","","miss","Tag nuovo"],
+ ["civs","o","Layer Confirmed","OUT.TeT_LAYER_CONFIRMED","","miss","Tag nuovo"],
+ ["civs","o","Clear Pending Case","OUT.TeT_CLEAR_PENDING_CASE","","miss","Tag nuovo"],
+ ["civs","o","Clear Formed Case","OUT.TeT_CLEAR_FORMED_CASE","","miss","Tag nuovo"],
+ ["civs","o","Clear Casepacker","OUT.TeT_CLEAR_CASEPACKER","","miss","Tag nuovo"],
+ ["civs","o","Item In Row","OUT.TeT_ITEM_IN_ROW","5:O.17","extra",""],
+ ["civs","o","Row Complete","OUT.TeT_ROW_COMPLETE","5:O.19","extra",""],
+ ["civs","o","Layer In Case","OUT.TeT_LAYER_IN_CASE","6:O.0","extra",""],
+ ["civs","o","Layer Complete","OUT.TeT_LAYER_COMPLETE","6:O.2","extra",""],
+ ["civs","o","Clear Case","OUT.TeT_CLEAR_CASE","6:O.3","extra",""],
+ ["civs","o","Layer Release","OUT.TeT_LAYER_RELEASE","6:O.4","extra",""],
+ ["civs","o","Case Complete","OUT.TeT_CASE_COMPLETE","6:O.5","extra",""],
+ ["civs","o","Clear Row","OUT.TeT_CLEAR_ROW","6:O.30","extra",""],
+ ["civs","o","Clear Layer","OUT.TeT_CLEAR_LAYER","6:O.31","extra",""],
+ // CLVS
+ ["clvs","i","Station Ready","IN.TeT_CP_LABEL_READY","3:I.10","ok",""],
+ ["clvs","i","Data Valid","IN.TeT_CP_LABEL_DATAVALID","3:I.9","ok",""],
+ ["clvs","i","Pass/Fail Result","IN.TeT_CP_LABEL_PASSFAIL","1:I.2","ok",""],
+ ["clvs","i","Serialization Data Failure","IN.TeT_CP_LABEL_SER_DATAFAILURE","3:I.12","ok",""],
+ ["clvs","o","Trigger camera","OUT.K4500_03","6:O.12","ok","Relè K4500.03 · impulso 100 ms (diPar_CLVS_TriggerDuration)"],
+ ["clvs","o","Print Data Transfer","OUT.TeT_PRINT_DATATRANSF_TRIGGER","5:O.15","ok",""],
+ // PIVS
+ ["pivs","i","Station Ready","IN.TeT_PAL_INFEED_READY","1:I.24","fix","Tag nuovo · oggi MemInput porta 1:I.24 su IN._TeTReserved"],
+ ["pivs","i","Data Valid","IN.TeT_PAL_INFEED_DATAVALID","1:I.22","ok",""],
+ ["pivs","i","Pass/Fail Result","IN.TeT_PAL_INFEED_PASSFAIL","1:I.26","ok",""],
+ ["pivs","o","Trigger camera","OUT.K4500_04","4:O.0","ok","Relè K4500.04"],
+ // BUILD
+ ["build","o","Case Picked","OUT.TeT_PICK_SET_QTY1","4:O.2","ok","Schema: Pick Set Qty 1 · dato dopo l'esito PIVS"],
+ ["build","o","Case On Pallet","OUT.TeT_PICK_SET_ONPALLET","4:O.5","fix","MemOutput la scrive su 4:O.9 (scambiata con Qty 4)"],
+ ["build","o","Case Released","OUT.TeT_PICK_SET_RELEASED","4:O.7","ok",""],
+ ["build","o","Case Dropped","OUT.TeT_PICK_SET_DROPPED","4:O.8","ok",""],
+ ["build","o","Pallet Ready","OUT.TeT_PALLET_READY","4:O.1","ok",""],
+ ["build","o","Pallet Complete","OUT.TeT_PICK_SET_PALLETCOMPLETE","4:O.10","ok",""],
+ ["build","o","Partial Pallet Complete","OUT.TeT_PICK_SET_PARTIALPALLETCOMPLETE","4:O.12","ok",""],
+ ["build","o","Clear Pallet","OUT.TeT_CLEAR_PALLET","4:O.17","ok",""],
+ ["build","o","Pick Set Qty 2","OUT.TeT_PICK_SET_QTY2","4:O.3","extra","Una cassa per presa: non usato"],
+ ["build","o","Pick Set Qty 3","OUT.TeT_PICK_SET_QTY3","4:O.4","extra","Una cassa per presa: non usato"],
+ ["build","o","Pick Set Qty 4","OUT.TeT_PICK_SET_QTY4","4:O.9","extra","MemOutput la scrive su 4:O.5 (scambiata con On Pallet)"],
+ ["build","o","Clear Accumulator","OUT.TeT_CLEAR_ACCUMULATOR","4:O.14","extra",""],
+ ["build","o","Clear Pallet In-Progress","OUT.TeT_CLEAR_PALLET_INPROGRESS","4:O.15","extra",""],
+ ["build","i","Clear Accumulator ACK","IN.TeT_CLEAR_ACC_ACK","2:I.10","extra",""],
+ // COMM
+ ["comm","i","Data Valid","IN.TeT_PAL_COMMIS_DATAVALID","1:I.28","ok",""],
+ ["comm","i","Pass/Fail Result","IN.TeT_PAL_COMMIS_PASSFAIL","2:I.3","fix","Tag nuovo · oggi MemInput porta 2:I.3 su IN._TeTReserved"],
+ ["comm","i","MES Failure","IN.TeT_PAL_COMMIS_MESFAILURE","2:I.5","ok",""],
+ // PLVS
+ ["plvs","i","Pass/Fail Result","IN.TeT_PAL_LABEL_PASSFAIL","","miss","Tag nuovo"],
+ ["plvs","i","Data Valid","IN.TeT_PAL_LABEL_DATAVALID","","miss","Tag nuovo"],
+ ["plvs","i","Serialization Data Failure","IN.TeT_PAL_LABEL_SER_DATAFAILURE","","miss","Tag nuovo"],
+ ["plvs","o","Luce verde uscita","OUT.TeT_PAL_EXIT_LIGHT_GREEN","","miss","Tag nuovo"],
+ ["plvs","o","Luce rossa uscita","OUT.TeT_PAL_EXIT_LIGHT_RED","","miss","Tag nuovo"],
+];
+const LBL={ok:"va bene",miss:"manca",fix:"da correggere",extra:"in più"};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let filt="all";
+function render(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const show=r=>(filt==="all"||r[5]===filt)&&(!q||r.join(" ").toLowerCase().includes(q)||("local:"+r[4].replace(/:(I|O)\./,":$1.data.")).toLowerCase().includes(q));
+  const out=[];
+  for(const st of S){
+    const rows=R.filter(r=>r[0]===st.id&&show(r));
+    const col=(d,title,dir)=>{
+      const rs=rows.filter(r=>r[1]===d);
+      const body=rs.length?rs.map(r=>`<div class="row ${r[5]}">
+        <div class="addr ${r[4]?"":"none"}">${r[4]?esc(r[4]):"— nessuno"}</div>
+        <div class="sig"><div class="n">${esc(r[2])}</div><div class="tg">${esc(r[3])}</div>${r[6]?`<div class="note">${esc(r[6])}</div>`:""}</div>
+        <span class="chip c-${r[5]}">${LBL[r[5]]}</span></div>`).join(""):`<div class="empty">Nessun segnale${filt!=="all"||q?" con questo filtro":""}</div>`;
+      return `<div class="col"><h3>${title} <em>${dir}</em></h3>${body}</div>`;
+    };
+    out.push(`<section class="station" ${rows.length?"":"hidden"} aria-label="${esc(st.name)}">
+      <div class="st-head"><span class="abbr">${st.abbr}</span><h2>${esc(st.name)}</h2><span class="what">${esc(st.what)}</span></div>
+      <div class="cols">${col("i","Ingressi","SES → PLC")}${col("o","Uscite","PLC → SES")}</div></section>`);
+  }
+  const any=out.some(s=>!s.includes(" hidden "));
+  document.getElementById("stations").innerHTML=out.join("")+(any?"":`<p class="empty">Nessun segnale trovato.</p>`);
+}
+for(const k of ["all","ok","fix","miss","extra"])
+  document.getElementById("n-"+k).textContent=k==="all"?R.length:R.filter(r=>r[5]===k).length;
+document.querySelectorAll(".fbtn").forEach(b=>b.addEventListener("click",()=>{
+  filt=b.dataset.f;document.querySelectorAll(".fbtn").forEach(x=>x.setAttribute("aria-pressed",x===b));render();}));
+document.getElementById("q").addEventListener("input",render);
+render();
+document.querySelector(".wrap").style.gap="28px";
+document.getElementById("stations").style.cssText="display:flex;flex-direction:column;gap:18px";
+</script>
