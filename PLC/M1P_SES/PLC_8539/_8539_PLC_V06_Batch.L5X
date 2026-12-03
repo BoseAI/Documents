@@ -1429,12 +1429,12 @@ etc)]]>
 </Member>
 <Member Name="Case_Serialization_Mode" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
 <Description>
-<![CDATA[(GPM) Casepacker serialization mode 1..3 (C1, C2, C3)]]>
+<![CDATA[(GPM) Casepacker serialization mode - transported only (Pending -> Working -> Confirmation)]]>
 </Description>
 </Member>
 <Member Name="Pallet_Serialization_Mode" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
 <Description>
-<![CDATA[(GPM) Palletizer serialization mode 1..5 (P1..P5). Valid pairs: C3/P5 C1/P1 C1/P3 C2/P1 C2/P3 C3/P2 C3/P4]]>
+<![CDATA[(GPM) Palletizer serialization mode - transported only (Pending -> Working -> Confirmation)]]>
 </Description>
 </Member>
 <Member Name="Batch_CycleID" DataType="STRING" Dimension="0" Radix="NullType" Hidden="false" ExternalAccess="Read/Write">
@@ -300990,62 +300990,6 @@ Author    : Boselli Mattia]]>
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="diCaseMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Pending.Case_Serialization_Mode as number]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diPalMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Pending.Pallet_Serialization_Mode as number]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diSerMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Pending modes as selector 0..6 (-1 = pair not allowed)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diWorkCaseMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Working.Case_Serialization_Mode as number]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diWorkPalMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Working.Pallet_Serialization_Mode as number]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diActCaseMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Casepacker mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
-<Tag Name="diActPalMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Palletizer mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="diWorkPalRecipe" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
 <![CDATA[Working.Pallet_Recipe_Number as number]]>
@@ -301054,27 +300998,9 @@ Author    : Boselli Mattia]]>
 <![CDATA[0]]>
 </Data>
 </Tag>
-<Tag Name="diWorkSerMode" TagType="Base" DataType="DINT" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Working modes as selector 0..6 (-1 = pair not allowed)]]>
-</Description>
-<Data Format="L5K">
-<![CDATA[0]]>
-</Data>
-</Tag>
 <Tag Name="sChkPalRecipe" TagType="Base" DataType="STRING" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
 <Description>
 <![CDATA[Pending.Pallet_Recipe_Number rewritten from number]]>
-</Description>
-</Tag>
-<Tag Name="sChkCaseMode" TagType="Base" DataType="STRING" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Pending.Case_Serialization_Mode rewritten from number]]>
-</Description>
-</Tag>
-<Tag Name="sChkPalMode" TagType="Base" DataType="STRING" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
-<Description>
-<![CDATA[Pending.Pallet_Serialization_Mode rewritten from number]]>
 </Description>
 </Tag>
 <Tag Name="xCasesEmpty" TagType="Base" DataType="BOOL" Radix="Decimal" Constant="false" ExternalAccess="Read/Write" OpcUaAccess="None">
@@ -301300,18 +301226,10 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[VALIDITA' DEI DATI PENDING. I numeri arrivano come STRING: STOD li converte e DTOS li riscrive; il dato e' valido solo se la riscrittura e' identica (es. '7', non '07' o '7a'), cosi' la Confirmation risulta uguale al Pending]]>
 </Comment>
 <Text>
-<![CDATA[STOD(BatchInterface.Pending.Recipe_Number,diRecipe)DTOS(diRecipe,sChkRecipe)STOD(BatchInterface.Pending.Pallet_Recipe_Number,diPalRecipe)DTOS(diPalRecipe,sChkPalRecipe)STOD(BatchInterface.Pending.Case_Serialization_Mode,diCaseMode)DTOS(diCaseMode,sChkCaseMode)STOD(BatchInterface.Pending.Pallet_Serialization_Mode,diPalMode)DTOS(diPalMode,sChkPalMode);]]>
+<![CDATA[STOD(BatchInterface.Pending.Recipe_Number,diRecipe)DTOS(diRecipe,sChkRecipe)STOD(BatchInterface.Pending.Pallet_Recipe_Number,diPalRecipe)DTOS(diPalRecipe,sChkPalRecipe);]]>
 </Text>
 </Rung>
 <Rung Number="12" Type="N">
-<Comment>
-<![CDATA[MODALITA' DI SERIALIZZAZIONE: dal LMS arrivano due dati (cartonatrice C1..C3, pallettizzatore P1..P5); la coppia diventa il valore 0..6 del selettore unico (0=C3/P5 1=C1/P1 2=C1/P3 3=C2/P1 4=C2/P3 5=C3/P2 6=C3/P4). Coppia non prevista: -1 (dati non validi)]]>
-</Comment>
-<Text>
-<![CDATA[[MOVE(-1,diSerMode) ,EQ(diCaseMode,3) EQ(diPalMode,5) MOVE(0,diSerMode) ,EQ(diCaseMode,1) EQ(diPalMode,1) MOVE(1,diSerMode) ,EQ(diCaseMode,1) EQ(diPalMode,3) MOVE(2,diSerMode) ,EQ(diCaseMode,2) EQ(diPalMode,1) MOVE(3,diSerMode) ,EQ(diCaseMode,2) EQ(diPalMode,3) MOVE(4,diSerMode) ,EQ(diCaseMode,3) EQ(diPalMode,2) MOVE(5,diSerMode) ,EQ(diCaseMode,3) EQ(diPalMode,4) MOVE(6,diSerMode) ];]]>
-</Text>
-</Rung>
-<Rung Number="13" Type="N">
 <Comment>
 <![CDATA[Indici protetti: fuori campo valgono 0 (formato vuoto), mai un indice fuori array]]>
 </Comment>
@@ -301319,15 +301237,15 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[[MOVE(0,diIdx) ,LIMIT(1,diRecipe,63) MOVE(diRecipe,diIdx) ,MOVE(0,diPalIdx) ,LIMIT(1,diPalRecipe,63) MOVE(diPalRecipe,diPalIdx) ];]]>
 </Text>
 </Rung>
-<Rung Number="14" Type="N">
+<Rung Number="13" Type="N">
 <Comment>
-<![CDATA[Formato esistente in archivio, numeri ben scritti, Batch_ID e ProductID presenti, coppia di modalita' di serializzazione cartonatrice/pallettizzatore ammessa; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto selezionato (PAL_diAuxProductNumber > 0), altrimenti il cambio formato viene rifiutato]]>
+<![CDATA[Formato esistente in archivio, numeri ben scritti, Batch_ID e ProductID presenti; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto selezionato (PAL_diAuxProductNumber > 0), altrimenti il cambio formato viene rifiutato]]>
 </Comment>
 <Text>
-<![CDATA[NE(BatchInterface.Pending.Batch_ID,'')NE(BatchInterface.Pending.ProductID,'')EQ(sChkRecipe,BatchInterface.Pending.Recipe_Number)GT(diIdx,0)NE(Size[diIdx].WorkingCode,'')EQ(sChkPalRecipe,BatchInterface.Pending.Pallet_Recipe_Number)GT(diPalIdx,0)NE(PAL_Size[diPalIdx].WorkingCode,'')EQ(sChkCaseMode,BatchInterface.Pending.Case_Serialization_Mode)EQ(sChkPalMode,BatchInterface.Pending.Pallet_Serialization_Mode)GE(diSerMode,0)[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]OTE(xPendingValid);]]>
+<![CDATA[NE(BatchInterface.Pending.Batch_ID,'')NE(BatchInterface.Pending.ProductID,'')EQ(sChkRecipe,BatchInterface.Pending.Recipe_Number)GT(diIdx,0)NE(Size[diIdx].WorkingCode,'')EQ(sChkPalRecipe,BatchInterface.Pending.Pallet_Recipe_Number)GT(diPalIdx,0)NE(PAL_Size[diPalIdx].WorkingCode,'')[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]OTE(xPendingValid);]]>
 </Text>
 </Rung>
-<Rung Number="15" Type="N">
+<Rung Number="14" Type="N">
 <Comment>
 <![CDATA[CONFIRMATION = PENDING (in Remote lo confronta anche il LMS)]]>
 </Comment>
@@ -301335,31 +301253,15 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[EQ(BatchInterface.Confirmation.Recipe_Number,BatchInterface.Pending.Recipe_Number)EQ(BatchInterface.Confirmation.Pallet_Recipe_Number,BatchInterface.Pending.Pallet_Recipe_Number)EQ(BatchInterface.Confirmation.Case_Serialization_Mode,BatchInterface.Pending.Case_Serialization_Mode)EQ(BatchInterface.Confirmation.Pallet_Serialization_Mode,BatchInterface.Pending.Pallet_Serialization_Mode)EQ(BatchInterface.Confirmation.Batch_CycleID,BatchInterface.Pending.Batch_CycleID)EQ(BatchInterface.Confirmation.Batch_ID,BatchInterface.Pending.Batch_ID)EQ(BatchInterface.Confirmation.ProductID,BatchInterface.Pending.ProductID)XIO(xConfirmationEmpty)OTE(xConfirmMatch);]]>
 </Text>
 </Rung>
-<Rung Number="16" Type="N">
+<Rung Number="15" Type="N">
 <Comment>
 <![CDATA[Dati interni (Working) come numeri]]>
 </Comment>
 <Text>
-<![CDATA[STOD(Working.Recipe_Number,diWorkRecipe)STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe)STOD(Working.Case_Serialization_Mode,diWorkCaseMode)STOD(Working.Pallet_Serialization_Mode,diWorkPalMode);]]>
+<![CDATA[STOD(Working.Recipe_Number,diWorkRecipe)STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe);]]>
 </Text>
 </Rung>
-<Rung Number="17" Type="N">
-<Comment>
-<![CDATA[Modalita' del batch come valore del selettore]]>
-</Comment>
-<Text>
-<![CDATA[[MOVE(-1,diWorkSerMode) ,EQ(diWorkCaseMode,3) EQ(diWorkPalMode,5) MOVE(0,diWorkSerMode) ,EQ(diWorkCaseMode,1) EQ(diWorkPalMode,1) MOVE(1,diWorkSerMode) ,EQ(diWorkCaseMode,1) EQ(diWorkPalMode,3) MOVE(2,diWorkSerMode) ,EQ(diWorkCaseMode,2) EQ(diWorkPalMode,1) MOVE(3,diWorkSerMode) ,EQ(diWorkCaseMode,2) EQ(diWorkPalMode,3) MOVE(4,diWorkSerMode) ,EQ(diWorkCaseMode,3) EQ(diWorkPalMode,2) MOVE(5,diWorkSerMode) ,EQ(diWorkCaseMode,3) EQ(diWorkPalMode,4) MOVE(6,diWorkSerMode) ];]]>
-</Text>
-</Rung>
-<Rung Number="18" Type="N">
-<Comment>
-<![CDATA[Modalita' realmente attiva nel Vision System divisa in cartonatrice / pallettizzatore (per la Confirmation)]]>
-</Comment>
-<Text>
-<![CDATA[[MOVE(0,diActCaseMode) ,MOVE(0,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,0) MOVE(3,diActCaseMode) MOVE(5,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,1) MOVE(1,diActCaseMode) MOVE(1,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,2) MOVE(1,diActCaseMode) MOVE(3,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,3) MOVE(2,diActCaseMode) MOVE(1,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,4) MOVE(2,diActCaseMode) MOVE(3,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,5) MOVE(3,diActCaseMode) MOVE(2,diActPalMode) ,EQ(OM_TeT.OUT_Machine.iActualWorkingMode,6) MOVE(3,diActCaseMode) MOVE(4,diActPalMode) ];]]>
-</Text>
-</Rung>
-<Rung Number="19" Type="N">
+<Rung Number="16" Type="N">
 <Comment>
 <![CDATA[CONDIZIONI DI CARICAMENTO: controllo batch abilitato, nessun allarme critico, historian OK, macchina ferma, Confirmation e dati interni vuoti]]>
 </Comment>
@@ -301367,7 +301269,7 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[XIC(OM_BatchManagement_HMI_PB.St_BatchEnabled)XIC(xNoCriticalAlarms)XIC(xHistorianOK)XIO(BB.Automatic_CycleActive)XIC(xConfirmationEmpty)XIC(xWorkingEmpty)OTE(xLoadCond);]]>
 </Text>
 </Rung>
-<Rung Number="20" Type="N">
+<Rung Number="17" Type="N">
 <Comment>
 <![CDATA[READY FOR BATCH START (spec. 4.1): fuori batch, condizioni di caricamento e registri Pending vuoti. Quando il LMS scrive i Pending il segnale cade, come da specifica; il Load resta accettato (xLoadCond)]]>
 </Comment>
@@ -301375,7 +301277,7 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[EQ(iStep,10)XIC(xLoadCond)XIC(xPendingEmpty)[OTE(BatchInterface.Ready_For_Batch_Start) ,OTE(OM_BatchManagement_HMI_PB.BatchInterfaceReady_For_Batch_Start) ];]]>
 </Text>
 </Rung>
-<Rung Number="21" Type="N">
+<Rung Number="18" Type="N">
 <Comment>
 <![CDATA[READY FOR BATCH STOP (spec. 4.1): in batch, macchina vuota, historian OK, nessun EVC in corso, IPC raccolti, nessun allarme critico attivo o da riconoscere]]>
 </Comment>
@@ -301421,15 +301323,15 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 <![CDATA[STEP 10 - FUORI BATCH, ATTESA LOAD (Remote: Load_Recipe_Data dal LMS; Local: pulsante Load). Dati validi: copia Pending -> dati interni e caricamento ricetta; dati non validi: allarme e Load azzerato]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStep,10)XIC(xLoadCond)[XIC(OM_BatchManagement_HMI_PB.St_LocalRemoteControlMode) XIC(BatchInterface.Load_Recipe_Data) ,XIO(OM_BatchManagement_HMI_PB.St_LocalRemoteControlMode) XIC(xLocalLoadRq) ][XIC(xPendingValid) [COP(BatchInterface.Pending,Working,1) ,MOVE(diRecipe,diWorkRecipe) ,MOVE(diPalRecipe,diWorkPalRecipe) ,MOVE(diSerMode,diWorkSerMode) ,MOVE(30,iStep) ] ,XIO(xPendingValid) OTL(xAlmLoadFailed) ,OTU(BatchInterface.Load_Recipe_Data) ,OTU(xLocalLoadRq) ];]]>
+<![CDATA[EQ(iStep,10)XIC(xLoadCond)[XIC(OM_BatchManagement_HMI_PB.St_LocalRemoteControlMode) XIC(BatchInterface.Load_Recipe_Data) ,XIO(OM_BatchManagement_HMI_PB.St_LocalRemoteControlMode) XIC(xLocalLoadRq) ][XIC(xPendingValid) [COP(BatchInterface.Pending,Working,1) ,MOVE(diRecipe,diWorkRecipe) ,MOVE(diPalRecipe,diWorkPalRecipe) ,MOVE(30,iStep) ] ,XIO(xPendingValid) OTL(xAlmLoadFailed) ,OTU(BatchInterface.Load_Recipe_Data) ,OTU(xLocalLoadRq) ];]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
 <Comment>
-<![CDATA[STEP 30 - CARICAMENTO RICETTA: numero formato nel cambio formato della macchina e richiesta di cambio formato (sempre eseguito, ricarica i dati dall'archivio). Modalita' di serializzazione al selettore OM_TeT]]>
+<![CDATA[STEP 30 - CARICAMENTO RICETTA: numero formato nel cambio formato della macchina e richiesta di cambio formato (sempre eseguito, ricarica i dati dall'archivio)]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStep,30)[MOVE(diWorkRecipe,UM_HMI.Machine.St_iSizeChange_NewSize_Number) ,MOVE(diWorkPalRecipe,UM_HMI.Pal.St_iSizeChange_NewSize_Number) ,MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode) ,XIC(BB.SetSize) XIO(BB.SizeChange_InProgress) [XIC(UM_Config.PAL.Pal_Enable) OTL(UM_HMI.Product.Rq_xConfirm_SizeChange) ,XIO(UM_Config.PAL.Pal_Enable) OTL(UM_HMI.Machine.Rq_xConfirmSizeChange) ] ,MOVE(31,iStep) ];]]>
+<![CDATA[EQ(iStep,30)[MOVE(diWorkRecipe,UM_HMI.Machine.St_iSizeChange_NewSize_Number) ,MOVE(diWorkPalRecipe,UM_HMI.Pal.St_iSizeChange_NewSize_Number) ,XIC(BB.SetSize) XIO(BB.SizeChange_InProgress) [XIC(UM_Config.PAL.Pal_Enable) OTL(UM_HMI.Product.Rq_xConfirm_SizeChange) ,XIO(UM_Config.PAL.Pal_Enable) OTL(UM_HMI.Machine.Rq_xConfirmSizeChange) ] ,MOVE(31,iStep) ];]]>
 </Text>
 </Rung>
 <Rung Number="6" Type="N">
@@ -301466,10 +301368,10 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 </Rung>
 <Rung Number="10" Type="N">
 <Comment>
-<![CDATA[STEP 33 - CONFIRMATION dai dati realmente attivi in macchina (formati e modalita' di serializzazione accettata dal Vision System), Verify_Data al LMS e via al Recipe Load Timeout]]>
+<![CDATA[STEP 33 - CONFIRMATION dai dati realmente attivi in macchina (formati attivi; le modalita' di serializzazione sono solo trasportate: copiate dai dati interni), Verify_Data al LMS e via al Recipe Load Timeout]]>
 </Comment>
 <Text>
-<![CDATA[EQ(iStep,33)EQ(OM_TeT.OUT_Machine.iActualWorkingMode,diWorkSerMode)[DTOS(UM_HMI.Machine.St_iActualWorkingSize_Number,BatchInterface.Confirmation.Recipe_Number) ,DTOS(UM_HMI.Pal.St_iActualWorkingSize_Number,BatchInterface.Confirmation.Pallet_Recipe_Number) ,DTOS(diActCaseMode,BatchInterface.Confirmation.Case_Serialization_Mode) ,DTOS(diActPalMode,BatchInterface.Confirmation.Pallet_Serialization_Mode) ,COP(Working.Batch_CycleID,BatchInterface.Confirmation.Batch_CycleID,1) ,COP(Working.Batch_ID,BatchInterface.Confirmation.Batch_ID,1) ,COP(Working.ProductID,BatchInterface.Confirmation.ProductID,1) ,MOVE(40,iStep) ];]]>
+<![CDATA[EQ(iStep,33)[DTOS(UM_HMI.Machine.St_iActualWorkingSize_Number,BatchInterface.Confirmation.Recipe_Number) ,DTOS(UM_HMI.Pal.St_iActualWorkingSize_Number,BatchInterface.Confirmation.Pallet_Recipe_Number) ,COP(Working.Case_Serialization_Mode,BatchInterface.Confirmation.Case_Serialization_Mode,1) ,COP(Working.Pallet_Serialization_Mode,BatchInterface.Confirmation.Pallet_Serialization_Mode,1) ,COP(Working.Batch_CycleID,BatchInterface.Confirmation.Batch_CycleID,1) ,COP(Working.Batch_ID,BatchInterface.Confirmation.Batch_ID,1) ,COP(Working.ProductID,BatchInterface.Confirmation.ProductID,1) ,MOVE(40,iStep) ];]]>
 </Text>
 </Rung>
 <Rung Number="11" Type="N">
@@ -301581,21 +301483,13 @@ Cartonatrice: nessuna cassa nel registro a scorrimento casse]]>
 </Rung>
 <Rung Number="6" Type="N">
 <Comment>
-<![CDATA[IN BATCH: la modalita' di serializzazione e' quella del batch (da GPM), il selettore HMI viene riportato al valore]]>
-</Comment>
-<Text>
-<![CDATA[XIC(OM_BatchManagement_HMI_PB.St_BatchEnabled)[EQ(iStep,40) ,EQ(iStep,50) ]MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode);]]>
-</Text>
-</Rung>
-<Rung Number="7" Type="N">
-<Comment>
 <![CDATA[CONTATORI BATCH: impulso di azzeramento (start e fine batch)]]>
 </Comment>
 <Text>
 <![CDATA[XIC(xRqResetCounters)[OTE(OM_Interface.xRq_ResetCounters_BatchManagement) ,OTU(xRqResetCounters) ];]]>
 </Text>
 </Rung>
-<Rung Number="8" Type="N">
+<Rung Number="7" Type="N">
 <Comment>
 <![CDATA[WARNING stato controllo batch]]>
 </Comment>

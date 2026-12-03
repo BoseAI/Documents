@@ -181,19 +181,7 @@ M046 non è più usato dal batch.
 
 File: `_8539_PLC_V06_Batch.L5X` (`generator/fix8539_batch.py` sul V05, `run_batch_checks.sh V05 V06`).
 
-- **Due modalità di serializzazione.** Nei registri Pending/Confirmation di CPH2 il campo `Serialization_Mode` è sostituito da due campi STRING:
-  - `Case_Serialization_Mode` (cartonatrice C1..C3: "1".."3");
-  - `Pallet_Serialization_Mode` (pallettizzatore P1..P5: "1".."5").
-
-  La coppia viene convertita nel valore 0..6 del selettore unico `OM_TeT_HMI_PB.iSelSerializationMode`:
-
-  | Selettore | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
-  |---|---|---|---|---|---|---|---|
-  | Cartonatrice / Pallet | C3/P5 | C1/P1 | C1/P3 | C2/P1 | C2/P3 | C3/P2 | C3/P4 |
-
-  Una coppia non prevista (es. C1/P2) rende i dati non validi (A510).
-
-  La Confirmation riscrive i due campi dalla modalità realmente attiva nel Vision System (`OM_TeT.OUT_Machine.iActualWorkingMode` divisa in cartonatrice/pallettizzatore). Se il Vision System non accetta la modalità, Verify_Data non arriva e scatta il timeout di caricamento (A510).
+- **Due modalità di serializzazione, solo trasportate.** Nei registri Pending/Confirmation e nei dati interni (Working) di CPH2 il campo `Serialization_Mode` è sostituito da due campi STRING: `Case_Serialization_Mode` (cartonatrice) e `Pallet_Serialization_Mode` (pallettizzatore). Il Batch li copia Pending → Working → Confirmation senza controllarli e senza combinarli. Non scrive il selettore del TeT (`OM_TeT_HMI_PB.iSelSerializationMode`) e non lo blocca in batch: la modalità resta scelta da HMI e la combinazione 0..6 resta solo nel TeT.
 - **LIM → LIMIT.** Nel testo L5X l'istruzione si chiama LIMIT. Ripristinati con LIMIT i due rung tolti nel V05: indici protetti e `xPendingValid`, senza il quale il Load non viene mai accettato. Anche il CRS usa ora LIMIT. `rules5000.py` segnala i nomi non validi (LIM, MOV, EQU, NEQ, GRT, LES, GEQ, LEQ).
 - **Modifiche di Mattia nel V05, mantenute:**
   - abilitazione forzata al primo scan solo con `DB_Force.Bit[10]` (solo CPH2; il CRS resta con `S:FS`);
@@ -201,7 +189,7 @@ File: `_8539_PLC_V06_Batch.L5X` (`generator/fix8539_batch.py` sul V05, `run_batc
 - **Prove:**
   - regole di import: 0 problemi;
   - operandi: 0 errori;
-  - simulazione: 107 controlli, 0 falliti, comprese le 7 coppie ammesse, 7 casi di modalità non valide, il Vision System che non accetta la modalità e `DB_Force.Bit[10]` al riavvio.
+  - simulazione: 96 controlli, 0 falliti, compresi il trasporto delle due modalità (anche valori qualsiasi o vuoti), il selettore del TeT mai toccato dal Batch e `DB_Force.Bit[10]` al riavvio.
 - **Rispetto al V05 cambiano solo:**
   - i programmi Batch CPH2 e CRS;
   - l'UDT `LMS_VBD`;

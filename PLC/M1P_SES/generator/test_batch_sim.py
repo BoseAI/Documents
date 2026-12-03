@@ -187,7 +187,7 @@ def t_remote_ok():
     check("Load_Recipe_Data azzerato dalla macchina", not L["Load_Recipe_Data"])
     check("caricamento ricetta in corso (codice 30)", L["BatchStatusCode"] == 30, L["BatchStatusCode"])
     check("richiesto il formato 5 / pallet 4", L.newsize == (5, 4), getattr(L, "newsize", None))
-    check("C2 + P1 -> selettore 3", L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 3)
+    L.s["OM_TeT_HMI_PB.iSelSerializationMode"] = 6
     L.secs(4)
     check("Verify_Data = 1 a cambio formato finito", L["Batch_Recipe_Loaded_Verify_Data"] and L["BatchStatusCode"] == 40)
     check("Confirmation = Pending (dai dati reali di macchina)", all(L.pend(f) == L.conf(f) for f in L.fields),
@@ -202,9 +202,8 @@ def t_remote_ok():
     check("in batch il cambio formato e' inibito", L.s["BB.SizeChange_Inhibition"])
     check("SCADA: batch attivo e Batch ID", L.s["IMA_SCADA_EM.Sts_Batch_Active"]
           and L.s["IMA_SCADA_EM.Sts_Batch_BatchID"]["DATA"] == "D123456A")
-    L.s["OM_TeT_HMI_PB.iSelSerializationMode"] = 6
     L.scan()
-    check("in batch il selettore di serializzazione torna al valore del batch", L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 3)
+    check("il Batch non tocca il selettore del TeT (resta quello dell'operatore)", L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 6)
     L.hmi("Rq_LocalRemoteControlMode")
     L.scan()
     check("cambio Local/Remote rifiutato in batch (M012)", L["H.St_LocalRemoteControlMode"] and L.s["MSG[12]"])
@@ -237,28 +236,24 @@ def t_remote_ok():
 
 
 def t_modes():
-    print("CPH2 - modalita' di serializzazione: le 7 coppie ammesse")
-    for m, c, p in [(0, 3, 5), (1, 1, 1), (2, 1, 3), (3, 2, 1), (4, 2, 3), (5, 3, 2), (6, 3, 4)]:
+    print("CPH2 - modalita' di serializzazione: solo trasporto Pending -> Working -> Confirmation")
+    for c, p in [("1", "1"), ("3", "5"), ("2", "4"), ("C2", "P3"), ("", "")]:
         L = Line()
         power_up(L)
-        L.write_pending(Case_Serialization_Mode=str(c), Pallet_Serialization_Mode=str(p))
+        L.write_pending(Case_Serialization_Mode=c, Pallet_Serialization_Mode=p)
         L.bi("Load_Recipe_Data", True)
         L.secs(4)
-        check("C%d/P%d -> selettore %d, Confirmation C%d/P%d dal Vision System" % (c, p, m, c, p),
-              L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == m and L["Batch_Recipe_Loaded_Verify_Data"]
-              and L.conf("Case_Serialization_Mode") == str(c) and L.conf("Pallet_Serialization_Mode") == str(p),
-              (L.s["OM_TeT_HMI_PB.iSelSerializationMode"], L.conf("Case_Serialization_Mode"), L.conf("Pallet_Serialization_Mode")))
+        w = L.s.g.v["Working"]
+        check("cartonatrice '%s' / pallettizzatore '%s': copiati in Working e Confirmation, nessun controllo" % (c, p),
+              L["Batch_Recipe_Loaded_Verify_Data"] and w["Case_Serialization_Mode"]["DATA"] == c
+              and w["Pallet_Serialization_Mode"]["DATA"] == p and L.conf("Case_Serialization_Mode") == c
+              and L.conf("Pallet_Serialization_Mode") == p and not L.s["ALRM[510]"],
+              (L["BatchStatusCode"], L.conf("Case_Serialization_Mode"), L.conf("Pallet_Serialization_Mode")))
     L = Line()
     power_up(L)
-    L.mode_block = True             # il Vision System non accetta la modalita'
-    L.write_pending()
-    L.bi("Load_Recipe_Data", True)
-    L.scan(2)
-    L.secs(4)
-    check("formato cambiato ma modalita' non accettata dal Vision System: niente Verify_Data",
-          L.s["UM_HMI.Machine.St_iActualWorkingSize_Number"] == 5 and not L["Batch_Recipe_Loaded_Verify_Data"])
-    L.secs(120)
-    check("...e dopo il timeout di caricamento: A510, registri vuoti", L.s["ALRM[510]"] and L.regs_empty())
+    L.s["OM_TeT_HMI_PB.iSelSerializationMode"] = 4
+    L.lms_start()
+    check("batch avviato senza toccare il selettore del TeT", L["Batch_Status"] and L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 4)
 
 
 def t_timeout():
@@ -291,13 +286,6 @@ def t_invalid():
                      ("formato inesistente in archivio", dict(Recipe_Number="9")),
                      ("formato 64 fuori campo", dict(Recipe_Number="64")),
                      ("formato pallet inesistente", dict(Pallet_Recipe_Number="3")),
-                     ("cartonatrice C4", dict(Case_Serialization_Mode="4")),
-                     ("pallettizzatore P6", dict(Pallet_Serialization_Mode="6")),
-                     ("coppia non prevista C1/P2", dict(Case_Serialization_Mode="1", Pallet_Serialization_Mode="2")),
-                     ("coppia non prevista C2/P5", dict(Case_Serialization_Mode="2", Pallet_Serialization_Mode="5")),
-                     ("modalita' cartonatrice vuota", dict(Case_Serialization_Mode="")),
-                     ("modalita' pallettizzatore vuota", dict(Pallet_Serialization_Mode="")),
-                     ("modalita' '02'", dict(Case_Serialization_Mode="02")),
                      ("Batch_ID vuoto", dict(Batch_ID="")),
                      ("testo nel numero", dict(Recipe_Number="5a"))]:
         L = Line()

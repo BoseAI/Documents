@@ -31,28 +31,12 @@ CRS = dict(
     RESETCNT="OM_Interface_CRS.xRq_ResetCounters_BatchManagement_CRS", PAL=False, UDT_DATA="LMS_Data_CRS",
     UDT_VBD="LMS_VBD_CRS")
 
-# Selettore unico OM_TeT_HMI_PB.iSelSerializationMode 0..6 = (modo cartonatrice, modo pallettizzatore)
-SER_MODES = [(0, 3, 5), (1, 1, 1), (2, 1, 3), (3, 2, 1), (4, 2, 3), (5, 3, 2), (6, 3, 4)]
-
-
-def combine(case, pal, dst):
-    """Rung: (modo cassa, modo pallet) -> selettore 0..6; -1 se la combinazione non esiste."""
-    return "[MOVE(-1,%s) " % dst + "".join(",EQ(%s,%d) EQ(%s,%d) MOVE(%d,%s) " % (case, c, pal, p, m, dst)
-                                         for m, c, p in SER_MODES) + "];"
-
-
-def split(mode, case, pal):
-    """Rung: selettore 0..6 -> (modo cassa, modo pallet); 0 se fuori campo."""
-    return "[MOVE(0,%s) ,MOVE(0,%s) " % (case, pal) + "".join(",EQ(%s,%d) MOVE(%d,%s) MOVE(%d,%s) " % (mode, m, c, case, p, pal)
-                                                          for m, c, p in SER_MODES) + "];"
-
-
 # ------------------------------------------------------------------ UDT di interfaccia LMS (spec. v1.1 par. 4.1)
 VBD_CPH2 = [
     ("Recipe_Number", "STRING", "(GPM) Equipment Recipe Number - casepacker format number 1..63 (Size[])"),
     ("Pallet_Recipe_Number", "STRING", "(GPM) Palletizer format number 1..63 (PAL_Size[])"),
-    ("Case_Serialization_Mode", "STRING", "(GPM) Casepacker serialization mode 1..3 (C1, C2, C3)"),
-    ("Pallet_Serialization_Mode", "STRING", "(GPM) Palletizer serialization mode 1..5 (P1..P5). Valid pairs: C3/P5 C1/P1 C1/P3 C2/P1 C2/P3 C3/P2 C3/P4"),
+    ("Case_Serialization_Mode", "STRING", "(GPM) Casepacker serialization mode - transported only (Pending -> Working -> Confirmation)"),
+    ("Pallet_Serialization_Mode", "STRING", "(GPM) Palletizer serialization mode - transported only (Pending -> Working -> Confirmation)"),
     ("Batch_CycleID", "STRING", "(PAW) Batch Cycle ID"),
     ("Batch_ID", "STRING", "(MES) Lilly Batch ID"),
     ("ProductID", "STRING", "(MES) Lilly Product ID")]
@@ -164,18 +148,8 @@ def prog_tags(c):
         t += [
             ("diPalRecipe", "DINT", "0", "Pending.Pallet_Recipe_Number as number"),
             ("diPalIdx", "DINT", "0", "Pallet_Recipe_Number used as index (0 if out of range)"),
-            ("diCaseMode", "DINT", "0", "Pending.Case_Serialization_Mode as number"),
-            ("diPalMode", "DINT", "0", "Pending.Pallet_Serialization_Mode as number"),
-            ("diSerMode", "DINT", "0", "Pending modes as selector 0..6 (-1 = pair not allowed)"),
-            ("diWorkCaseMode", "DINT", "0", "Working.Case_Serialization_Mode as number"),
-            ("diWorkPalMode", "DINT", "0", "Working.Pallet_Serialization_Mode as number"),
-            ("diActCaseMode", "DINT", "0", "Casepacker mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)"),
-            ("diActPalMode", "DINT", "0", "Palletizer mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)"),
             ("diWorkPalRecipe", "DINT", "0", "Working.Pallet_Recipe_Number as number"),
-            ("diWorkSerMode", "DINT", "0", "Working modes as selector 0..6 (-1 = pair not allowed)"),
             ("sChkPalRecipe", "STRING", None, "Pending.Pallet_Recipe_Number rewritten from number"),
-            ("sChkCaseMode", "STRING", None, "Pending.Case_Serialization_Mode rewritten from number"),
-            ("sChkPalMode", "STRING", None, "Pending.Pallet_Serialization_Mode rewritten from number"),
             ("xCasesEmpty", "BOOL", "0", "No case in the case shift register"),
             ("xInfeedEmpty", "BOOL", "0", "No product in infeed / bundle / filling"),
             ("xPalletizerEmpty", "BOOL", "0", "No case on robot, buffer, bundler"),
@@ -262,31 +236,20 @@ def rt_conditions(c):
         ("VALIDITA' DEI DATI PENDING. I numeri arrivano come STRING: STOD li converte e DTOS li riscrive; il dato e' valido solo "
          "se la riscrittura e' identica (es. '7', non '07' o '7a'), cosi' la Confirmation risulta uguale al Pending",
          "STOD(%s.Recipe_Number,diRecipe)DTOS(diRecipe,sChkRecipe)" % P
-         + ("STOD(%s.Pallet_Recipe_Number,diPalRecipe)DTOS(diPalRecipe,sChkPalRecipe)"
-            "STOD(%s.Case_Serialization_Mode,diCaseMode)DTOS(diCaseMode,sChkCaseMode)"
-            "STOD(%s.Pallet_Serialization_Mode,diPalMode)DTOS(diPalMode,sChkPalMode)" % (P, P, P) if c["PAL"] else "") + ";"),
-        ("MODALITA' DI SERIALIZZAZIONE: dal LMS arrivano due dati (cartonatrice C1..C3, pallettizzatore P1..P5); la coppia "
-         "diventa il valore 0..6 del selettore unico (0=C3/P5 1=C1/P1 2=C1/P3 3=C2/P1 4=C2/P3 5=C3/P2 6=C3/P4). "
-         "Coppia non prevista: -1 (dati non validi)", combine("diCaseMode", "diPalMode", "diSerMode")) if c["PAL"] else None,
+         + ("STOD(%s.Pallet_Recipe_Number,diPalRecipe)DTOS(diPalRecipe,sChkPalRecipe)" % P if c["PAL"] else "") + ";"),
         ("Indici protetti: fuori campo valgono 0 (formato vuoto), mai un indice fuori array",
          "[MOVE(0,diIdx) ,LIM(1,diRecipe,63) MOVE(diRecipe,diIdx) " + (",MOVE(0,diPalIdx) ,LIM(1,diPalRecipe,63) MOVE(diPalRecipe,diPalIdx) " if c["PAL"] else "") + "];"),
         ("Formato esistente in archivio, numeri ben scritti, Batch_ID e ProductID presenti"
-         + (", coppia di modalita' di serializzazione cartonatrice/pallettizzatore ammessa; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto "
+         + ("; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto "
             "selezionato (PAL_diAuxProductNumber > 0), altrimenti il cambio formato viene rifiutato" if c["PAL"] else ""),
          "NE(%s.Batch_ID,'')NE(%s.ProductID,'')EQ(sChkRecipe,%s.Recipe_Number)GT(diIdx,0)NE(%s[diIdx].WorkingCode,'')" % (P, P, P, c["SIZE"])
          + ("EQ(sChkPalRecipe,%s.Pallet_Recipe_Number)GT(diPalIdx,0)NE(PAL_Size[diPalIdx].WorkingCode,'')"
-            "EQ(sChkCaseMode,%s.Case_Serialization_Mode)EQ(sChkPalMode,%s.Pallet_Serialization_Mode)GE(diSerMode,0)"
-            "[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]" % (P, P, P) if c["PAL"] else "")
+            "[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]" % P if c["PAL"] else "")
          + "OTE(xPendingValid);"),
         ("CONFIRMATION = PENDING (in Remote lo confronta anche il LMS)",
          "".join("EQ(%s.%s,%s.%s)" % (C, f, P, f) for f in fields) + "XIO(xConfirmationEmpty)OTE(xConfirmMatch);"),
         ("Dati interni (Working) come numeri",
-         "STOD(Working.Recipe_Number,diWorkRecipe)" + ("STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe)"
-                                                       "STOD(Working.Case_Serialization_Mode,diWorkCaseMode)"
-                                                       "STOD(Working.Pallet_Serialization_Mode,diWorkPalMode)" if c["PAL"] else "") + ";"),
-        ("Modalita' del batch come valore del selettore", combine("diWorkCaseMode", "diWorkPalMode", "diWorkSerMode")) if c["PAL"] else None,
-        ("Modalita' realmente attiva nel Vision System divisa in cartonatrice / pallettizzatore (per la Confirmation)",
-         split("OM_TeT.OUT_Machine.iActualWorkingMode", "diActCaseMode", "diActPalMode")) if c["PAL"] else None,
+         "STOD(Working.Recipe_Number,diWorkRecipe)" + ("STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe)" if c["PAL"] else "") + ";"),
         ("CONDIZIONI DI CARICAMENTO: controllo batch abilitato, nessun allarme critico, historian OK, macchina ferma, "
          "Confirmation e dati interni vuoti",
          "XIC(%s.St_BatchEnabled)XIC(xNoCriticalAlarms)XIC(xHistorianOK)XIO(%s.Automatic_CycleActive)XIC(xConfirmationEmpty)"
@@ -340,10 +303,10 @@ def rt_sequence(c):
          ("EQ(iStep,10)XIC(xLoadCond)[%s XIC(%s.Load_Recipe_Data) ,%s XIC(xLocalLoadRq) ]"
           "[XIC(xPendingValid) [COP(%s,Working,1) ,MOVE(diRecipe,diWorkRecipe) %s,MOVE(30,iStep) ] ,XIO(xPendingValid) OTL(xAlmLoadFailed) "
           ",OTU(%s.Load_Recipe_Data) ,OTU(xLocalLoadRq) ];"
-          % (remote, BI, local, P, ",MOVE(diPalRecipe,diWorkPalRecipe) ,MOVE(diSerMode,diWorkSerMode) " if c["PAL"] else "", BI))),
+          % (remote, BI, local, P, ",MOVE(diPalRecipe,diWorkPalRecipe) " if c["PAL"] else "", BI))),
         ("STEP 30 - CARICAMENTO RICETTA: numero formato nel cambio formato della macchina e richiesta di cambio formato "
-         "(sempre eseguito, ricarica i dati dall'archivio)" + (". Modalita' di serializzazione al selettore OM_TeT" if c["PAL"] else ""),
-         "EQ(iStep,30)[" + new_size + (",MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode) " if c["PAL"] else "")
+         "(sempre eseguito, ricarica i dati dall'archivio)",
+         "EQ(iStep,30)[" + new_size
          + ",XIC(%s.SetSize) XIO(%s.SizeChange_InProgress) %s,MOVE(31,iStep) ];" % (BB, BB, size_rq)),
         ("Timeout del caricamento",
          "LIM(30,iStep,33)[MOVE(diPar_LoadTimeout,TON_Load.PRE) TON(TON_Load,?,?) ,XIC(TON_Load.DN) %s ];" % fail),
@@ -360,12 +323,13 @@ def rt_sequence(c):
          "EQ(iStep,32)XIO(%s.SizeChange_InProgress)XIC(%s.SetSize)%s%s;"
          % (BB, BB, neq[0] if len(neq) == 1 else "[" + " ,".join(neq) + " ]", fail)),
         ("STEP 33 - CONFIRMATION dai dati realmente attivi in macchina"
-         + (" (formati e modalita' di serializzazione accettata dal Vision System)" if c["PAL"] else " (formato attivo)")
+         + (" (formati attivi; le modalita' di serializzazione sono solo trasportate: copiate dai dati interni)" if c["PAL"] else " (formato attivo)")
          + ", Verify_Data al LMS e via al Recipe Load Timeout",
-         "EQ(iStep,33)" + ("EQ(OM_TeT.OUT_Machine.iActualWorkingMode,diWorkSerMode)" if c["PAL"] else "")
+         "EQ(iStep,33)"
          + "[DTOS(%s.St_iActualWorkingSize_Number,%s.Recipe_Number) " % (U, C)
          + (",DTOS(UM_HMI.Pal.St_iActualWorkingSize_Number,%s.Pallet_Recipe_Number) "
-            ",DTOS(diActCaseMode,%s.Case_Serialization_Mode) ,DTOS(diActPalMode,%s.Pallet_Serialization_Mode) " % (C, C, C) if c["PAL"] else "")
+            ",COP(Working.Case_Serialization_Mode,%s.Case_Serialization_Mode,1) ,COP(Working.Pallet_Serialization_Mode,%s.Pallet_Serialization_Mode,1) "
+            % (C, C, C) if c["PAL"] else "")
          + ",COP(Working.Batch_CycleID,%s.Batch_CycleID,1) ,COP(Working.Batch_ID,%s.Batch_ID,1) ,COP(Working.ProductID,%s.ProductID,1) "
            ",MOVE(40,iStep) ];" % (C, C, C)),
         ("STEP 40 - VERIFICA: Batch_Recipe_Loaded_Verify_Data alto, attesa Cmd_Start_Batch (Remote) o pulsante Start (Local) "
@@ -425,9 +389,6 @@ def rt_interlocks(c):
         ("IN BATCH: cambio formato inibito (i dati di ricetta sono quelli confermati al LMS)",
          "XIC(%s.St_BatchEnabled)[EQ(iStep,40) ,EQ(iStep,50) ,EQ(iStep,70) ]OTL(%s.SizeChange_Inhibition);" % (H, BB)),
     ]
-    if c["PAL"]:
-        r.append(("IN BATCH: la modalita' di serializzazione e' quella del batch (da GPM), il selettore HMI viene riportato al valore",
-                  "XIC(%s.St_BatchEnabled)[EQ(iStep,40) ,EQ(iStep,50) ]MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode);" % H))
     r += [
         ("CONTATORI BATCH: impulso di azzeramento (start e fine batch)",
          "XIC(xRqResetCounters)[OTE(%s) ,OTU(xRqResetCounters) ];" % c["RESETCNT"]),
