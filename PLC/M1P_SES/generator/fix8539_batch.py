@@ -26,8 +26,8 @@ CPH2 = dict(
     RESETCNT="OM_Interface.xRq_ResetCounters_BatchManagement", PAL=True, UDT_DATA="LMS_Data", UDT_VBD="LMS_VBD")
 CRS = dict(
     BI="BatchInterface_CRS", HMI="OM_BatchManagement_HMI_PB_CRS", BB="BB_CRS", ALRM="ALRM_CRS", WRNG="WRNG_CRS",
-    MSG="MSG_CRS", OMI="OM_Interface_CRS", UMM="UM_HMI_CRS.Machine", SIZE="Size_CRS", A_LOAD=510, A_HIST=511,
-    A_TIMEOUT=512, W_HISTOFF=61, W_LOCAL=84, W_REMOTE=85, W_DISABLED=86, M_NOTBATCH=47,
+    MSG="MSG_CRS", OMI="OM_Interface_CRS", UMM="UM_HMI_CRS.Machine", SIZE="Size_CRS", A_LOAD=302, A_HIST=304,
+    A_TIMEOUT=303, W_HISTOFF=61, W_LOCAL=84, W_REMOTE=85, W_DISABLED=86, M_NOTBATCH=42,
     RESETCNT="OM_Interface_CRS.xRq_ResetCounters_BatchManagement_CRS", PAL=False, UDT_DATA="LMS_Data_CRS",
     UDT_VBD="LMS_VBD_CRS")
 
@@ -101,17 +101,14 @@ ALRM_TXT = {
     ("WRNG", 85): "W085-Batch control enabled - Remote mode",
     ("WRNG", 86): "W086-Batch control disabled",
     ("MSG", 47): "M047-Batch not started: automatic cycle inhibited",
-    # CRS: stessi numeri di CPH2 (liberi nel foglio 8539_SH e nel PLC). A302..A304 e M042 tornano vuoti: nel foglio
-    # 8539_SH sono "Safety mat ..." e "Taping roller out of position" (usati per errore nel V04-V06 prima versione)
-    ("ALRM_CRS", 302): "A302-", ("ALRM_CRS", 303): "A303-", ("ALRM_CRS", 304): "A304-", ("MSG_CRS", 42): "M042-",
-    ("ALRM_CRS", 510): "A510-Batch: recipe load failed (Pending data not valid or format change failed)",
-    ("ALRM_CRS", 511): "A511-Historian heartbeat lost",
-    ("ALRM_CRS", 512): "A512-Batch: start command not received within recipe load timeout",
+    ("ALRM_CRS", 302): "A302-Batch: recipe load failed (Pending data not valid or format change failed)",
+    ("ALRM_CRS", 303): "A303-Batch: start command not received within recipe load timeout",
+    ("ALRM_CRS", 304): "A304-Historian heartbeat lost",
     ("WRNG_CRS", 61): "W061-Historian Offline mode active",
     ("WRNG_CRS", 84): "W084-Batch control enabled - Local mode",
     ("WRNG_CRS", 85): "W085-Batch control enabled - Remote mode",
     ("WRNG_CRS", 86): "W086-Batch control disabled",
-    ("MSG_CRS", 47): "M047-Batch not started: automatic cycle inhibited"}
+    ("MSG_CRS", 42): "M042-Batch not started: automatic cycle inhibited"}
 
 
 # ------------------------------------------------------------------ tag di programma

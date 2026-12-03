@@ -497,20 +497,20 @@ def t_crs():
     check("CRS: stop", not L["Batch_Status"] and L.regs_empty())
     L.s["CPK_historian.ALARM"] = True
     L.scan(2)
-    check("CRS: allarme historian A511 e niente Ready_For_Batch_Start", L.s["ALRM_CRS[511]"] and not L["Ready_For_Batch_Start"])
+    check("CRS: allarme historian A304 e niente Ready_For_Batch_Start", L.s["ALRM_CRS[304]"] and not L["Ready_For_Batch_Start"])
     L = Line(crs=True)
     power_up(L)
     L.write_pending(Recipe_Number="4")
     L.bi("Load_Recipe_Data", True)
     L.scan(3)
-    check("CRS: formato inesistente -> A510", L.s["ALRM_CRS[510]"])
+    check("CRS: formato inesistente -> A302", L.s["ALRM_CRS[302]"])
     L = Line(crs=True)
     power_up(L)
     L.write_pending(Recipe_Number="5")
     L.bi("Load_Recipe_Data", True)
     L.secs(4)
     L.secs(16)
-    check("CRS: timeout -> A512", L.s["ALRM_CRS[512]"] and L.regs_empty())
+    check("CRS: timeout -> A303", L.s["ALRM_CRS[303]"] and L.regs_empty())
 
 
 if __name__ == "__main__":
