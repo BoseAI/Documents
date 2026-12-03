@@ -153,7 +153,7 @@ class Ctx:
             if isinstance(b, dict):
                 b = b["DATA"][:b["LEN"]]
             return c and cmp[ins](a, b)
-        if ins == "LIM":
+        if ins in ("LIM", "LIMIT"):
             return c and g(ops[0]) <= g(ops[1]) <= g(ops[2])
         if ins in ("MOVE", "MOV"):
             if c:

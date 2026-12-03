@@ -8,7 +8,7 @@ import sys
 
 from sim_l5x import Sim, Timer, new_string
 
-L5X = sys.argv[1] if len(sys.argv) > 1 else "../PLC_8539/_8539_PLC_V04_Batch.L5X"
+L5X = sys.argv[1] if len(sys.argv) > 1 else "../PLC_8539/_8539_PLC_V06_Batch.L5X"
 FAILS = []
 
 
@@ -35,7 +35,7 @@ class Line:
         self.UMM = "UM_HMI%s.Machine" % sfx
         fields = ["Recipe_Number", "Batch_CycleID", "Batch_ID", "ProductID"]
         if not crs:
-            fields[1:1] = ["Pallet_Recipe_Number", "Serialization_Mode"]
+            fields[1:1] = ["Pallet_Recipe_Number", "Case_Serialization_Mode", "Pallet_Serialization_Mode"]
         self.fields = fields
         vbd = lambda: {f: S() for f in fields}
         g = self.s.g.v
@@ -45,7 +45,7 @@ class Line:
                       "Batch_Stop_Initiated": False, "Equipment_Rebooted_InBatch": False, "BatchStatusCode": 0}
         g["Working"] = vbd()
         g["CPK_historian.TIMER"] = Timer()
-        for n in ("sChkRecipe", "sChkPalRecipe", "sChkSerMode"):
+        for n in ("sChkRecipe", "sChkPalRecipe", "sChkCaseMode", "sChkPalMode"):
             g[n] = S()
         g[self.H + ".HMIChallengeInstructions"] = S()
         g["IMA_SCADA_EM.Sts_Batch_BatchID"] = S()
@@ -60,6 +60,7 @@ class Line:
         self.s["UM_HMI.Pal.St_iActualWorkingSize_Number"] = 2
         self.s["OM_TeT.OUT_Machine.iActualWorkingMode"] = 0
         self.s["OM_CRS_HMI.CRS_Empty"] = True
+        self.s["DB_Force.Bit[10]"] = True          # V05: abilitazione forzata al primo scan solo con questo bit
         self.t = 0
         self.sc = None            # cambio formato in corso: istante di fine
         self.sc_fail = False
@@ -96,7 +97,7 @@ class Line:
                 s[BB + ".SetSize"] = True
             s[self.UMM + ".St_iSizeChange_NewSize_Number"] = 0
         # GeneralManagement: modalita' accettata a ciclo automatico fermo
-        if not self.crs and not s[BB + ".Automatic_CycleActive"]:
+        if not self.crs and not s[BB + ".Automatic_CycleActive"] and not getattr(self, "mode_block", False):
             s["OM_TeT.OUT_Machine.iActualWorkingMode"] = s["OM_TeT_HMI_PB.iSelSerializationMode"]
 
     def scan(self, n=1, dt=10, fs=False):
@@ -127,7 +128,7 @@ class Line:
         self.s[self.H + "." + k] = v
 
     def write_pending(self, **kw):
-        d = dict(Recipe_Number="5", Pallet_Recipe_Number="4", Serialization_Mode="3", Batch_CycleID="CYC-1",
+        d = dict(Recipe_Number="5", Pallet_Recipe_Number="4", Case_Serialization_Mode="2", Pallet_Serialization_Mode="1", Batch_CycleID="CYC-1",
                  Batch_ID="D123456A", ProductID="PRD-9")
         d.update(kw)
         for f in self.fields:
@@ -186,7 +187,7 @@ def t_remote_ok():
     check("Load_Recipe_Data azzerato dalla macchina", not L["Load_Recipe_Data"])
     check("caricamento ricetta in corso (codice 30)", L["BatchStatusCode"] == 30, L["BatchStatusCode"])
     check("richiesto il formato 5 / pallet 4", L.newsize == (5, 4), getattr(L, "newsize", None))
-    check("modalita' di serializzazione 3 al selettore", L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 3)
+    check("C2 + P1 -> selettore 3", L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == 3)
     L.secs(4)
     check("Verify_Data = 1 a cambio formato finito", L["Batch_Recipe_Loaded_Verify_Data"] and L["BatchStatusCode"] == 40)
     check("Confirmation = Pending (dai dati reali di macchina)", all(L.pend(f) == L.conf(f) for f in L.fields),
@@ -235,6 +236,31 @@ def t_remote_ok():
     check("di nuovo Ready_For_Batch_Start", L["Ready_For_Batch_Start"])
 
 
+def t_modes():
+    print("CPH2 - modalita' di serializzazione: le 7 coppie ammesse")
+    for m, c, p in [(0, 3, 5), (1, 1, 1), (2, 1, 3), (3, 2, 1), (4, 2, 3), (5, 3, 2), (6, 3, 4)]:
+        L = Line()
+        power_up(L)
+        L.write_pending(Case_Serialization_Mode=str(c), Pallet_Serialization_Mode=str(p))
+        L.bi("Load_Recipe_Data", True)
+        L.secs(4)
+        check("C%d/P%d -> selettore %d, Confirmation C%d/P%d dal Vision System" % (c, p, m, c, p),
+              L.s["OM_TeT_HMI_PB.iSelSerializationMode"] == m and L["Batch_Recipe_Loaded_Verify_Data"]
+              and L.conf("Case_Serialization_Mode") == str(c) and L.conf("Pallet_Serialization_Mode") == str(p),
+              (L.s["OM_TeT_HMI_PB.iSelSerializationMode"], L.conf("Case_Serialization_Mode"), L.conf("Pallet_Serialization_Mode")))
+    L = Line()
+    power_up(L)
+    L.mode_block = True             # il Vision System non accetta la modalita'
+    L.write_pending()
+    L.bi("Load_Recipe_Data", True)
+    L.scan(2)
+    L.secs(4)
+    check("formato cambiato ma modalita' non accettata dal Vision System: niente Verify_Data",
+          L.s["UM_HMI.Machine.St_iActualWorkingSize_Number"] == 5 and not L["Batch_Recipe_Loaded_Verify_Data"])
+    L.secs(120)
+    check("...e dopo il timeout di caricamento: A510, registri vuoti", L.s["ALRM[510]"] and L.regs_empty())
+
+
 def t_timeout():
     print("CPH2 - Recipe Load Timeout (Cmd_Start_Batch non arriva)")
     L = Line()
@@ -265,8 +291,13 @@ def t_invalid():
                      ("formato inesistente in archivio", dict(Recipe_Number="9")),
                      ("formato 64 fuori campo", dict(Recipe_Number="64")),
                      ("formato pallet inesistente", dict(Pallet_Recipe_Number="3")),
-                     ("modalita' 7", dict(Serialization_Mode="7")),
-                     ("modalita' vuota", dict(Serialization_Mode="")),
+                     ("cartonatrice C4", dict(Case_Serialization_Mode="4")),
+                     ("pallettizzatore P6", dict(Pallet_Serialization_Mode="6")),
+                     ("coppia non prevista C1/P2", dict(Case_Serialization_Mode="1", Pallet_Serialization_Mode="2")),
+                     ("coppia non prevista C2/P5", dict(Case_Serialization_Mode="2", Pallet_Serialization_Mode="5")),
+                     ("modalita' cartonatrice vuota", dict(Case_Serialization_Mode="")),
+                     ("modalita' pallettizzatore vuota", dict(Pallet_Serialization_Mode="")),
+                     ("modalita' '02'", dict(Case_Serialization_Mode="02")),
                      ("Batch_ID vuoto", dict(Batch_ID="")),
                      ("testo nel numero", dict(Recipe_Number="5a"))]:
         L = Line()
@@ -429,7 +460,13 @@ def t_conditions():
     check("disabilitato: comandi LMS ignorati", not L["Load_Recipe_Data"] and L["BatchStatusCode"] == 0)
     L.scan(1, fs=True)
     L.scan(2)
-    check("al riavvio il controllo batch torna abilitato", L["H.St_BatchEnabled"])
+    check("al riavvio con DB_Force.Bit[10] il controllo batch torna abilitato", L["H.St_BatchEnabled"])
+    L.hmi("Rq_BatchEnabled")
+    L.scan(2)
+    L.s["DB_Force.Bit[10]"] = False
+    L.scan(1, fs=True)
+    L.scan(2)
+    check("al riavvio senza DB_Force.Bit[10] resta disabilitato", not L["H.St_BatchEnabled"])
 
 
 def t_heartbeat():
@@ -489,7 +526,7 @@ def t_crs():
 
 
 if __name__ == "__main__":
-    for f in (t_remote_ok, t_timeout, t_invalid, t_sizechange_fail, t_reboot, t_local, t_conditions, t_heartbeat, t_crs):
+    for f in (t_remote_ok, t_modes, t_timeout, t_invalid, t_sizechange_fail, t_reboot, t_local, t_conditions, t_heartbeat, t_crs):
         f()
     print("\n%d prove fallite" % len(FAILS))
     for x in FAILS:

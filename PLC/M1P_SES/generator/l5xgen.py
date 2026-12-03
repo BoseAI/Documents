@@ -63,7 +63,7 @@ class UDT:
                 bit += 1
             else:
                 bit = 8  # dopo un membro non BOOL si riparte con un nuovo host
-                radix = "NullType" if t == "STRING" else "Decimal"
+                radix = "Decimal" if t in ("SINT", "INT", "DINT", "LINT", "REAL", "USINT", "UINT", "UDINT") else "NullType"
                 out.append('<Member Name="%s" DataType="%s" Dimension="0" Radix="%s" Hidden="false" '
                            'ExternalAccess="Read/Write">\n%s</Member>\n' % (n, t, radix, desc_xml(d)))
         out.append("</Members>\n</DataType>\n")

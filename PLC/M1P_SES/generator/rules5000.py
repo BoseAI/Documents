@@ -16,6 +16,10 @@ def branches_ok(text):
     """Ritorna l'elenco dei problemi sui rami di un rung."""
     errs, stack = [], []
     depth_p = 0
+    # nel testo L5X le istruzioni hanno il nome "lungo": LIMIT, MOVE, EQ, NE, GT, LT, GE, LE
+    for m in re.finditer(r"\b(LIM|MOV|EQU|NEQ|GRT|LES|GEQ|LEQ)\(", text or ""):
+        errs.append("istruzione %s non valida nel testo L5X (usare %s)" % (m.group(1), {"LIM": "LIMIT", "MOV": "MOVE", "EQU": "EQ",
+                    "NEQ": "NE", "GRT": "GT", "LES": "LT", "GEQ": "GE", "LEQ": "LE"}[m.group(1)]))
     for i, ch in enumerate(text):
         if ch == "(":
             depth_p += 1

@@ -31,11 +31,28 @@ CRS = dict(
     RESETCNT="OM_Interface_CRS.xRq_ResetCounters_BatchManagement_CRS", PAL=False, UDT_DATA="LMS_Data_CRS",
     UDT_VBD="LMS_VBD_CRS")
 
+# Selettore unico OM_TeT_HMI_PB.iSelSerializationMode 0..6 = (modo cartonatrice, modo pallettizzatore)
+SER_MODES = [(0, 3, 5), (1, 1, 1), (2, 1, 3), (3, 2, 1), (4, 2, 3), (5, 3, 2), (6, 3, 4)]
+
+
+def combine(case, pal, dst):
+    """Rung: (modo cassa, modo pallet) -> selettore 0..6; -1 se la combinazione non esiste."""
+    return "[MOVE(-1,%s) " % dst + "".join(",EQ(%s,%d) EQ(%s,%d) MOVE(%d,%s) " % (case, c, pal, p, m, dst)
+                                         for m, c, p in SER_MODES) + "];"
+
+
+def split(mode, case, pal):
+    """Rung: selettore 0..6 -> (modo cassa, modo pallet); 0 se fuori campo."""
+    return "[MOVE(0,%s) ,MOVE(0,%s) " % (case, pal) + "".join(",EQ(%s,%d) MOVE(%d,%s) MOVE(%d,%s) " % (mode, m, c, case, p, pal)
+                                                          for m, c, p in SER_MODES) + "];"
+
+
 # ------------------------------------------------------------------ UDT di interfaccia LMS (spec. v1.1 par. 4.1)
 VBD_CPH2 = [
     ("Recipe_Number", "STRING", "(GPM) Equipment Recipe Number - casepacker format number 1..63 (Size[])"),
     ("Pallet_Recipe_Number", "STRING", "(GPM) Palletizer format number 1..63 (PAL_Size[])"),
-    ("Serialization_Mode", "STRING", "(GPM) Serialization mode 0..6 (0=C3/P5 1=C1/P1 2=C1/P3 3=C2/P1 4=C2/P3 5=C3/P2 6=C3/P4)"),
+    ("Case_Serialization_Mode", "STRING", "(GPM) Casepacker serialization mode 1..3 (C1, C2, C3)"),
+    ("Pallet_Serialization_Mode", "STRING", "(GPM) Palletizer serialization mode 1..5 (P1..P5). Valid pairs: C3/P5 C1/P1 C1/P3 C2/P1 C2/P3 C3/P2 C3/P4"),
     ("Batch_CycleID", "STRING", "(PAW) Batch Cycle ID"),
     ("Batch_ID", "STRING", "(MES) Lilly Batch ID"),
     ("ProductID", "STRING", "(MES) Lilly Product ID")]
@@ -147,11 +164,18 @@ def prog_tags(c):
         t += [
             ("diPalRecipe", "DINT", "0", "Pending.Pallet_Recipe_Number as number"),
             ("diPalIdx", "DINT", "0", "Pallet_Recipe_Number used as index (0 if out of range)"),
-            ("diSerMode", "DINT", "0", "Pending.Serialization_Mode as number"),
+            ("diCaseMode", "DINT", "0", "Pending.Case_Serialization_Mode as number"),
+            ("diPalMode", "DINT", "0", "Pending.Pallet_Serialization_Mode as number"),
+            ("diSerMode", "DINT", "0", "Pending modes as selector 0..6 (-1 = pair not allowed)"),
+            ("diWorkCaseMode", "DINT", "0", "Working.Case_Serialization_Mode as number"),
+            ("diWorkPalMode", "DINT", "0", "Working.Pallet_Serialization_Mode as number"),
+            ("diActCaseMode", "DINT", "0", "Casepacker mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)"),
+            ("diActPalMode", "DINT", "0", "Palletizer mode active in the Vision System (from OM_TeT.OUT_Machine.iActualWorkingMode)"),
             ("diWorkPalRecipe", "DINT", "0", "Working.Pallet_Recipe_Number as number"),
-            ("diWorkSerMode", "DINT", "0", "Working.Serialization_Mode as number"),
+            ("diWorkSerMode", "DINT", "0", "Working modes as selector 0..6 (-1 = pair not allowed)"),
             ("sChkPalRecipe", "STRING", None, "Pending.Pallet_Recipe_Number rewritten from number"),
-            ("sChkSerMode", "STRING", None, "Pending.Serialization_Mode rewritten from number"),
+            ("sChkCaseMode", "STRING", None, "Pending.Case_Serialization_Mode rewritten from number"),
+            ("sChkPalMode", "STRING", None, "Pending.Pallet_Serialization_Mode rewritten from number"),
             ("xCasesEmpty", "BOOL", "0", "No case in the case shift register"),
             ("xInfeedEmpty", "BOOL", "0", "No product in infeed / bundle / filling"),
             ("xPalletizerEmpty", "BOOL", "0", "No case on robot, buffer, bundler"),
@@ -173,9 +197,9 @@ def rt_manual(c):
         ("BATCH CONTROL ENABLE / DISABLE (opzione IMA). Rifiutato (M012) con ciclo automatico attivo o batch in corso. "
          "Al primo scan viene sempre riabilitato: il controllo batch non si aggira spegnendo la macchina",
          "[XIC(%s.Rq_BatchEnabled) [XIC(%s.Automatic_CycleActive) ,GT(iStep,10) ] [OTL(%s[12]) ,OTU(%s.Rq_BatchEnabled) ] "
-         ",[XIC(%s.Rq_BatchEnabled) ,XIC(S:FS) ] XIO(%s.St_BatchEnabled) [OTL(%s.St_BatchEnabled) ,OTU(%s.Rq_BatchEnabled) ] "
+         ",[XIC(%s.Rq_BatchEnabled) ,XIC(S:FS) %s] XIO(%s.St_BatchEnabled) [OTL(%s.St_BatchEnabled) ,OTU(%s.Rq_BatchEnabled) ] "
          ",XIC(%s.Rq_BatchEnabled) XIC(%s.St_BatchEnabled) [OTU(%s.St_BatchEnabled) ,OTU(%s.Rq_BatchEnabled) ] ];"
-         % (H, BB, M, H, H, H, H, H, H, H, H, H)),
+         % (H, BB, M, H, H, "XIC(DB_Force.Bit[10]) " if c["PAL"] else "", H, H, H, H, H, H, H)),
         ("BATCH MODE LOCAL / REMOTE (0=Local, 1=Remote). Si cambia solo fuori batch (spec. 4.3: batch locale avviato/fermato "
          "solo in Local, batch remoto solo in Remote). Il modo resta memorizzato anche dopo lo spegnimento",
          toggle("Rq_LocalRemoteControlMode", "St_LocalRemoteControlMode", "XIC(%s.Automatic_CycleActive) ,GT(iStep,10) " % BB)),
@@ -205,19 +229,17 @@ def rt_conditions(c):
         return "".join("EQ(%s.%s,'')" % (s, f) for f in fields)
     r = []
     if c["PAL"]:
-        pos = ["Pos1_Filling", "Pos2_Closing", "Pos3_Outfeed", "Pos4_Outfeed", "Pos5_Outfeed", "Pos6_Outfeed", "Pos_Robot",
-               "Pos_Prod_1", "Pos_Prod_2", "Pos_Prod_3", "Pos_Prod_4", "Pos_Prod_5", "Pos_Prod_6", "Pos_Sampling_Rework"]
+        pos = ["Pos1_Filling", "Pos2_Closing", "Pos3_Outfeed", "Pos4_Outfeed", "Pos_Robot"]     # lista ridotta da Mattia (V05)
         r += [
             ("MACCHINA VUOTA (spec. 4.1 Ready_For_Batch_Stop: equipment purged / run empty). DA VERIFICARE IN MACCHINA.\n"
              "Cartonatrice: nessuna cassa nel registro a scorrimento casse",
              "".join("XIO(OM_ShiftCases_HMI.%s.St_xCasePresence)" % p for p in pos) + "OTE(xCasesEmpty);"),
             ("Ingresso prodotto / formazione: contatori a zero e nessun prodotto sul sensore d'ingresso (come OM_Option/EmptyMachine)",
              "EQ(UM_HMI.MachineWorkData.St_iActualRowsNumber,0)EQ(UM_HMI.MachineWorkData.St_iActualLayerNumber,0)"
-             "EQ(UM_HMI.MachineWorkData.St_iActualProductNumber,0)EQ(UM_HMI.MachineWorkData.St_iActualDosingProductNumber,0)"
+             "EQ(UM_HMI.MachineWorkData.St_iActualDosingProductNumber,0)"
              "EQ(UM_HMI.MachineWorkData.St_iActualBundleNumber,0)XIO(IN.B1700_02)OTE(xInfeedEmpty);"),
-            ("Pallettizzatore: robot senza cassa, buffer e bundler vuoti",
-             "XIO(OM_Interface.Pal_xRobot_HeadBusy)XIO(OM_Interface.Pal_xProductPresence)EQ(UM_HMI.PalWorkData.St_iActualCasesOnBuffer,0)"
-             "EQ(UM_HMI.PalWorkData.St_iActualRowsOnBundler,0)OTE(xPalletizerEmpty);"),
+            ("Pallettizzatore: robot senza cassa (segnali ridotti da Mattia nel V05)",
+             "XIO(OM_Interface.Pal_xRobot_HeadBusy)OTE(xPalletizerEmpty);"),
             ("Pallet chiuso: nessun pallet in corso (pallet completo o Partial Pallet Complete gia' inviato al SES e chiuso)",
              "EQ(UM_HMI.PalWorkData.St_iActualLayersPerPallet,0)EQ(UM_HMI.PalWorkData.St_iActualCasesPerLayer,0)"
              "XIO(OM_TeT.OUT_Pal.xPalletCompletePending)XIO(OM_TeT.OUT_Pal.xPalletLabelPending)"
@@ -241,21 +263,30 @@ def rt_conditions(c):
          "se la riscrittura e' identica (es. '7', non '07' o '7a'), cosi' la Confirmation risulta uguale al Pending",
          "STOD(%s.Recipe_Number,diRecipe)DTOS(diRecipe,sChkRecipe)" % P
          + ("STOD(%s.Pallet_Recipe_Number,diPalRecipe)DTOS(diPalRecipe,sChkPalRecipe)"
-            "STOD(%s.Serialization_Mode,diSerMode)DTOS(diSerMode,sChkSerMode)" % (P, P) if c["PAL"] else "") + ";"),
+            "STOD(%s.Case_Serialization_Mode,diCaseMode)DTOS(diCaseMode,sChkCaseMode)"
+            "STOD(%s.Pallet_Serialization_Mode,diPalMode)DTOS(diPalMode,sChkPalMode)" % (P, P, P) if c["PAL"] else "") + ";"),
+        ("MODALITA' DI SERIALIZZAZIONE: dal LMS arrivano due dati (cartonatrice C1..C3, pallettizzatore P1..P5); la coppia "
+         "diventa il valore 0..6 del selettore unico (0=C3/P5 1=C1/P1 2=C1/P3 3=C2/P1 4=C2/P3 5=C3/P2 6=C3/P4). "
+         "Coppia non prevista: -1 (dati non validi)", combine("diCaseMode", "diPalMode", "diSerMode")) if c["PAL"] else None,
         ("Indici protetti: fuori campo valgono 0 (formato vuoto), mai un indice fuori array",
          "[MOVE(0,diIdx) ,LIM(1,diRecipe,63) MOVE(diRecipe,diIdx) " + (",MOVE(0,diPalIdx) ,LIM(1,diPalRecipe,63) MOVE(diPalRecipe,diPalIdx) " if c["PAL"] else "") + "];"),
         ("Formato esistente in archivio, numeri ben scritti, Batch_ID e ProductID presenti"
-         + (", modalita' di serializzazione 0..6; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto "
+         + (", coppia di modalita' di serializzazione cartonatrice/pallettizzatore ammessa; con il database prodotti (UM_Config.PAL.Pal_Enable) serve un prodotto "
             "selezionato (PAL_diAuxProductNumber > 0), altrimenti il cambio formato viene rifiutato" if c["PAL"] else ""),
          "NE(%s.Batch_ID,'')NE(%s.ProductID,'')EQ(sChkRecipe,%s.Recipe_Number)GT(diIdx,0)NE(%s[diIdx].WorkingCode,'')" % (P, P, P, c["SIZE"])
          + ("EQ(sChkPalRecipe,%s.Pallet_Recipe_Number)GT(diPalIdx,0)NE(PAL_Size[diPalIdx].WorkingCode,'')"
-            "EQ(sChkSerMode,%s.Serialization_Mode)LIM(0,diSerMode,6)[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]" % (P, P) if c["PAL"] else "")
+            "EQ(sChkCaseMode,%s.Case_Serialization_Mode)EQ(sChkPalMode,%s.Pallet_Serialization_Mode)GE(diSerMode,0)"
+            "[XIO(UM_Config.PAL.Pal_Enable) ,GT(PAL_diAuxProductNumber,0) ]" % (P, P, P) if c["PAL"] else "")
          + "OTE(xPendingValid);"),
         ("CONFIRMATION = PENDING (in Remote lo confronta anche il LMS)",
          "".join("EQ(%s.%s,%s.%s)" % (C, f, P, f) for f in fields) + "XIO(xConfirmationEmpty)OTE(xConfirmMatch);"),
         ("Dati interni (Working) come numeri",
          "STOD(Working.Recipe_Number,diWorkRecipe)" + ("STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe)"
-                                                       "STOD(Working.Serialization_Mode,diWorkSerMode)" if c["PAL"] else "") + ";"),
+                                                       "STOD(Working.Case_Serialization_Mode,diWorkCaseMode)"
+                                                       "STOD(Working.Pallet_Serialization_Mode,diWorkPalMode)" if c["PAL"] else "") + ";"),
+        ("Modalita' del batch come valore del selettore", combine("diWorkCaseMode", "diWorkPalMode", "diWorkSerMode")) if c["PAL"] else None,
+        ("Modalita' realmente attiva nel Vision System divisa in cartonatrice / pallettizzatore (per la Confirmation)",
+         split("OM_TeT.OUT_Machine.iActualWorkingMode", "diActCaseMode", "diActPalMode")) if c["PAL"] else None,
         ("CONDIZIONI DI CARICAMENTO: controllo batch abilitato, nessun allarme critico, historian OK, macchina ferma, "
          "Confirmation e dati interni vuoti",
          "XIC(%s.St_BatchEnabled)XIC(xNoCriticalAlarms)XIC(xHistorianOK)XIO(%s.Automatic_CycleActive)XIC(xConfirmationEmpty)"
@@ -267,7 +298,7 @@ def rt_conditions(c):
          "nessun allarme critico attivo o da riconoscere",
          "EQ(iStep,50)XIC(xMachineEmpty)XIC(xHistorianOK)XIO(%s.xEVCInProgress)XIO(%s.xIPCNotCollected)XIC(xNoCriticalAlarms)"
          "XIC(xCriticalAlarmsAck)[OTE(%s.Ready_For_Batch_Stop) ,OTE(%s.BatchInterfaceReady_For_Batch_Stop) ];" % (O, O, BI, H))]
-    return r
+    return [x for x in r if x]
 
 
 def rt_sequence(c):
@@ -306,14 +337,13 @@ def rt_sequence(c):
          % (BI, local, BI, BI, local, BI, BI, local, BI, BI)),
         ("STEP 10 - FUORI BATCH, ATTESA LOAD (Remote: Load_Recipe_Data dal LMS; Local: pulsante Load). "
          "Dati validi: copia Pending -> dati interni e caricamento ricetta; dati non validi: allarme e Load azzerato",
-         "EQ(iStep,10)XIC(xLoadCond)[%s XIC(%s.Load_Recipe_Data) ,%s XIC(xLocalLoadRq) ]"
-         "[XIC(xPendingValid) [COP(%s,Working,1) ,MOVE(30,iStep) ] ,XIO(xPendingValid) OTL(xAlmLoadFailed) "
-         ",OTU(%s.Load_Recipe_Data) ,OTU(xLocalLoadRq) ];" % (remote, BI, local, P, BI)),
+         ("EQ(iStep,10)XIC(xLoadCond)[%s XIC(%s.Load_Recipe_Data) ,%s XIC(xLocalLoadRq) ]"
+          "[XIC(xPendingValid) [COP(%s,Working,1) ,MOVE(diRecipe,diWorkRecipe) %s,MOVE(30,iStep) ] ,XIO(xPendingValid) OTL(xAlmLoadFailed) "
+          ",OTU(%s.Load_Recipe_Data) ,OTU(xLocalLoadRq) ];"
+          % (remote, BI, local, P, ",MOVE(diPalRecipe,diWorkPalRecipe) ,MOVE(diSerMode,diWorkSerMode) " if c["PAL"] else "", BI))),
         ("STEP 30 - CARICAMENTO RICETTA: numero formato nel cambio formato della macchina e richiesta di cambio formato "
          "(sempre eseguito, ricarica i dati dall'archivio)" + (". Modalita' di serializzazione al selettore OM_TeT" if c["PAL"] else ""),
-         "EQ(iStep,30)STOD(Working.Recipe_Number,diWorkRecipe)" + ("STOD(Working.Pallet_Recipe_Number,diWorkPalRecipe)"
-                                                                   "STOD(Working.Serialization_Mode,diWorkSerMode)" if c["PAL"] else "")
-         + "[" + new_size + (",MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode) " if c["PAL"] else "")
+         "EQ(iStep,30)[" + new_size + (",MOVE(diWorkSerMode,OM_TeT_HMI_PB.iSelSerializationMode) " if c["PAL"] else "")
          + ",XIC(%s.SetSize) XIO(%s.SizeChange_InProgress) %s,MOVE(31,iStep) ];" % (BB, BB, size_rq)),
         ("Timeout del caricamento",
          "LIM(30,iStep,33)[MOVE(diPar_LoadTimeout,TON_Load.PRE) TON(TON_Load,?,?) ,XIC(TON_Load.DN) %s ];" % fail),
@@ -335,7 +365,7 @@ def rt_sequence(c):
          "EQ(iStep,33)" + ("EQ(OM_TeT.OUT_Machine.iActualWorkingMode,diWorkSerMode)" if c["PAL"] else "")
          + "[DTOS(%s.St_iActualWorkingSize_Number,%s.Recipe_Number) " % (U, C)
          + (",DTOS(UM_HMI.Pal.St_iActualWorkingSize_Number,%s.Pallet_Recipe_Number) "
-            ",DTOS(OM_TeT.OUT_Machine.iActualWorkingMode,%s.Serialization_Mode) " % (C, C) if c["PAL"] else "")
+            ",DTOS(diActCaseMode,%s.Case_Serialization_Mode) ,DTOS(diActPalMode,%s.Pallet_Serialization_Mode) " % (C, C, C) if c["PAL"] else "")
          + ",COP(Working.Batch_CycleID,%s.Batch_CycleID,1) ,COP(Working.Batch_ID,%s.Batch_ID,1) ,COP(Working.ProductID,%s.ProductID,1) "
            ",MOVE(40,iStep) ];" % (C, C, C)),
         ("STEP 40 - VERIFICA: Batch_Recipe_Loaded_Verify_Data alto, attesa Cmd_Start_Batch (Remote) o pulsante Start (Local) "
@@ -466,7 +496,8 @@ def routines(c):
     if c["PAL"]:
         main += [("", "JSR(HeartBeat,0);"), ("", "JSR(DataToScada,0);")]
         out += [("HeartBeat", rt_heartbeat(c)), ("DataToScada", rt_scada(c))]
-    return [("Main", main)] + out
+    # nel testo L5X l'istruzione Limit si chiama LIMIT (LIM non viene accettato all'import)
+    return [(n, [(cm, re.sub(r"\bLIM\(", "LIMIT(", t)) for cm, t in r]) for n, r in [("Main", main)] + out]
 
 
 # ------------------------------------------------------------------ costruzione L5X
@@ -498,58 +529,74 @@ DESC_CRS = ("Batch Management CRS (Carton Refeed System) - M1P IDAP Interface Sp
 
 
 def build(src, dst):
+    """Funziona sia sul PLC senza il nuovo batch (V03) sia su uno che lo contiene gia' (V04/V05): sostituisce, non duplica."""
     txt = open(src, "rb").read().decode("utf-8-sig")
 
-    # --- UDT LMS: definizioni nuove, in ordine di dipendenza (VBD prima di Data), al posto di LMS_Data / LMS_VBD
+    # --- UDT LMS: definizioni nuove, in ordine di dipendenza (VBD prima di Data), al posto di quelle presenti
     pos = None
-    for name in ("LMS_Data", "LMS_VBD"):
+    for name in ("LMS_Data", "LMS_VBD", "LMS_Data_CRS", "LMS_VBD_CRS"):
+        if not re.search(r'<DataType Name="%s" ' % name, txt):
+            continue
         s, e = F.find_block(txt, r'<DataType Name="%s" ' % name, "DataType")
         e2 = e + 2 if txt[e:e + 2] == "\r\n" else e
         txt = txt[:s] + txt[e2:]
         pos = s if pos is None else min(pos, s)
     txt = txt[:pos] + "".join(F.crlf(u.xml()) for u in NEW_UDTS) + txt[pos:]
-    # le UDT LMS sono usate solo da BatchInterface: i suoi dati tornano ai default
-    for t in ("LMS_Data", "LMS_VBD"):
+    # le UDT LMS sono usate solo dalle interfacce batch: i loro dati tornano ai default (la struttura cambia)
+    for t in ("LMS_Data", "LMS_VBD", "LMS_Data_CRS", "LMS_VBD_CRS"):
         users = re.findall(r'<Tag Name="([^"]+)"[^>]*DataType="%s"' % t, txt)
-        assert set(users) <= {"BatchInterface"}, (t, users)
+        assert set(users) <= {"BatchInterface", "BatchInterface_CRS", "Working"}, (t, users)   # Working: tag dei programmi batch, ricreato
     txt = F.strip_tag_data(txt, "BatchInterface")
-    # nuovo tag BatchInterface_CRS (accesso OPC UA come BatchInterface)
-    m = re.search(r'<Tag Name="BatchInterface" [^>]*>', txt)
-    s, e = F.find_block(txt, r'<Tag Name="BatchInterface" ', "Tag")
-    crs_tag = ('<Tag Name="BatchInterface_CRS" ' + m.group(0)[len('<Tag Name="BatchInterface" '):].replace('"LMS_Data"', '"LMS_Data_CRS"')
-               + "\r\n" + F.crlf(desc_xml("LMS batch interface CRS (M1P IDAP Interface Spec v1.1)")) + "</Tag>")
-    assert 'DataType="LMS_Data_CRS"' in crs_tag
-    txt = txt[:e] + "\r\n" + crs_tag + txt[e:]
+    if re.search(r'<Tag Name="BatchInterface_CRS" ', txt):
+        txt = F.strip_tag_data(txt, "BatchInterface_CRS")
+    else:   # nuovo tag BatchInterface_CRS (accesso OPC UA come BatchInterface)
+        m = re.search(r'<Tag Name="BatchInterface" [^>]*>', txt)
+        s, e = F.find_block(txt, r'<Tag Name="BatchInterface" ', "Tag")
+        crs_tag = ('<Tag Name="BatchInterface_CRS" ' + m.group(0)[len('<Tag Name="BatchInterface" '):].replace('"LMS_Data"', '"LMS_Data_CRS"')
+                   + "\r\n" + F.crlf(desc_xml("LMS batch interface CRS (M1P IDAP Interface Spec v1.1)")) + "</Tag>")
+        assert 'DataType="LMS_Data_CRS"' in crs_tag
+        txt = txt[:e] + "\r\n" + crs_tag + txt[e:]
 
-    # --- membri aggiunti alle UDT esistenti
+    # --- membri aggiunti alle UDT esistenti (solo quelli che mancano)
+    adds = {}
     for u, mem in UDT_ADD.items():
-        txt = F.add_udt_members(txt, u, mem, {}, {})
-    txt, touched = F.update_decorated(txt, {u: (mem, {}) for u, mem in UDT_ADD.items()})
+        s, e = F.find_block(txt, r'<DataType Name="%s" ' % u, "DataType")
+        have = set(re.findall(r'<Member Name="([^"]+)"', txt[s:e]))
+        missing = [m for m in mem if m[0] not in have]
+        assert not missing or len(missing) == len(mem), (u, "membri batch presenti solo in parte")
+        if missing:
+            adds[u] = missing
+            txt = F.add_udt_members(txt, u, missing, {}, {})
+    touched = set()
+    if adds:
+        txt, touched = F.update_decorated(txt, {u: (mem, {}) for u, mem in adds.items()})
     build.touched = sorted(touched)
 
-    # --- programma CPH2: contenuto sostituito
-    s, e = F.find_block(txt, r'<Program Name="%s"' % PROG, "Program")
-    prog = txt[s:e]
-    ts = prog.index("<Tags>")
-    re_ = prog.index("</Routines>") + len("</Routines>")
-    head = re.sub(r"<Description>.*?</Description>", "<Description>\r\n" + cdata(DESC_CPH2.replace("\n", "\r\n")) + "\r\n</Description>",
-                  prog[:ts], count=1, flags=re.S)
-    prog = head + F.crlf(program_body(CPH2)).rstrip("\r\n") + prog[re_:]
-    txt = txt[:s] + prog + txt[e:]
-    # --- programma CRS: duplicato
-    s, e = F.find_block(txt, r'<Program Name="%s"' % PROG, "Program")
-    crs = ('<Program Name="%s" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">\n'
-           '%s%s</Program>' % (PROG_CRS, desc_xml(DESC_CRS), program_body(CRS)))
-    txt = txt[:e] + "\r\n" + F.crlf(crs).rstrip("\r\n") + txt[e:]
-    # schedulato nella MainTask subito dopo il batch CPH2
-    a = '<ScheduledProgram Name="%s"/>' % PROG
-    assert txt.count(a) == 1
-    txt = txt.replace(a, a + '\r\n<ScheduledProgram Name="%s"/>' % PROG_CRS)
+    # --- programmi: contenuto (tag + routine) sostituito, descrizione aggiornata; CRS creato se manca
+    def put_program(txt, name, c, desc):
+        body = F.crlf(program_body(c)).rstrip("\r\n")
+        if re.search(r'<Program Name="%s"' % name, txt):
+            s, e = F.find_block(txt, r'<Program Name="%s"' % name, "Program")
+            prog = txt[s:e]
+            ts = prog.index("<Tags>")
+            re_ = prog.index("</Routines>") + len("</Routines>")
+            head = re.sub(r"<Description>.*?</Description>", "<Description>\r\n" + cdata(desc.replace("\n", "\r\n")) + "\r\n</Description>",
+                          prog[:ts], count=1, flags=re.S)
+            return txt[:s] + head + body + prog[re_:] + txt[e:]
+        s, e = F.find_block(txt, r'<Program Name="%s"' % PROG, "Program")
+        new = ('<Program Name="%s" TestEdits="false" MainRoutineName="Main" Disabled="false" Class="Standard" UseAsFolder="false">\n'
+               '%s' % (name, desc_xml(desc)))
+        txt = txt[:e] + "\r\n" + F.crlf(new) + body + "\r\n</Program>" + txt[e:]
+        a = '<ScheduledProgram Name="%s"/>' % PROG      # schedulato nella MainTask subito dopo il batch CPH2
+        assert txt.count(a) == 1
+        return txt.replace(a, a + '\r\n<ScheduledProgram Name="%s"/>' % name)
+    txt = put_program(txt, PROG, CPH2, DESC_CPH2)
+    txt = put_program(txt, PROG_CRS, CRS, DESC_CRS)
 
     # --- testi allarmi / warning / messaggi
     for (tag, i), t in ALRM_TXT.items():
         txt = F.set_comment(txt, tag, i, t)
-    open(dst, "wb").write(("﻿" + txt).encode("utf-8"))
+    open(dst, "wb").write(("\ufeff" + txt).encode("utf-8"))
 
 
 if __name__ == "__main__":
