@@ -101942,13 +101942,13 @@ Timeout]]>
 <![CDATA[A301-Handheld scanner node communication fault]]>
 </Comment>
 <Comment Operand="[302]">
-<![CDATA[A302-Batch: recipe load failed (Pending data not valid or format change failed)]]>
+<![CDATA[A302-]]>
 </Comment>
 <Comment Operand="[303]">
-<![CDATA[A303-Batch: start command not received within recipe load timeout]]>
+<![CDATA[A303-]]>
 </Comment>
 <Comment Operand="[304]">
-<![CDATA[A304-Historian heartbeat lost]]>
+<![CDATA[A304-]]>
 </Comment>
 <Comment Operand="[305]">
 <![CDATA[A305-]]>
@@ -102566,13 +102566,13 @@ Timeout]]>
 <![CDATA[A509-]]>
 </Comment>
 <Comment Operand="[510]">
-<![CDATA[A510-]]>
+<![CDATA[A510-Batch: recipe load failed (Pending data not valid or format change failed)]]>
 </Comment>
 <Comment Operand="[511]">
-<![CDATA[A511-]]>
+<![CDATA[A511-Historian heartbeat lost]]>
 </Comment>
 <Comment Operand="[512]">
-<![CDATA[A512-Batch end]]>
+<![CDATA[A512-Batch: start command not received within recipe load timeout]]>
 </Comment>
 <Comment Operand="[513]">
 <![CDATA[A513-Case Jam at Palletizer infeed zone]]>
@@ -142312,7 +142312,7 @@ Labeler not ready for label manual printing]]>
 <![CDATA[M041-Access radar system recondition in progress]]>
 </Comment>
 <Comment Operand="[42]">
-<![CDATA[M042-Batch not started: automatic cycle inhibited]]>
+<![CDATA[M042-]]>
 </Comment>
 <Comment Operand="[43]">
 <![CDATA[M043-Size change motors repositioning]]>
@@ -142327,7 +142327,7 @@ Labeler not ready for label manual printing]]>
 <![CDATA[M046-]]>
 </Comment>
 <Comment Operand="[47]">
-<![CDATA[M047-]]>
+<![CDATA[M047-Batch not started: automatic cycle inhibited]]>
 </Comment>
 <Comment Operand="[48]">
 <![CDATA[M048-]]>
@@ -354887,12 +354887,12 @@ Author    : Boselli Mattia]]>
 </Rung>
 <Rung Number="17" Type="N">
 <Text>
-<![CDATA[XIC(xAlmLoadFailed)OTE(ALRM_CRS[302]);]]>
+<![CDATA[XIC(xAlmLoadFailed)OTE(ALRM_CRS[510]);]]>
 </Text>
 </Rung>
 <Rung Number="18" Type="N">
 <Text>
-<![CDATA[XIC(xAlmTimeout)OTE(ALRM_CRS[303]);]]>
+<![CDATA[XIC(xAlmTimeout)OTE(ALRM_CRS[512]);]]>
 </Text>
 </Rung>
 </RLLContent>
@@ -354936,7 +354936,7 @@ Author    : Boselli Mattia]]>
 <![CDATA[FUORI BATCH LA MACCHINA NON LAVORA (spec. 4.1): con controllo batch abilitato il ciclo automatico e' inibito se non in batch. I manuali restano possibili (manutenzione, svuotamento)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(OM_BatchManagement_HMI_PB_CRS.St_BatchEnabled)NE(iStep,50)[OTL(BB_CRS.Automatic_CycleInhibition) ,OTL(MSG_CRS[42]) ];]]>
+<![CDATA[XIC(OM_BatchManagement_HMI_PB_CRS.St_BatchEnabled)NE(iStep,50)[OTL(BB_CRS.Automatic_CycleInhibition) ,OTL(MSG_CRS[47]) ];]]>
 </Text>
 </Rung>
 <Rung Number="5" Type="N">
@@ -354968,7 +354968,7 @@ Author    : Boselli Mattia]]>
 <![CDATA[Allarme heartbeat historian (lo calcola CPH2_RP4_OM_BatchManagement/HeartBeat)]]>
 </Comment>
 <Text>
-<![CDATA[XIC(CPK_historian.ALARM)XIO(OM_BatchManagement_HMI_PB_CRS.St_HistorianOfflineMode)OTE(ALRM_CRS[304]);]]>
+<![CDATA[XIC(CPK_historian.ALARM)XIO(OM_BatchManagement_HMI_PB_CRS.St_HistorianOfflineMode)OTE(ALRM_CRS[511]);]]>
 </Text>
 </Rung>
 </RLLContent>
